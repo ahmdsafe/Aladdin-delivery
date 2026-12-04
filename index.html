@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -9,53 +9,225 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --aladdin-blue: #0d47a1; --aladdin-yellow: #ffca28; }
-    body { background-color: #f0f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding-bottom: 40px; }
-    .navbar { background-color: var(--aladdin-blue); border-bottom: 4px solid var(--aladdin-yellow); }
-    .navbar-brand { color: var(--aladdin-yellow) !important; font-weight: 800; font-size: 1.15rem; }
-    .card { border-radius: 14px; border: none; box-shadow: 0 3px 12px rgba(0,0,0,0.07); margin-bottom: 14px; }
-    .btn-aladdin { background-color: var(--aladdin-blue); color: #fff; font-weight: bold; }
-    .btn-aladdin:hover { background-color: #08306b; color: #fff; }
-    .btn-yellow { background-color: var(--aladdin-yellow); color: #000; font-weight: bold; }
-    .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
-    .gps-banner { background: #dc3545; color: #fff; padding: 12px; border-radius: 10px; font-weight: bold; text-align: center; margin-bottom: 15px; display: none; }
-    .gps-ok { background: #d1e7dd; color: #0f5132; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; }
-    .tracking-box { background: #e8f0fe; border-right: 4px solid #0d47a1; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
-    .delay-alert { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.85rem; margin-top: 6px; }
-    .kpi-card { border-top: 4px solid var(--aladdin-blue); text-align: center; padding: 12px; }
-    .kpi-val { font-size: 1.5rem; font-weight: 800; color: var(--aladdin-blue); }
-    .kpi-lbl { font-size: 0.8rem; color: #6c757d; font-weight: bold; }
+    :root {
+      --aladdin-blue: #0d47a1;
+      --aladdin-blue-light: #1976d2;
+      --aladdin-red: #d32f2f;
+      --aladdin-yellow: #ffca28;
+      --bg-main: #0b1120;
+      --bg-card: #131c31;
+      --bg-input: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #26334d;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #dbe3ee;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding-bottom: 50px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #092c6c 0%, #0d47a1 65%, #b71c1c 100%);
+      border-bottom: 3px solid var(--aladdin-red);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .navbar-brand {
+      color: #ffffff !important;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-pill {
+      background-color: var(--aladdin-red);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-right: 4px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .form-control, .form-select {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border-color: var(--aladdin-blue-light);
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.25);
+    }
+
+    .form-control::placeholder { color: var(--text-muted); opacity: 0.8; }
+
+    /* أزرار عصرية بنمط تطبيقات الهواتف */
+    .btn {
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-aladdin {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(13, 71, 161, 0.4);
+    }
+    .btn-aladdin:hover { background: linear-gradient(135deg, #08306b 0%, #1565c0 100%); color: #fff; }
+
+    .btn-aladdin-red {
+      background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.35);
+    }
+    .btn-aladdin-red:hover { background: linear-gradient(135deg, #8e0000 0%, #c62828 100%); color: #fff; }
+
+    .btn-yellow { background-color: var(--aladdin-yellow); color: #000; border: none; }
+
+    .nav-pills .nav-link {
+      color: var(--text-main);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-left: 6px;
+      padding: 8px 14px;
+    }
+    .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; }
+    .gps-banner { background: var(--aladdin-red); color: #fff; padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 15px; display: none; }
+    .gps-ok { background: rgba(25, 135, 84, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; }
+    [data-theme="light"] .gps-ok { color: #0f5132; background: #d1e7dd; }
+
+    .tracking-box {
+      background: rgba(13, 71, 161, 0.18);
+      border-right: 4px solid var(--aladdin-blue-light);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .info-surface {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .delay-alert { background: rgba(211, 47, 47, 0.2); color: #fca5a5; border: 1px solid var(--aladdin-red); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.85rem; margin-top: 6px; }
+    .kpi-card { border-top: 4px solid var(--aladdin-blue-light); text-align: center; padding: 14px; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; color: #60a5fa; }
+    [data-theme="light"] .kpi-val { color: var(--aladdin-blue); }
+    .kpi-lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; }
+
+    .admin-table { color: var(--text-main); }
     .admin-table th { background-color: #0d47a1 !important; color: #fff !important; font-size: 0.8rem; white-space: nowrap; }
-    .admin-table td { font-size: 0.8rem; vertical-align: middle; }
-    .alarm-banner { background: #ff1744; color: #fff; padding: 12px 15px; border-radius: 10px; font-weight: bold; display: none; justify-content: center; align-items: center; text-align: center; margin-bottom: 14px; animation: pulseAlarm 1s infinite; }
-    @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+    .admin-table td { font-size: 0.8rem; vertical-align: middle; background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color); }
+
+    /* قائمة البحث الذكي للعملاء */
+    .cust-search-wrapper { position: relative; }
+    .cust-suggestions {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      z-index: 1050;
+      background-color: var(--bg-card);
+      border: 2px solid var(--aladdin-blue-light);
+      border-radius: 12px;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .cust-suggestion-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+    .cust-suggestion-item:hover { background-color: rgba(25, 118, 210, 0.22); }
+
+    .alarm-banner {
+      background: linear-gradient(135deg, #b71c1c 0%, #ff1744 100%);
+      color: #fff;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-weight: bold;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 14px;
+      animation: pulseAlarm 1s infinite;
+    }
+    @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين | 15171</span>
-    <div id="navUserControls" class="d-none align-items-center gap-2">
-      <span class="badge bg-light text-dark" id="loggedUserBadge"></span>
-      <button class="btn btn-yellow btn-sm" onclick="refreshAll()">🔄 تحديث</button>
-      <button class="btn btn-outline-light btn-sm" onclick="logout()">خروج</button>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span></span>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
+      <div id="navUserControls" class="d-none align-items-center gap-2">
+        <span class="badge bg-light text-dark py-2 px-2" id="loggedUserBadge"></span>
+        <button class="btn btn-yellow btn-sm" onclick="refreshAll()">🔄 تحديث</button>
+        <button class="btn btn-aladdin-red btn-sm" onclick="logout()">خروج</button>
+      </div>
     </div>
   </div>
 </nav>
 
 <div class="container-fluid px-3">
 
-  <!-- شريط تنبيه صوتي إجباري لا يتوقف إلا بالضغط على Accept -->
   <div id="activeAlarmBanner" class="container alarm-banner">
-    <span>🔔 يوجد أوردر جديد! الرنة لن تتوقف إلا بعد الضغط على زر Accept واستلام الأوردر.</span>
+    <span>🔔 تنبيه عاجل! يوجد أوردر أو تحويلة جديدة في انتظار الاستلام.</span>
   </div>
 
   <!-- 1. شاشة تسجيل الدخول -->
   <div id="loginView" class="row justify-content-center mt-4">
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
-        <h4 class="text-center fw-bold text-primary mb-3">تسجيل الدخول للنظام</h4>
+        <div class="text-center mb-3">
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM</span>
+          <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
+        </div>
         <div class="mb-3">
           <label class="form-label fw-bold">اختر طبيعة العمل (الواجهة)</label>
           <select class="form-select form-select-lg" id="loginRole" onchange="toggleLoginFields()">
@@ -83,7 +255,7 @@
           <input type="password" inputmode="numeric" class="form-control" id="loginPin" placeholder="أدخل الكود" onkeydown="if(event.key==='Enter') handleLogin()">
         </div>
 
-        <button class="btn btn-aladdin w-100 py-2 fs-5" id="loginBtn" onclick="handleLogin()">دخول</button>
+        <button class="btn btn-aladdin w-100 py-2 fs-5" id="loginBtn" onclick="handleLogin()">دخول للنظام</button>
         <div id="loginError" class="text-danger text-center fw-bold mt-2 small"></div>
       </div>
     </div>
@@ -94,20 +266,32 @@
     <div class="row">
       <div class="col-lg-5">
         <div class="card p-3">
-          <h5 class="fw-bold text-primary mb-3">➕ تسجيل أوردر دليفري جديد</h5>
+          <h5 class="fw-bold text-info mb-3">➕ تسجيل أوردر دليفري جديد</h5>
+          
+          <!-- مربع البحث الذكي عن عميل مسجل -->
+          <div class="info-surface mb-3 cust-search-wrapper">
+            <label class="form-label fw-bold small text-warning mb-1">🔍 بحث سريع عن عميل مسجل (كود / 3 حروف من الاسم / موبايل)</label>
+            <input type="text" class="form-control border-primary" id="ccSmartSearch" placeholder="اكتب كود العميل أو أول 3 حروف من اسمه أو رقمه..." oninput="handleCustomerSearch(this.value)" autocomplete="off">
+            <div id="custSuggestionsBox" class="cust-suggestions"></div>
+          </div>
+
           <div class="mb-2">
             <label class="form-label fw-bold small">الفرع المنفذ للأوردر *</label>
             <select class="form-select" id="ccBranch"></select>
           </div>
           <div class="row g-2 mb-2">
-            <div class="col-6">
+            <div class="col-4">
+              <label class="form-label fw-bold small">كود العميل</label>
+              <input type="text" class="form-control" id="ccCustCode" placeholder="اختياري" oninput="handleCustomerSearch(this.value)">
+            </div>
+            <div class="col-8">
               <label class="form-label fw-bold small">اسم العميل *</label>
-              <input type="text" class="form-control" id="ccCustomer" placeholder="اسم العميل">
+              <input type="text" class="form-control" id="ccCustomer" placeholder="اسم العميل" oninput="handleCustomerSearch(this.value)">
             </div>
-            <div class="col-6">
-              <label class="form-label fw-bold small">رقم الهاتف *</label>
-              <input type="tel" class="form-control" id="ccPhone" placeholder="01xxxxxxxxx">
-            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-bold small">رقم الهاتف *</label>
+            <input type="tel" class="form-control" id="ccPhone" placeholder="01xxxxxxxxx" oninput="handleCustomerSearch(this.value)">
           </div>
           <div class="mb-2">
             <label class="form-label fw-bold small">العنوان بالتفصيل *</label>
@@ -130,7 +314,7 @@
 
       <div class="col-lg-7">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="fw-bold text-primary m-0">📦 متابعة جميع الأوردرات النشطة</h5>
+          <h5 class="fw-bold m-0">📦 متابعة جميع الأوردرات النشطة</h5>
           <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderOrdersList('ccOrdersContainer', this.value, 'readonly')">
             <option value="ALL">كل الفروع</option>
           </select>
@@ -142,18 +326,50 @@
 
   <!-- 3. واجهة صيدلي الفرع -->
   <div id="pharmacistView" class="d-none container">
-    <ul class="nav nav-pills mb-3">
-      <li class="nav-item">
-        <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaOrdersTab">📦 أوردرات الفرع والمتابعة الحية</button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaDriversTab">🛵 الطيارين المتاحين الآن</button>
-      </li>
-    </ul>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <ul class="nav nav-pills m-0">
+        <li class="nav-item">
+          <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaOrdersTab">📦 أوردرات الفرع</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaTransfersTab" id="pharmaTransfersTabBtn">🔄 التحويلات بين الفروع</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaDriversTab">🛵 الطيارين</button>
+        </li>
+      </ul>
+      <button class="btn btn-aladdin-red fw-bold px-3 py-2" onclick="toggleTransferForm()">➕ طلب تحويلة من فرع</button>
+    </div>
+
+    <!-- نموذج طلب تحويلة جديدة -->
+    <div id="newTransferCard" class="card p-3 border-danger d-none mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold text-danger m-0">🔄 طلب تحويلة أصناف من فرع آخر</h6>
+        <button class="btn btn-sm btn-outline-secondary" onclick="toggleTransferForm()">✕ إغلاق</button>
+      </div>
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">الفرع المطلوب منه التحويلة *</label>
+          <select class="form-select" id="trFromBranch"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">قيمة التحويلة (ج.م) *</label>
+          <input type="number" step="0.5" min="0" class="form-control fw-bold" id="trAmount" placeholder="القيمة بالجنيه">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold">تفاصيل / الأصناف المطلوبة</label>
+          <input type="text" class="form-control" id="trNotes" placeholder="اكتب اسم الصنف والكمية">
+        </div>
+      </div>
+      <button class="btn btn-aladdin-red w-100 mt-3 py-2" id="sendTransferBtn" onclick="submitNewTransfer()">🚀 إرسال طلب التحويلة للفرع</button>
+    </div>
 
     <div class="tab-content">
       <div class="tab-pane fade show active" id="pharmaOrdersTab">
         <div id="pharmaOrdersContainer"></div>
+      </div>
+      <div class="tab-pane fade" id="pharmaTransfersTab">
+        <div id="pharmaTransfersContainer"></div>
       </div>
       <div class="tab-pane fade" id="pharmaDriversTab">
         <div id="pharmaDriversContainer"></div>
@@ -172,31 +388,34 @@
     </div>
 
     <div class="card p-3 border-primary">
-      <h6 class="fw-bold text-primary mb-2">🕒 تسجيل الحضور واستلام الشيفت / تسليم البوكس</h6>
+      <h6 class="fw-bold text-info mb-2">🕒 تسجيل الحضور واستلام الشيفت / تسليم البوكس</h6>
       <div class="row g-2 align-items-end">
         <div class="col-7">
           <label class="form-label small fw-bold">الفرع الحالي</label>
-          <select class="form-select form-select-sm" id="driverShiftBranch"></select>
+          <select class="form-select" id="driverShiftBranch"></select>
         </div>
-        <div class="col-5 d-grid gap-1">
-          <button class="btn btn-success btn-sm fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ استلام شغل (حضور)</button>
-          <button class="btn btn-danger btn-sm fw-bold gps-required-btn" onclick="submitDriverShift('checkout')">🚪 تسليم البوكس (خروج)</button>
+        <div class="col-5 d-grid gap-2">
+          <button class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ حضور</button>
+          <button class="btn btn-aladdin-red fw-bold gps-required-btn" onclick="submitDriverShift('checkout')">🚪 انصراف</button>
         </div>
       </div>
     </div>
 
-    <h5 class="fw-bold text-primary mt-3 mb-2">🛵 الأوردرات المتاحة وأوردراتك الحالية</h5>
+    <h5 class="fw-bold mt-3 mb-2">🔄 التحويلات المطلوب نقلها بين الفروع</h5>
+    <div id="driverTransfersContainer"></div>
+
+    <h5 class="fw-bold mt-3 mb-2">🛵 أوردرات العملاء المتاحة والحالية</h5>
     <div id="driverOrdersContainer"></div>
   </div>
 
   <!-- 5. واجهة مشرف الدليفري -->
   <div id="supervisorView" class="d-none container">
     <div class="card p-3 mb-3">
-      <h5 class="fw-bold text-primary mb-2">🛵 حالة الطيارين اللحظية (Live Fleet)</h5>
+      <h5 class="fw-bold text-info mb-2">🛵 حالة الطيارين اللحظية (Live Fleet)</h5>
       <div id="supervisorDriversContainer"></div>
     </div>
     <div class="d-flex justify-content-between align-items-center mb-2">
-      <h5 class="fw-bold text-primary m-0">📦 جميع الأوردرات الجارية</h5>
+      <h5 class="fw-bold m-0">📦 جميع الأوردرات الجارية</h5>
       <select class="form-select form-select-sm w-auto" id="supFilterBranch" onchange="renderOrdersList('supervisorOrdersContainer', this.value, 'readonly')">
         <option value="ALL">كل الفروع</option>
       </select>
@@ -235,7 +454,7 @@
 
     <div class="card p-3 mb-3">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <h5 class="fw-bold text-primary m-0">🔍 فلاتر البيانات والتقارير</h5>
+        <h5 class="fw-bold text-info m-0">🔍 فلاتر البيانات والتقارير</h5>
         <div class="d-flex gap-2">
           <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="resetAdminFilters()">مسح الفلاتر</button>
           <button class="btn btn-success btn-sm fw-bold" onclick="exportAdminToExcel()">📥 تصدير Excel (.xlsx)</button>
@@ -309,12 +528,12 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   // ==========================================
-  //https://script.google.com/macros/s/AKfycbzmBy5g0P6acprnXqkWSb16qlpaUa8D15YU4SDtUeNJnh0aA8liP9d1NpRc_Ndyog4T/exec
+  // https://script.google.com/macros/s/AKfycbzmBy5g0P6acprnXqkWSb16qlpaUa8D15YU4SDtUeNJnh0aA8liP9d1NpRc_Ndyog4T/exec
   // ==========================================
   const API_URL = "https://script.google.com/macros/s/AKfycbzmBy5g0P6acprnXqkWSb16qlpaUa8D15YU4SDtUeNJnh0aA8liP9d1NpRc_Ndyog4T/exec";
 
   let currentUser = null;
-  let globalData = { orders: [], drivers: [], branches: [] };
+  let globalData = { orders: [], drivers: [], branches: [], customers: [], transfers: [] };
   let filteredAdminOrders = [];
   let currentGps = { lat: null, lng: null, valid: false };
   let refreshTimer = null;
@@ -325,15 +544,39 @@
   let alarmLoopTimer = null;
   let lastNotifiedOrderIds = new Set();
 
-  // تسجيل Service Worker
+  // تطبيق المظهر المحفوظ (Dark Mode افتراضي)
+  const savedTheme = localStorage.getItem('aladdin_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeButtonLabel(savedTheme);
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('aladdin_theme', next);
+    updateThemeButtonLabel(next);
+  }
+
+  function updateThemeButtonLabel(theme) {
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) btn.innerText = theme === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+  }
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
   }
 
-  // تحديث فوري بمجرد إضاءة شاشة الموبايل أو فتح التطبيق
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && currentUser) {
       refreshAll();
+    }
+  });
+
+  // إغلاق قائمة مقترحات العملاء عند الضغط خارجها
+  document.addEventListener('click', (e) => {
+    const box = document.getElementById('custSuggestionsBox');
+    if (box && !e.target.closest('.cust-search-wrapper') && !['ccCustCode','ccCustomer','ccPhone'].includes(e.target.id)) {
+      box.style.display = 'none';
     }
   });
 
@@ -350,9 +593,7 @@
 
   async function triggerLockScreenNotification(title, body) {
     try {
-      if ('vibrate' in navigator) {
-        navigator.vibrate([400, 150, 400, 150, 500]);
-      }
+      if ('vibrate' in navigator) navigator.vibrate([400, 150, 400, 150, 500]);
       if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
         const reg = await navigator.serviceWorker.ready;
         reg.showNotification(title, {
@@ -390,12 +631,8 @@
   };
 
   function initAudioContext() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
   function playSingleRingBurst() {
@@ -433,25 +670,32 @@
     document.getElementById('activeAlarmBanner').style.display = 'none';
   }
 
-  function evaluateAlarmCondition(orders) {
+  function evaluateAlarmCondition(orders, transfers = []) {
     if (!currentUser) { stopAlarmSound(); return; }
-    let pendingOrders = [];
+    let pendingItems = [];
 
     if (currentUser.role === 'pharmacist') {
-      pendingOrders = orders.filter(o => o.branch === currentUser.branch && o.status === 'جديد - بانتظار الصيدلي');
+      const pendingOrders = orders.filter(o => o.branch === currentUser.branch && o.status === 'جديد - بانتظار الصيدلي');
+      const pendingTransfers = transfers.filter(t => t.fromBranch === currentUser.branch && t.status === 'طلب تحويلة جديد');
+      pendingItems = [
+        ...pendingOrders.map(o => ({ id: o.id, title: `🚨 أوردر جديد (${o.id})`, body: `العميل: ${o.customer} | ${o.total} ج.م` })),
+        ...pendingTransfers.map(t => ({ id: t.id, title: `🔄 طلب تحويلة (${t.id})`, body: `مطلوب لفرع ${t.toBranch} | القيمة: ${t.amount} ج.م` }))
+      ];
     } else if (currentUser.role === 'driver') {
-      pendingOrders = orders.filter(o => (!o.driverName || o.driverName === currentUser.name) && (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية'));
+      const pendingOrders = orders.filter(o => (!o.driverName || o.driverName === currentUser.name) && (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية'));
+      const pendingTransfers = transfers.filter(t => (!t.driverName || t.driverName === currentUser.name) && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'));
+      pendingItems = [
+        ...pendingOrders.map(o => ({ id: o.id, title: `🛵 أوردر جاهز (${o.id}) - فرع ${o.branch}`, body: `العنوان: ${o.address}` })),
+        ...pendingTransfers.map(t => ({ id: t.id, title: `🔄 تحويلة جاهزة (${t.id})`, body: `من ${t.fromBranch} إلى ${t.toBranch}` }))
+      ];
     }
 
-    if (pendingOrders.length > 0) {
+    if (pendingItems.length > 0) {
       startContinuousAlarm();
-      pendingOrders.forEach(o => {
-        if (!lastNotifiedOrderIds.has(o.id)) {
-          lastNotifiedOrderIds.add(o.id);
-          triggerLockScreenNotification(
-            `🚨 أوردر جديد (${o.id}) - فرع ${o.branch}`,
-            `العميل: ${o.customer} | القيمة: ${o.total} ج.م`
-          );
+      pendingItems.forEach(item => {
+        if (!lastNotifiedOrderIds.has(item.id)) {
+          lastNotifiedOrderIds.add(item.id);
+          triggerLockScreenNotification(item.title, item.body);
         }
       });
     } else {
@@ -460,7 +704,7 @@
   }
 
   function populateBranches(branches) {
-    const selects = ['loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch', 'supFilterBranch', 'admBranch'];
+    const selects = ['loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch', 'supFilterBranch', 'admBranch', 'trFromBranch'];
     selects.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -510,7 +754,7 @@
     try {
       const res = await callServerApi('verifyLogin', payload);
       btn.disabled = false;
-      btn.innerText = 'دخول';
+      btn.innerText = 'دخول للنظام';
       if (!res.ok) {
         err.innerText = res.msg;
         return;
@@ -519,7 +763,7 @@
       startAppForRole();
     } catch (e) {
       btn.disabled = false;
-      btn.innerText = 'دخول';
+      btn.innerText = 'دخول للنظام';
       err.innerText = 'خطأ في الاتصال بالسيرفر، تأكد من رابط API_URL';
     }
   }
@@ -551,6 +795,9 @@
       document.getElementById('callcenterView').classList.remove('d-none');
     } else if (currentUser.role === 'pharmacist') {
       document.getElementById('pharmacistView').classList.remove('d-none');
+      // استبعاد فرع الصيدلي الحالي من قائمة الفروع المطلوب منها تحويلة
+      const trSel = document.getElementById('trFromBranch');
+      trSel.innerHTML = globalData.branches.filter(b => b !== currentUser.branch).map(b => `<option value="${b}">${b}</option>`).join('');
     } else if (currentUser.role === 'driver') {
       document.getElementById('driverView').classList.remove('d-none');
       requestGpsLocation(true);
@@ -564,6 +811,63 @@
     refreshAll();
     const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 60000;
     refreshTimer = setInterval(refreshAll, intervalMs);
+  }
+
+  // ==========================================
+  // البحث الذكي عن العملاء في الكول سنتر
+  // ==========================================
+  function handleCustomerSearch(rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    const box = document.getElementById('custSuggestionsBox');
+    if (!box) return;
+
+    // يظهر النتائج عند كتابة 3 حروف أو أرقام على الأقل (أو تطابق كود العميل)
+    if (q.length < 3) {
+      box.style.display = 'none';
+      return;
+    }
+
+    const matches = (globalData.customers || []).filter(c =>
+      c.code.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q) ||
+      c.phone.includes(q)
+    ).slice(0, 15);
+
+    if (!matches.length) {
+      box.style.display = 'none';
+      return;
+    }
+
+    box.innerHTML = matches.map((c, idx) => `
+      <div class="cust-suggestion-item" onclick="selectCustomerFromList(${idx}, '${encodeURIComponent(q)}')">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong class="text-info">${c.name}</strong>
+          <span class="badge bg-primary">${c.code || 'بدون كود'}</span>
+        </div>
+        <div class="small text-warning">📞 ${c.phone}</div>
+        <div class="small opacity-75">📍 ${c.address}</div>
+      </div>
+    `).join('');
+    box.style.display = 'block';
+  }
+
+  function selectCustomerFromList(index, encodedQuery) {
+    const q = decodeURIComponent(encodedQuery);
+    const matches = (globalData.customers || []).filter(c =>
+      c.code.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q) ||
+      c.phone.includes(q)
+    ).slice(0, 15);
+
+    const chosen = matches[index];
+    if (!chosen) return;
+
+    document.getElementById('ccCustCode').value = chosen.code;
+    document.getElementById('ccCustomer').value = chosen.name;
+    document.getElementById('ccPhone').value = chosen.phone;
+    document.getElementById('ccAddress').value = chosen.address;
+    document.getElementById('ccSmartSearch').value = `${chosen.code} - ${chosen.name}`;
+    document.getElementById('custSuggestionsBox').style.display = 'none';
   }
 
   async function submitNewOrder() {
@@ -595,6 +899,8 @@
       const res = await callServerApi('createOrder', payload);
       btn.disabled = false;
       btn.innerText = '🚀 إرسال الأوردر للفرع';
+      document.getElementById('ccSmartSearch').value = '';
+      document.getElementById('ccCustCode').value = '';
       document.getElementById('ccCustomer').value = '';
       document.getElementById('ccPhone').value = '';
       document.getElementById('ccAddress').value = '';
@@ -608,6 +914,221 @@
     }
   }
 
+  // ==========================================
+  // دوال التحويلات بين الفروع (Transfers)
+  // ==========================================
+  function toggleTransferForm() {
+    const card = document.getElementById('newTransferCard');
+    card.classList.toggle('d-none');
+  }
+
+  async function submitNewTransfer() {
+    const fromBranch = document.getElementById('trFromBranch').value;
+    const amount = document.getElementById('trAmount').value.trim();
+    const notes = document.getElementById('trNotes').value.trim();
+
+    if (!fromBranch || !amount) {
+      alert("يرجى اختيار الفرع المطلوب منه التحويلة وإدخال قيمة التحويلة بالجنيه");
+      return;
+    }
+
+    const btn = document.getElementById('sendTransferBtn');
+    btn.disabled = true;
+    btn.innerText = 'جاري إرسال التحويلة...';
+
+    try {
+      const res = await callServerApi('createTransfer', {
+        toBranch: currentUser.branch,
+        fromBranch: fromBranch,
+        amount: parseFloat(amount),
+        notes: notes
+      });
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
+      document.getElementById('trAmount').value = '';
+      document.getElementById('trNotes').value = '';
+      document.getElementById('newTransferCard').classList.add('d-none');
+      if (res.dashboard) applyDashboardPayload(res.dashboard);
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
+      alert("حدث خطأ أثناء إرسال طلب التحويلة");
+    }
+  }
+
+  function renderPharmaTransfers() {
+    const container = document.getElementById('pharmaTransfersContainer');
+    const tabBtn = document.getElementById('pharmaTransfersTabBtn');
+    const myBranch = currentUser.branch;
+    const relevant = (globalData.transfers || []).filter(t => t.fromBranch === myBranch || t.toBranch === myBranch);
+
+    const incomingPending = relevant.filter(t => t.fromBranch === myBranch && t.status === 'طلب تحويلة جديد').length;
+    tabBtn.innerHTML = incomingPending > 0
+      ? `🔄 التحويلات <span class="badge bg-danger ms-1">${incomingPending}</span>`
+      : `🔄 التحويلات بين الفروع`;
+
+    if (!relevant.length) {
+      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد تحويلات جارية حالياً</div>';
+      return;
+    }
+
+    const availDrivers = globalData.drivers.filter(d => d.status.includes('متاح'));
+
+    container.innerHTML = relevant.map(t => {
+      const isSender = (t.fromBranch === myBranch);
+      const selectedDrvInfo = t.driverName ? globalData.drivers.find(d => d.name === t.driverName) : null;
+
+      let controlsHtml = '';
+      if (isSender) {
+        const driverAssignHtml = (t.status === 'تحويلة جاهزة - بانتظار طيار') ? `
+          <div class="info-surface border border-warning mt-2">
+            <label class="small fw-bold text-warning mb-1">🛵 اختر طيار لنقل التحويلة والاتصال به:</label>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForTransfer(${t.row}, this.value)">
+                <option value="">-- اختر الطيار المتاح --</option>
+                ${availDrivers.map(d => `<option value="${d.name}" ${t.driverName === d.name ? 'selected' : ''}>${d.name} (${d.branch})</option>`).join('')}
+                ${t.driverName && !availDrivers.some(d => d.name === t.driverName) ? `<option value="${t.driverName}" selected>${t.driverName}</option>` : ''}
+              </select>
+              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm fw-bold">📞 اتصال (${selectedDrvInfo.phone})</a>` : ''}
+            </div>
+          </div>
+        ` : '';
+
+        controlsHtml = `
+          <div class="border-top pt-2 mt-2">
+            <div class="d-flex gap-2">
+              ${t.status === 'طلب تحويلة جديد' ? `<button class="btn btn-aladdin btn-sm" onclick="doPharmaTransferAction(${t.row}, 'accept_prep')">👍 قبول وبدء التجهيز</button>` : ''}
+              ${t.status === 'قيد تجهيز التحويلة' ? `<button class="btn btn-success btn-sm" onclick="doPharmaTransferAction(${t.row}, 'ready')">✅ التحويلة جاهزة للطيار</button>` : ''}
+              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaTransferAction(${t.row}, 'cancel')">إلغاء</button>
+            </div>
+            ${driverAssignHtml}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card p-3 ${isSender && t.status === 'طلب تحويلة جديد' ? 'border-danger border-2' : ''}">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+            <div>
+              <span class="badge bg-dark">${t.id}</span>
+              <span class="badge ${isSender ? 'bg-danger' : 'bg-primary'}">${isSender ? 'مطلوبة من فرعك' : 'طلبك من فرع ' + t.fromBranch}</span>
+              <small class="opacity-75 ms-1">🕒 ${t.createdAt}</small>
+            </div>
+            <span class="status-pill bg-warning text-dark">${t.status}</span>
+          </div>
+          <div class="fw-bold mb-1">من فرع: <span class="text-info">${t.fromBranch}</span> ⬅️ إلى فرع: <span class="text-warning">${t.toBranch}</span></div>
+          <div class="info-surface small mb-2">
+            <strong class="text-success fs-6">💰 قيمة التحويلة: ${t.amount} ج.م</strong>
+            ${t.notes && t.notes !== '-' ? `<br><strong>الأصناف:</strong> ${t.notes}` : ''}
+          </div>
+          ${t.driverName ? `
+            <div class="tracking-box mb-1">
+              🛵 الطيار: <strong>${t.driverName}</strong>
+              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm py-0 px-2 ms-2">📞 ${selectedDrvInfo.phone}</a>` : ''}
+            </div>
+          ` : ''}
+          ${controlsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function onSelectDriverForTransfer(row, driverName) {
+    const target = (globalData.transfers || []).find(t => t.row === row);
+    if (target) { target.driverName = driverName; renderPharmaTransfers(); }
+    const res = await callServerApi('pharmacistTransferAction', row, 'assign_driver', driverName);
+    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+  }
+
+  async function doPharmaTransferAction(row, actionType) {
+    if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء التحويلة؟")) return;
+    const res = await callServerApi('pharmacistTransferAction', row, actionType, '');
+    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+  }
+
+  function renderDriverTransfers() {
+    const container = document.getElementById('driverTransfersContainer');
+    const relevant = (globalData.transfers || []).filter(t =>
+      t.driverName === currentUser.name ||
+      (!t.driverName && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'))
+    );
+
+    if (!relevant.length) {
+      container.innerHTML = '<div class="card p-3 text-center opacity-75 small">لا توجد تحويلات بين الفروع حالياً</div>';
+      return;
+    }
+
+    const branchOptions = globalData.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+
+    container.innerHTML = relevant.map(t => {
+      let actionHtml = '';
+      if (!t.driverName || t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة') {
+        actionHtml = `
+          <div class="mt-2">
+            <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
+            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_accept')">🛵 قبول التحويلة والتوجه لفرع ${t.fromBranch}</button>
+          </div>
+        `;
+      } else if (t.status === 'تم قبول التحويلة - في الطريق لفرع الاستلام') {
+        actionHtml = `
+          <div class="mt-2 d-grid gap-2">
+            <button class="btn btn-warning py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_arrived_from')">📍 وصلت فرع الاستلام (${t.fromBranch})</button>
+          </div>
+        `;
+      } else if (t.status === 'وصل الطيار لفرع الاستلام') {
+        actionHtml = `
+          <div class="mt-2">
+            <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للتسليم لفرع ${t.toBranch} بالدقائق (اختياري)" min="1">
+            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_pickup')">📦 استلمت التحويلة من فرع ${t.fromBranch}</button>
+          </div>
+        `;
+      } else if (t.status === 'تم استلام التحويلة - في الطريق للفرع الطالب') {
+        actionHtml = `
+          <div class="mt-2">
+            <button class="btn btn-success w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_delivered')">✅ تم تسليم التحويلة لفرع ${t.toBranch}</button>
+          </div>
+        `;
+      } else if (t.status === 'تم تسليم التحويلة - في طريق العودة') {
+        actionHtml = `
+          <div class="mt-2 info-surface">
+            <label class="small fw-bold mb-1">الفرع الذي عدت إليه:</label>
+            <select class="form-select mb-2" id="trRetBranch_${t.row}">${branchOptions}</select>
+            <button class="btn btn-dark w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_returned')">🏁 تم الرجوع للفرع</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card p-3 border-warning border-2">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div><span class="badge bg-danger">${t.id}</span> <span class="badge bg-warning text-dark">تحويلة فروع</span></div>
+            <span class="badge bg-info text-dark">${t.status}</span>
+          </div>
+          <div class="fw-bold fs-6 mt-1">استلام من: <span class="text-info">${t.fromBranch}</span> ⬅️ تسليم إلى: <span class="text-warning">${t.toBranch}</span></div>
+          <div class="small fw-bold text-success mt-1">💰 قيمة التحويلة: ${t.amount} ج.م ${t.notes && t.notes !== '-' ? `(${t.notes})` : ''}</div>
+          ${actionHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function doDriverTransferStep(row, step) {
+    if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
+    const etaEl = document.getElementById(`trEta_${row}`);
+    const eta = etaEl ? etaEl.value.trim() : '';
+    const retEl = document.getElementById(`trRetBranch_${row}`);
+    const returnBranch = retEl ? retEl.value : '';
+
+    const res = await callServerApi('driverTransferAction', {
+      row: row, step: step, driverName: currentUser.name, eta: eta,
+      returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
+    });
+    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+  }
+
+  // ==========================================
+  // GPS والتحديث العام
+  // ==========================================
   function requestGpsLocation(syncToServer) {
     if (!navigator.geolocation) {
       setGpsState(false, null, null);
@@ -655,14 +1176,16 @@
     if (!currentUser) return;
     globalData = data;
     populateDriversLists(data.drivers);
-    evaluateAlarmCondition(data.orders);
+    evaluateAlarmCondition(data.orders, data.transfers || []);
 
     if (currentUser.role === 'callcenter') {
       renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
     } else if (currentUser.role === 'pharmacist') {
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
+      renderPharmaTransfers();
       renderDriversList('pharmaDriversContainer');
     } else if (currentUser.role === 'driver') {
+      renderDriverTransfers();
       renderDriverOrders();
       setGpsState(currentGps.valid, currentGps.lat, currentGps.lng);
     } else if (currentUser.role === 'supervisor') {
@@ -676,13 +1199,13 @@
   function renderDriversList(containerId) {
     const container = document.getElementById(containerId);
     if (!globalData.drivers.length) {
-      container.innerHTML = '<div class="text-muted text-center p-3">لا يوجد طيارون مسجلون</div>';
+      container.innerHTML = '<div class="opacity-75 text-center p-3">لا يوجد طيارون مسجلون</div>';
       return;
     }
     container.innerHTML = globalData.drivers.map(d => {
       let badgeClass = 'bg-secondary';
       if (d.status.includes('متاح')) badgeClass = 'bg-success';
-      else if (d.status.includes('في أوردر') || d.status.includes('عائد')) badgeClass = 'bg-warning text-dark';
+      else if (d.status.includes('في أوردر') || d.status.includes('في تحويلة') || d.status.includes('عائد')) badgeClass = 'bg-warning text-dark';
       return `
         <div class="card p-2 mb-2 border-start border-4 ${d.status.includes('متاح') ? 'border-success' : 'border-warning'}">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
@@ -695,9 +1218,9 @@
               <span class="badge bg-primary">فرع: ${d.branch}</span>
             </div>
           </div>
-          <div class="small text-muted mt-1">
-            أوردر حالي: <strong>${d.currentOrder}</strong> | حضور: ${d.checkInTime}
-            ${d.lastGps ? `| <a href="${d.lastGps}" target="_blank" class="fw-bold text-decoration-none">📍 آخر موقع GPS</a>` : ''}
+          <div class="small opacity-75 mt-1">
+            مهمة حالية: <strong>${d.currentOrder}</strong> | حضور: ${d.checkInTime}
+            ${d.lastGps ? `| <a href="${d.lastGps}" target="_blank" class="fw-bold text-info text-decoration-none">📍 آخر موقع GPS</a>` : ''}
           </div>
         </div>
       `;
@@ -709,7 +1232,7 @@
     const list = branchFilter === 'ALL' ? globalData.orders : globalData.orders.filter(o => o.branch === branchFilter);
     
     if (!list.length) {
-      container.innerHTML = '<div class="card p-4 text-center text-muted">لا توجد أوردرات جارية حالياً 🎉</div>';
+      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات جارية حالياً 🎉</div>';
       return;
     }
 
@@ -725,7 +1248,7 @@
       } else if (o.status.includes('خرج للتوصيل') && o.etaToCustomer) {
         etaDisplay = `⏱️ متوقع وصوله للعميل خلال: <strong>${o.etaToCustomer} دقيقة</strong> (خرج ${o.pickupTime})`;
       } else if (o.status.includes('تم التوصيل')) {
-        etaDisplay = `✅ تم التسليم للعميل الساعة <strong>${o.deliveredTime}</strong> (متوقع رجوعه: ${o.etaReturn || '-'} دقيقة)`;
+        etaDisplay = `✅ تم التسليم للعميل الساعة <strong>${o.deliveredTime}</strong>`;
       }
 
       const selectedDrvInfo = o.driverName ? globalData.drivers.find(d => d.name === o.driverName) : null;
@@ -736,10 +1259,10 @@
             <span>🛵 الطيار: <strong>${o.driverName}</strong></span>
             <div class="d-flex gap-1">
               ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-sm btn-success py-0 px-2 fw-bold">📞 ${selectedDrvInfo.phone}</a>` : ''}
-              ${o.driverLiveGps ? `<a href="${o.driverLiveGps}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 fw-bold">📍 موقع الطيار (GPS)</a>` : ''}
+              ${o.driverLiveGps ? `<a href="${o.driverLiveGps}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2 fw-bold">📍 موقع الطيار</a>` : ''}
             </div>
           </div>
-          ${etaDisplay ? `<div class="mt-1 text-dark">${etaDisplay}</div>` : ''}
+          ${etaDisplay ? `<div class="mt-1">${etaDisplay}</div>` : ''}
           ${o.deliveredGps ? `<div class="mt-1"><a href="${o.deliveredGps}" target="_blank" class="text-success fw-bold text-decoration-none">📌 موقع التسليم الفعلي للعميل</a></div>` : ''}
           ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
         </div>
@@ -749,8 +1272,8 @@
       if (mode === 'pharmacist') {
         const availDrivers = globalData.drivers.filter(d => d.status.includes('متاح'));
         const driverSelectorHtml = (o.status === 'جاهز - بانتظار طيار') ? `
-          <div class="bg-warning-subtle p-2 rounded border border-warning mt-2">
-            <label class="small fw-bold text-dark mb-1">🛵 اختر طيار من المتاحين للاتصال به:</label>
+          <div class="info-surface border border-warning mt-2">
+            <label class="small fw-bold text-warning mb-1">🛵 اختر طيار من المتاحين للاتصال به:</label>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForOrder(${o.row}, this.value)">
                 <option value="">-- اختر الطيار المتاح --</option>
@@ -768,10 +1291,10 @@
           <div class="border-top pt-2 mt-2">
             <div class="d-flex gap-2">
               ${o.status === 'جديد - بانتظار الصيدلي' ? `
-                <button class="btn btn-primary btn-sm fw-bold" onclick="doPharmaAction(${o.row}, 'accept')">👍 Accept (بدء التجهيز)</button>
+                <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept')">👍 Accept (بدء التجهيز)</button>
               ` : ''}
               ${o.status === 'قيد التجهيز بالصيدلية' ? `
-                <button class="btn btn-success btn-sm fw-bold" onclick="doPharmaAction(${o.row}, 'ready')">✅ الأوردر جاهز للتسليم</button>
+                <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready')">✅ الأوردر جاهز للتسليم</button>
               ` : ''}
               <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel')">إلغاء</button>
             </div>
@@ -785,18 +1308,18 @@
           <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
               <span class="badge bg-dark">${o.id}</span>
-              <span class="badge bg-info text-dark">${o.branch}</span>
-              <small class="text-muted ms-1">🕒 ${o.createdAt}</small>
+              <span class="badge bg-primary">${o.branch}</span>
+              <small class="opacity-75 ms-1">🕒 ${o.createdAt}</small>
             </div>
             <span class="status-pill ${statusBadgeColor}">${o.status}</span>
           </div>
-          <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}">${o.phone}</a></h6>
-          <p class="small text-secondary mb-1">📍 ${o.address}</p>
-          <div class="bg-light p-2 rounded small mb-2">
+          <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></h6>
+          <p class="small opacity-75 mb-1">📍 ${o.address}</p>
+          <div class="info-surface small mb-2">
             <strong class="text-success fs-6">💰 قيمة الأوردر: ${o.total} ج.م</strong>
             ${o.items && o.items !== '-' ? `<br><strong>ملاحظات:</strong> ${o.items}` : ''}
           </div>
-          <div class="small text-muted mb-2">
+          <div class="small opacity-75 mb-2">
             ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${o.pharmaAcceptTime} | ` : ''}
             ${o.pharmaReadyTime ? `📦 جاهز: ${o.pharmaReadyTime}` : ''}
           </div>
@@ -826,7 +1349,7 @@
       if (actionType === 'accept') { target.status = 'قيد التجهيز بالصيدلية'; target.pharmaAcceptTime = nowStr; }
       else if (actionType === 'ready') { target.status = 'جاهز - بانتظار طيار'; target.pharmaReadyTime = nowStr; }
       else if (actionType === 'cancel') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
-      evaluateAlarmCondition(globalData.orders);
+      evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
     }
 
@@ -842,7 +1365,7 @@
     );
 
     if (!relevantOrders.length) {
-      container.innerHTML = '<div class="card p-4 text-center text-muted">لا توجد أوردرات متاحة حالياً</div>';
+      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات عملاء متاحة حالياً</div>';
       return;
     }
 
@@ -851,50 +1374,43 @@
     container.innerHTML = relevantOrders.map(o => {
       let actionHtml = '';
       const trafficDelayBox = o.driverName && o.status !== 'جاهز - بانتظار طيار' && o.status !== 'قيد التجهيز بالصيدلية' ? `
-        <div class="mt-2 pt-2 border-top">
-          <label class="small fw-bold text-danger mb-1">🚦 هل يوجد زحام؟ عدّل الوقت المتوقع للوصول:</label>
-          <div class="input-group input-group-sm">
-            <input type="number" class="form-control border-danger" id="delayEta_${o.row}" placeholder="الوقت الجديد (بالدقائق)" min="1">
-            <button class="btn btn-outline-danger fw-bold gps-required-btn" onclick="reportTrafficDelay(${o.row})">🚦 تأخير بسبب زحام</button>
-          </div>
+        <div class="mt-3 pt-2 border-top">
+          <label class="small fw-bold text-danger mb-1">🚦 هل يوجد زحام؟ عدّل الوقت المتوقع:</label>
+          <input type="number" class="form-control form-control-lg border-danger mb-2" id="delayEta_${o.row}" placeholder="الوقت الجديد بالدقائق" min="1">
+          <button class="btn btn-outline-danger w-100 py-2 gps-required-btn" onclick="reportTrafficDelay(${o.row})">🚦 إرسال تنبيه زحام</button>
         </div>
       ` : '';
 
       if (!o.driverName || o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية') {
         actionHtml = `
-          <div class="input-group input-group-sm mt-2">
-            <input type="number" class="form-control" id="eta_${o.row}" placeholder="الوقت المتوقع للفرع (دقيقة)" min="1" required>
-            <button class="btn btn-primary fw-bold gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">🛵 Accept الأوردر</button>
+          <div class="mt-2">
+            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">🛵 Accept الأوردر</button>
           </div>
         `;
       } else if (o.status === 'تم قبول الطيار - في الطريق للفرع') {
         actionHtml = `
-          <div class="mt-2 p-2 bg-light rounded">
-            <input type="text" class="form-control form-control-sm mb-1" id="confirmName_${o.row}" value="${currentUser.name}" placeholder="تأكيد اسم الطيار">
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control" id="eta_${o.row}" placeholder="المتوقع للتوصيل للعميل (دقيقة)" min="1" required>
-              <button class="btn btn-warning fw-bold gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup')">📦 استلام الأوردر من الفرع</button>
-            </div>
+          <div class="mt-2 p-2 info-surface">
+            <input type="text" class="form-control mb-2" id="confirmName_${o.row}" value="${currentUser.name}" placeholder="تأكيد اسم الطيار">
+            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للعميل بالدقائق (اختياري)" min="1">
+            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup')">📦 استلام الأوردر من الفرع</button>
             ${trafficDelayBox}
           </div>
         `;
       } else if (o.status === 'خرج للتوصيل للعميل') {
         actionHtml = `
-          <div class="mt-2 p-2 bg-light rounded">
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control" id="eta_${o.row}" placeholder="المتوقع للرجوع للفرع (دقيقة)" min="1" required>
-              <button class="btn btn-success fw-bold gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered')">✅ تم التوصيل للعميل</button>
-            </div>
+          <div class="mt-2 p-2 info-surface">
+            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للرجوع للفرع بالدقائق (اختياري)" min="1">
+            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered')">✅ تم التوصيل للعميل</button>
             ${trafficDelayBox}
           </div>
         `;
       } else if (o.status === 'تم التوصيل - في طريق العودة') {
         actionHtml = `
-          <div class="mt-2 p-2 bg-light rounded">
-            <div class="input-group input-group-sm">
-              <select class="form-select" id="retBranch_${o.row}">${branchOptions}</select>
-              <button class="btn btn-dark fw-bold gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned')">🏁 تم الرجوع للفرع</button>
-            </div>
+          <div class="mt-2 p-2 info-surface">
+            <label class="small fw-bold mb-1">اختر الفرع الذي عدت إليه:</label>
+            <select class="form-select form-select-lg mb-2" id="retBranch_${o.row}">${branchOptions}</select>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned')">🏁 تم الرجوع للفرع</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -906,8 +1422,8 @@
             <div><span class="badge bg-dark">${o.id}</span> <span class="badge bg-primary">فرع ${o.branch}</span></div>
             <span class="badge bg-info text-dark">${o.status}</span>
           </div>
-          <div class="fw-bold">${o.customer} - <a href="tel:${o.phone}">${o.phone}</a></div>
-          <div class="small text-secondary">📍 ${o.address}</div>
+          <div class="fw-bold fs-6">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></div>
+          <div class="small opacity-75">📍 ${o.address}</div>
           <div class="small fw-bold text-success mt-1">💰 المطلوب تحصيله: ${o.total} ج.م ${o.items && o.items !== '-' ? `(${o.items})` : ''}</div>
           ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
           ${actionHtml}
@@ -947,7 +1463,6 @@
     if (!currentGps.valid) { alert("⚠️ لا يمكن تنفيذ العملية بدون تفعيل الـ GPS!"); requestGpsLocation(true); return; }
     const etaEl = document.getElementById(`eta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
-    if (step !== 'driver_returned' && !eta) { alert("⚠️ من فضلك أدخل الوقت المتوقع بالدقائق أولاً"); return; }
     
     const confirmedNameEl = document.getElementById(`confirmName_${row}`);
     const retBranchEl = document.getElementById(`retBranch_${row}`);
@@ -960,7 +1475,7 @@
       else if (step === 'driver_pickup') { target.status = 'خرج للتوصيل للعميل'; }
       else if (step === 'driver_delivered') { target.status = 'تم التوصيل - في طريق العودة'; }
       else if (step === 'driver_returned') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
-      evaluateAlarmCondition(globalData.orders);
+      evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
       renderDriverOrders();
     }
 
@@ -1029,7 +1544,7 @@
 
     const tbody = document.getElementById('adminTableBody');
     if (!filteredAdminOrders.length) {
-      tbody.innerHTML = '<tr><td colspan="17" class="text-center text-muted py-4">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="17" class="text-center opacity-75 py-4">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>';
       return;
     }
 
