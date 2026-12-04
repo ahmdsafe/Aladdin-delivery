@@ -48,16 +48,26 @@
     .navbar-brand {
       color: #ffffff !important;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: 0.3px;
     }
 
     .brand-pill {
       background-color: var(--aladdin-red);
       color: #fff;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      margin-right: 4px;
+    }
+
+    .ver-pill {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffca28;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
       margin-right: 4px;
     }
 
@@ -168,7 +178,7 @@
       background-color: var(--bg-card);
       border: 2px solid var(--aladdin-blue-light);
       border-radius: 12px;
-      max-height: 250px;
+      max-height: 260px;
       overflow-y: auto;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45);
       display: none;
@@ -200,7 +210,7 @@
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span></span>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.5</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -223,7 +233,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.5</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -422,102 +432,220 @@
     <div id="supervisorOrdersContainer"></div>
   </div>
 
-  <!-- 6. واجهة الإدارة -->
+  <!-- 6. واجهة الإدارة (الأوردرات + التحويلات) -->
   <div id="adminView" class="d-none">
-    <div class="row g-2 mb-3">
-      <div class="col-6 col-md-3">
-        <div class="card kpi-card">
-          <div class="kpi-val" id="kpiTotalOrders">0</div>
-          <div class="kpi-lbl">إجمالي الأوردرات (المفلترة)</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card kpi-card" style="border-top-color:#198754;">
-          <div class="kpi-val text-success" id="kpiTotalSales">0 ج.م</div>
-          <div class="kpi-lbl">إجمالي المبيعات</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card kpi-card" style="border-top-color:#0dcaf0;">
-          <div class="kpi-val text-info" id="kpiCompletedOrders">0</div>
-          <div class="kpi-lbl">أوردرات مكتملة</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="card kpi-card" style="border-top-color:#ffc107;">
-          <div class="kpi-val text-warning" id="kpiActiveDrivers">0</div>
-          <div class="kpi-lbl">طيارين في الشيفت الآن</div>
-        </div>
-      </div>
-    </div>
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item">
+        <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#adminOrdersPane">
+          📦 أوردرات العملاء <span class="badge bg-light text-dark ms-1" id="adminOrdersTabBadge">0</span>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminTransfersPane">
+          🔄 التحويلات بين الفروع <span class="badge bg-warning text-dark ms-1" id="adminTransfersTabBadge">0</span>
+        </button>
+      </li>
+    </ul>
 
-    <div class="card p-3 mb-3">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <h5 class="fw-bold text-info m-0">🔍 فلاتر البيانات والتقارير</h5>
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="resetAdminFilters()">مسح الفلاتر</button>
-          <button class="btn btn-success btn-sm fw-bold" onclick="exportAdminToExcel()">📥 تصدير Excel (.xlsx)</button>
+    <div class="tab-content">
+      <!-- تبويب أوردرات العملاء -->
+      <div class="tab-pane fade show active" id="adminOrdersPane">
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card">
+              <div class="kpi-val" id="kpiTotalOrders">0</div>
+              <div class="kpi-lbl">إجمالي الأوردرات (المفلترة)</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#198754;">
+              <div class="kpi-val text-success" id="kpiTotalSales">0 ج.م</div>
+              <div class="kpi-lbl">إجمالي المبيعات</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#0dcaf0;">
+              <div class="kpi-val text-info" id="kpiCompletedOrders">0</div>
+              <div class="kpi-lbl">أوردرات مكتملة</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#ffc107;">
+              <div class="kpi-val text-warning" id="kpiActiveDrivers">0</div>
+              <div class="kpi-lbl">طيارين في الشيفت الآن</div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="row g-2">
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">الفرع</label>
-          <select class="form-select form-select-sm" id="admBranch" onchange="applyAdminFilters()"></select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">الطيار</label>
-          <select class="form-select form-select-sm" id="admDriver" onchange="applyAdminFilters()"></select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">حالة الأوردر</label>
-          <select class="form-select form-select-sm" id="admStatus" onchange="applyAdminFilters()">
-            <option value="ALL">كل الحالات</option>
-            <option value="COMPLETED">مكتمل - عاد للفرع</option>
-            <option value="ACTIVE">أوردرات جارية الآن</option>
-            <option value="CANCELED">ملغي</option>
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">من تاريخ</label>
-          <input type="date" class="form-control form-control-sm" id="admDateFrom" onchange="applyAdminFilters()">
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">إلى تاريخ</label>
-          <input type="date" class="form-control form-control-sm" id="admDateTo" onchange="applyAdminFilters()">
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-bold mb-1">بحث سريع</label>
-          <input type="text" class="form-control form-control-sm" id="admSearch" placeholder="رقم أوردر / عميل / هاتف" oninput="applyAdminFilters()">
-        </div>
-      </div>
-    </div>
 
-    <div class="card p-2">
-      <div class="table-responsive" style="max-height: 550px;">
-        <table class="table table-bordered table-hover table-sm admin-table mb-0">
-          <thead class="sticky-top">
-            <tr>
-              <th>رقم الأوردر</th>
-              <th>التاريخ والوقت</th>
-              <th>الفرع</th>
-              <th>العميل</th>
-              <th>الهاتف</th>
-              <th>العنوان</th>
-              <th>ملاحظات</th>
-              <th>القيمة</th>
-              <th>الحالة</th>
-              <th>قبول الصيدلي</th>
-              <th>انتهاء التجهيز</th>
-              <th>الطيار</th>
-              <th>قبول الطيار</th>
-              <th>استلام من الفرع</th>
-              <th>تسليم للعميل</th>
-              <th>عودة للفرع</th>
-              <th>ملاحظات زحام</th>
-            </tr>
-          </thead>
-          <tbody id="adminTableBody"></tbody>
-        </table>
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="fw-bold text-info m-0">🔍 فلاتر الأوردرات والتقارير</h5>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="resetAdminFilters()">مسح الفلاتر</button>
+              <button class="btn btn-success btn-sm fw-bold" onclick="exportAdminToExcel()">📥 تصدير الأوردرات Excel</button>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الفرع</label>
+              <select class="form-select form-select-sm" id="admBranch" onchange="applyAdminFilters()"></select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الطيار</label>
+              <select class="form-select form-select-sm" id="admDriver" onchange="applyAdminFilters()"></select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">حالة الأوردر</label>
+              <select class="form-select form-select-sm" id="admStatus" onchange="applyAdminFilters()">
+                <option value="ALL">كل الحالات</option>
+                <option value="COMPLETED">مكتمل - عاد للفرع</option>
+                <option value="ACTIVE">أوردرات جارية الآن</option>
+                <option value="CANCELED">ملغي</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">من تاريخ</label>
+              <input type="date" class="form-control form-control-sm" id="admDateFrom" onchange="applyAdminFilters()">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">إلى تاريخ</label>
+              <input type="date" class="form-control form-control-sm" id="admDateTo" onchange="applyAdminFilters()">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">بحث سريع</label>
+              <input type="text" class="form-control form-control-sm" id="admSearch" placeholder="رقم أوردر / عميل / هاتف" oninput="applyAdminFilters()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-2">
+          <div class="table-responsive" style="max-height: 550px;">
+            <table class="table table-bordered table-hover table-sm admin-table mb-0">
+              <thead class="sticky-top">
+                <tr>
+                  <th>رقم الأوردر</th>
+                  <th>التاريخ والوقت</th>
+                  <th>الفرع</th>
+                  <th>العميل</th>
+                  <th>الهاتف</th>
+                  <th>العنوان</th>
+                  <th>ملاحظات</th>
+                  <th>القيمة</th>
+                  <th>الحالة</th>
+                  <th>قبول الصيدلي</th>
+                  <th>انتهاء التجهيز</th>
+                  <th>الطيار</th>
+                  <th>قبول الطيار</th>
+                  <th>استلام من الفرع</th>
+                  <th>تسليم للعميل</th>
+                  <th>عودة للفرع</th>
+                  <th>ملاحظات زحام</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب التحويلات بين الفروع -->
+      <div class="tab-pane fade" id="adminTransfersPane">
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#d32f2f;">
+              <div class="kpi-val text-danger" id="kpiTotalTransfers">0</div>
+              <div class="kpi-lbl">إجمالي التحويلات (المفلترة)</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#198754;">
+              <div class="kpi-val text-success" id="kpiTransfersValue">0 ج.م</div>
+              <div class="kpi-lbl">إجمالي قيمة التحويلات</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#0dcaf0;">
+              <div class="kpi-val text-info" id="kpiCompletedTransfers">0</div>
+              <div class="kpi-lbl">تحويلات مكتملة</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card kpi-card" style="border-top-color:#ffc107;">
+              <div class="kpi-val text-warning" id="kpiActiveTransfers">0</div>
+              <div class="kpi-lbl">تحويلات جارية الآن</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="fw-bold text-warning m-0">🔍 فلاتر التحويلات بين الفروع</h5>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="resetAdminTransferFilters()">مسح الفلاتر</button>
+              <button class="btn btn-success btn-sm fw-bold" onclick="exportTransfersToExcel()">📥 تصدير التحويلات Excel</button>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الفرع الطالب</label>
+              <select class="form-select form-select-sm" id="admTrToBranch" onchange="applyAdminTransferFilters()"></select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الفرع المطلوب منه</label>
+              <select class="form-select form-select-sm" id="admTrFromBranch" onchange="applyAdminTransferFilters()"></select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الطيار</label>
+              <select class="form-select form-select-sm" id="admTrDriver" onchange="applyAdminTransferFilters()"></select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">حالة التحويلة</label>
+              <select class="form-select form-select-sm" id="admTrStatus" onchange="applyAdminTransferFilters()">
+                <option value="ALL">كل الحالات</option>
+                <option value="COMPLETED">مكتمل - عاد للفرع</option>
+                <option value="ACTIVE">تحويلات جارية الآن</option>
+                <option value="CANCELED">ملغي</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">من تاريخ</label>
+              <input type="date" class="form-control form-control-sm" id="admTrDateFrom" onchange="applyAdminTransferFilters()">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">إلى تاريخ / بحث</label>
+              <div class="d-flex gap-1">
+                <input type="date" class="form-control form-control-sm" id="admTrDateTo" onchange="applyAdminTransferFilters()">
+                <input type="text" class="form-control form-control-sm" id="admTrSearch" placeholder="رقم / صنف" oninput="applyAdminTransferFilters()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-2">
+          <div class="table-responsive" style="max-height: 550px;">
+            <table class="table table-bordered table-hover table-sm admin-table mb-0">
+              <thead class="sticky-top">
+                <tr>
+                  <th>رقم التحويلة</th>
+                  <th>تاريخ ووقت الطلب</th>
+                  <th>الفرع الطالب</th>
+                  <th>الفرع المطلوب منه</th>
+                  <th>قيمة التحويلة</th>
+                  <th>الأصناف / ملاحظات</th>
+                  <th>الحالة</th>
+                  <th>بدء التجهيز</th>
+                  <th>وقت الجاهزية</th>
+                  <th>الطيار</th>
+                  <th>قبول الطيار</th>
+                  <th>وقت الاستلام</th>
+                  <th>وقت التسليم</th>
+                  <th>عودة الطيار</th>
+                </tr>
+              </thead>
+              <tbody id="adminTransfersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -531,6 +659,7 @@
   let currentUser = null;
   let globalData = { orders: [], drivers: [], branches: [], customers: [], transfers: [] };
   let filteredAdminOrders = [];
+  let filteredAdminTransfers = [];
   let currentGps = { lat: null, lng: null, valid: false };
   let refreshTimer = null;
   let gpsTimer = null;
@@ -572,13 +701,17 @@
     }
   });
 
-  // توحيد الحروف العربية (أ إ آ -> ا | ة -> ه | ى -> ي)
+  // توحيد شامل للحروف العربية + إزالة التشكيل والكشيدة والمسافات الزائدة
   function normalizeArabic(str) {
     return String(str || '')
+      .normalize('NFKC')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // إزالة التشكيل والكشيدة
+      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627') // توحيد آ أ إ ٱ -> ا
+      .replace(/[\u0624\u0626]/g, '\u0621') // توحيد ؤ ئ -> ء
+      .replace(/\u0629/g, '\u0647') // توحيد ة -> ه
+      .replace(/\u0649/g, '\u064A') // توحيد ى -> ي
+      .replace(/\s+/g, ' ') // توحيد المسافات
       .toLowerCase()
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي')
       .trim();
   }
 
@@ -716,11 +849,14 @@
   }
 
   function populateBranches(branches) {
-    const selects = ['loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch', 'supFilterBranch', 'admBranch', 'trFromBranch'];
+    const selects = [
+      'loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch',
+      'supFilterBranch', 'admBranch', 'trFromBranch', 'admTrToBranch', 'admTrFromBranch'
+    ];
     selects.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      const keepAll = (id === 'ccFilterBranch' || id === 'supFilterBranch' || id === 'admBranch');
+      const keepAll = ['ccFilterBranch', 'supFilterBranch', 'admBranch', 'admTrToBranch', 'admTrFromBranch'].includes(id);
       el.innerHTML = keepAll ? '<option value="ALL">كل الفروع</option>' : '';
       branches.forEach(b => {
         el.innerHTML += `<option value="${b}">${b}</option>`;
@@ -732,11 +868,15 @@
     const dl = document.getElementById('driversDatalist');
     if (dl) dl.innerHTML = drivers.map(d => `<option value="${d.name}">`).join('');
     
-    const admDrv = document.getElementById('admDriver');
-    if (admDrv) {
-      admDrv.innerHTML = '<option value="ALL">كل الطيارين</option>' + 
-        drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
-    }
+    ['admDriver', 'admTrDriver'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        const curVal = sel.value || 'ALL';
+        sel.innerHTML = '<option value="ALL">كل الطيارين</option>' + 
+          drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join('');
+        sel.value = curVal;
+      }
+    });
   }
 
   function toggleLoginFields() {
@@ -829,13 +969,20 @@
   // ==========================================
   function filterCustomersList(rawQuery) {
     const qNorm = normalizeArabic(rawQuery);
-    const qRaw = String(rawQuery || '').trim().toLowerCase();
+    const qDigits = String(rawQuery || '').replace(/\D/g, '');
+    if (!qNorm) return [];
+
     return (globalData.customers || []).filter(c => {
-      const codeMatch = normalizeArabic(c.code).includes(qNorm) || String(c.code).toLowerCase().includes(qRaw);
-      const nameMatch = normalizeArabic(c.name).includes(qNorm);
-      const phoneMatch = String(c.phone).includes(qRaw);
+      const codeNorm = normalizeArabic(c.code);
+      const nameNorm = normalizeArabic(c.name);
+      const phoneStr = String(c.phone || '').trim();
+
+      const codeMatch = codeNorm.includes(qNorm);
+      const nameMatch = nameNorm.includes(qNorm);
+      const phoneMatch = qDigits.length >= 2 && phoneStr.includes(qDigits);
+
       return codeMatch || nameMatch || phoneMatch;
-    }).slice(0, 20);
+    }).slice(0, 25);
   }
 
   function handleCustomerSearch(rawQuery) {
@@ -1212,6 +1359,7 @@
       renderOrdersList('supervisorOrdersContainer', document.getElementById('supFilterBranch').value, 'readonly');
     } else if (currentUser.role === 'admin') {
       applyAdminFilters();
+      applyAdminTransferFilters();
     }
   }
 
@@ -1506,7 +1654,7 @@
   }
 
   // ==========================================
-  // دوال واجهة الإدارة
+  // دوال واجهة الإدارة: 1) أوردرات العملاء
   // ==========================================
   function applyAdminFilters() {
     const branch = document.getElementById('admBranch').value;
@@ -1531,8 +1679,8 @@
       }
 
       if (search) {
-        const hay = `${o.id} ${o.customer} ${o.phone} ${o.address} ${o.items}`.toLowerCase();
-        if (!hay.includes(search)) return false;
+        const hay = normalizeArabic(`${o.id} ${o.customer} ${o.phone} ${o.address} ${o.items}`);
+        if (!hay.includes(normalizeArabic(search))) return false;
       }
       return true;
     });
@@ -1556,6 +1704,7 @@
     const completedCount = filteredAdminOrders.filter(o => o.status === 'مكتمل - عاد للفرع').length;
     const activeDriversCount = (globalData.drivers || []).filter(d => d.status !== 'خارج الخدمة').length;
 
+    document.getElementById('adminOrdersTabBadge').innerText = totalCount;
     document.getElementById('kpiTotalOrders').innerText = totalCount;
     document.getElementById('kpiTotalSales').innerText = totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م';
     document.getElementById('kpiCompletedOrders').innerText = completedCount;
@@ -1621,9 +1770,124 @@
 
     const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير الدليفري");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير الأوردرات");
     const todayStr = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Aladdin_Delivery_Report_${todayStr}.xlsx`);
+    XLSX.writeFile(workbook, `Aladdin_Orders_Report_${todayStr}.xlsx`);
+  }
+
+  // ==========================================
+  // دوال واجهة الإدارة: 2) التحويلات بين الفروع
+  // ==========================================
+  function applyAdminTransferFilters() {
+    const toBranch = document.getElementById('admTrToBranch').value;
+    const fromBranch = document.getElementById('admTrFromBranch').value;
+    const driver = document.getElementById('admTrDriver').value;
+    const statusFilter = document.getElementById('admTrStatus').value;
+    const dateFrom = document.getElementById('admTrDateFrom').value;
+    const dateTo = document.getElementById('admTrDateTo').value;
+    const search = document.getElementById('admTrSearch').value.trim().toLowerCase();
+
+    filteredAdminTransfers = (globalData.transfers || []).filter(t => {
+      if (toBranch !== 'ALL' && t.toBranch !== toBranch) return false;
+      if (fromBranch !== 'ALL' && t.fromBranch !== fromBranch) return false;
+      if (driver !== 'ALL' && t.driverName !== driver) return false;
+
+      if (statusFilter === 'COMPLETED' && t.status !== 'مكتمل - عاد للفرع') return false;
+      if (statusFilter === 'CANCELED' && t.status !== 'ملغي') return false;
+      if (statusFilter === 'ACTIVE' && (t.status === 'مكتمل - عاد للفرع' || t.status === 'ملغي')) return false;
+
+      if (dateFrom || dateTo) {
+        const trDatePart = t.createdAt.split(' ')[0];
+        if (dateFrom && trDatePart < dateFrom) return false;
+        if (dateTo && trDatePart > dateTo) return false;
+      }
+
+      if (search) {
+        const hay = normalizeArabic(`${t.id} ${t.toBranch} ${t.fromBranch} ${t.notes} ${t.driverName}`);
+        if (!hay.includes(normalizeArabic(search))) return false;
+      }
+      return true;
+    });
+
+    renderAdminTransfersDashboard();
+  }
+
+  function resetAdminTransferFilters() {
+    document.getElementById('admTrToBranch').value = 'ALL';
+    document.getElementById('admTrFromBranch').value = 'ALL';
+    document.getElementById('admTrDriver').value = 'ALL';
+    document.getElementById('admTrStatus').value = 'ALL';
+    document.getElementById('admTrDateFrom').value = '';
+    document.getElementById('admTrDateTo').value = '';
+    document.getElementById('admTrSearch').value = '';
+    applyAdminTransferFilters();
+  }
+
+  function renderAdminTransfersDashboard() {
+    const totalCount = filteredAdminTransfers.length;
+    const totalVal = filteredAdminTransfers.reduce((acc, t) => acc + (t.status !== 'ملغي' ? t.amount : 0), 0);
+    const completedCount = filteredAdminTransfers.filter(t => t.status === 'مكتمل - عاد للفرع').length;
+    const activeCount = filteredAdminTransfers.filter(t => t.status !== 'مكتمل - عاد للفرع' && t.status !== 'ملغي').length;
+
+    document.getElementById('adminTransfersTabBadge').innerText = totalCount;
+    document.getElementById('kpiTotalTransfers').innerText = totalCount;
+    document.getElementById('kpiTransfersValue').innerText = totalVal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م';
+    document.getElementById('kpiCompletedTransfers').innerText = completedCount;
+    document.getElementById('kpiActiveTransfers').innerText = activeCount;
+
+    const tbody = document.getElementById('adminTransfersTableBody');
+    if (!filteredAdminTransfers.length) {
+      tbody.innerHTML = '<tr><td colspan="14" class="text-center opacity-75 py-4">لا توجد تحويلات مطابقة للفلاتر المختارة</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filteredAdminTransfers.map(t => `
+      <tr>
+        <td class="fw-bold">${t.id}</td>
+        <td style="white-space:nowrap;">${t.createdAt}</td>
+        <td><span class="badge bg-warning text-dark">${t.toBranch}</span></td>
+        <td><span class="badge bg-primary">${t.fromBranch}</span></td>
+        <td class="fw-bold text-success">${t.amount}</td>
+        <td><small>${t.notes}</small></td>
+        <td><span class="badge ${t.status.includes('مكتمل') ? 'bg-success' : (t.status === 'ملغي' ? 'bg-danger' : 'bg-info text-dark')}">${t.status}</span></td>
+        <td>${t.prepStartTime || '-'}</td>
+        <td>${t.readyTime || '-'}</td>
+        <td class="fw-bold">${t.driverName || '-'}</td>
+        <td>${t.driverAcceptTime || '-'}</td>
+        <td>${t.pickupTime || '-'}</td>
+        <td>${t.deliveredTime || '-'}</td>
+        <td>${t.returnTime || '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function exportTransfersToExcel() {
+    if (!filteredAdminTransfers.length) {
+      alert("لا توجد تحويلات لتصديرها حالياً!");
+      return;
+    }
+    const rowsForExcel = filteredAdminTransfers.map(t => ({
+      "رقم التحويلة": t.id,
+      "تاريخ ووقت الطلب": t.createdAt,
+      "الفرع الطالب": t.toBranch,
+      "الفرع المطلوب منه": t.fromBranch,
+      "قيمة التحويلة (ج.م)": t.amount,
+      "الأصناف / ملاحظات": t.notes,
+      "الحالة الحالية": t.status,
+      "وقت بدء التجهيز": t.prepStartTime,
+      "وقت الجاهزية": t.readyTime,
+      "اسم الطيار": t.driverName,
+      "وقت قبول الطيار": t.driverAcceptTime,
+      "وقت الاستلام": t.pickupTime,
+      "وقت التسليم": t.deliveredTime,
+      "وقت عودة الطيار": t.returnTime
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير التحويلات");
+    const todayStr = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(workbook, `Aladdin_Transfers_Report_${todayStr}.xlsx`);
   }
 </script>
 </body>
