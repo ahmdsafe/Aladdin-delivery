@@ -204,18 +204,26 @@
       animation: pulseAlarm 1s infinite;
     }
     @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
+
+    .sync-pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      display: none;
+    }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.8</span></span>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.9 Fast</span></span>
     <div class="d-flex align-items-center gap-2">
+      <span id="bgSyncBadge" class="badge bg-warning text-dark sync-pill">⏳ جاري الحفظ...</span>
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
         <span class="badge bg-light text-dark py-2 px-2" id="loggedUserBadge"></span>
-        <button class="btn btn-yellow btn-sm" onclick="refreshAll()">🔄 تحديث</button>
+        <button class="btn btn-yellow btn-sm" onclick="refreshAll(true)">🔄 تحديث</button>
         <button class="btn btn-aladdin-red btn-sm" onclick="logout()">خروج</button>
       </div>
     </div>
@@ -233,7 +241,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.8</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.9</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -721,7 +729,9 @@
   let refreshTimer = null;
   let gpsTimer = null;
   let wakeLock = null;
-  
+  let pendingSyncCount = 0;
+  let lastMutationAt = 0;
+
   let audioCtx = null;
   let alarmLoopTimer = null;
   let lastNotifiedOrderIds = new Set();
@@ -757,6 +767,31 @@
       box.style.display = 'none';
     }
   });
+
+  function setSyncIndicator(delta) {
+    pendingSyncCount = Math.max(0, pendingSyncCount + delta);
+    if (delta > 0) lastMutationAt = Date.now();
+    const badge = document.getElementById('bgSyncBadge');
+    if (badge) {
+      badge.style.display = pendingSyncCount > 0 ? 'inline-block' : 'none';
+    }
+  }
+
+  // إرسال سريع في الخلفية بدون حجب الشاشة
+  function fireBackgroundMutation(fn, ...args) {
+    setSyncIndicator(1);
+    return callServerApi(fn, ...args)
+      .then(res => {
+        setSyncIndicator(-1);
+        return res;
+      })
+      .catch(err => {
+        setSyncIndicator(-1);
+        console.error('Sync error:', err);
+        alert('⚠️ تعذر حفظ التعديل على السيرفر، جاري إعادة المزامنة: ' + err.message);
+        refreshAll(true);
+      });
+  }
 
   function cleanTimeText(val) {
     if (val === null || val === undefined) return '';
@@ -889,7 +924,7 @@
 
   window.onload = async function() {
     try {
-      const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', false));
+      const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', false, true));
       globalData = data;
       populateBranches(data.branches || []);
       populateDriversLists(data.drivers || []);
@@ -1114,11 +1149,14 @@
       document.getElementById('adminView').classList.remove('d-none');
     }
 
-    refreshAll();
-    const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 60000;
-    refreshTimer = setInterval(refreshAll, intervalMs);
+    refreshAll(true);
+    const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 45000;
+    refreshTimer = setInterval(() => refreshAll(false), intervalMs);
   }
 
+  // ==========================================
+  // البحث الذكي عن العملاء في الكول سنتر
+  // ==========================================
   function filterCustomersList(rawQuery) {
     const qNorm = normalizeArabic(rawQuery);
     const qDigits = String(rawQuery || '').replace(/\D/g, '');
@@ -1232,6 +1270,9 @@
     }
   }
 
+  // ==========================================
+  // دوال التحويلات بين الفروع (Transfers) - تحديث فوري
+  // ==========================================
   function toggleTransferForm() {
     document.getElementById('newTransferCard').classList.toggle('d-none');
   }
@@ -1393,17 +1434,24 @@
     }).join('');
   }
 
-  async function onSelectDriverForTransfer(row, driverName) {
+  function onSelectDriverForTransfer(row, driverName) {
     const target = (globalData.transfers || []).find(t => t.row === row);
     if (target) { target.driverName = driverName; renderPharmaTransfers(); }
-    const res = await callServerApi('pharmacistTransferAction', row, 'assign_driver', driverName);
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    fireBackgroundMutation('pharmacistTransferAction', row, 'assign_driver', driverName);
   }
 
-  async function doPharmaTransferAction(row, actionType) {
+  function doPharmaTransferAction(row, actionType) {
     if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء التحويلة؟")) return;
-    const res = await callServerApi('pharmacistTransferAction', row, actionType, '');
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    const target = (globalData.transfers || []).find(t => t.row === row);
+    if (target) {
+      const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (actionType === 'accept_prep') { target.status = 'قيد تجهيز التحويلة'; target.prepStartTime = nowStr; }
+      else if (actionType === 'ready') { target.status = 'تحويلة جاهزة - بانتظار طيار'; target.readyTime = nowStr; }
+      else if (actionType === 'cancel') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+      evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
+      renderPharmaTransfers();
+    }
+    fireBackgroundMutation('pharmacistTransferAction', row, actionType, '');
   }
 
   function renderDriverTransfers() {
@@ -1472,20 +1520,33 @@
     }).join('');
   }
 
-  async function doDriverTransferStep(row, step) {
+  function doDriverTransferStep(row, step) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const etaEl = document.getElementById(`trEta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
     const retEl = document.getElementById(`trRetBranch_${row}`);
     const returnBranch = retEl ? retEl.value : '';
 
-    const res = await callServerApi('driverTransferAction', {
+    const target = (globalData.transfers || []).find(t => t.row === row);
+    if (target) {
+      if (step === 'tr_accept') { target.driverName = currentUser.name; target.status = 'تم قبول التحويلة - في الطريق لفرع الاستلام'; }
+      else if (step === 'tr_arrived_from') { target.status = 'وصل الطيار لفرع الاستلام'; }
+      else if (step === 'tr_pickup') { target.status = 'تم استلام التحويلة - في الطريق للفرع الطالب'; }
+      else if (step === 'tr_delivered') { target.status = 'تم تسليم التحويلة - في طريق العودة'; }
+      else if (step === 'tr_returned') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+      evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
+      renderDriverTransfers();
+    }
+
+    fireBackgroundMutation('driverTransferAction', {
       row: row, step: step, driverName: currentUser.name, eta: eta,
       returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
     });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
   }
 
+  // ==========================================
+  // حالة شيفت الطيار (حضور / انصراف)
+  // ==========================================
   function renderDriverShiftState() {
     if (!currentUser || currentUser.role !== 'driver') return;
     const me = (globalData.drivers || []).find(d => d.name === currentUser.name);
@@ -1584,18 +1645,26 @@
     renderDriverShiftState();
   }
 
-  async function refreshAll() {
+  async function refreshAll(force) {
     if (!currentUser) return;
+    // عدم استبدال التعديلات المحلية اللحظية أثناء الحفظ في الخلفية إلا عند طلب التحديث اليدوي
+    if (!force && (pendingSyncCount > 0 || (Date.now() - lastMutationAt) < 4000)) return;
     try {
       const includeAll = (currentUser.role === 'admin' || currentUser.role === 'supervisor');
-      const data = await callServerApi('getDashboardData', includeAll);
+      const needCustomers = (currentUser.role === 'callcenter' && !(globalData.customers || []).length);
+      const data = await callServerApi('getDashboardData', includeAll, needCustomers);
+      if (!force && pendingSyncCount > 0) return;
       applyDashboardPayload(data);
     } catch (e) {}
   }
 
   function applyDashboardPayload(data) {
     if (!currentUser) return;
-    globalData = sanitizeDashboardTimes(data);
+    const prevCustomers = globalData.customers || [];
+    const cleaned = sanitizeDashboardTimes(data);
+    if (!cleaned.customers) cleaned.customers = prevCustomers;
+    globalData = cleaned;
+
     populateDriversLists(globalData.drivers || []);
     updateCustomersBadge();
     evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
@@ -1762,17 +1831,16 @@
     }).join('');
   }
 
-  async function onSelectDriverForOrder(row, driverName) {
+  function onSelectDriverForOrder(row, driverName) {
     const target = (globalData.orders || []).find(o => o.row === row);
     if (target) {
       target.driverName = driverName;
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
     }
-    const res = await callServerApi('pharmacistAction', row, 'assign_driver', driverName);
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    fireBackgroundMutation('pharmacistAction', row, 'assign_driver', driverName);
   }
 
-  async function doPharmaAction(row, actionType) {
+  function doPharmaAction(row, actionType) {
     if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء الأوردر؟")) return;
     
     const target = (globalData.orders || []).find(o => o.row === row);
@@ -1785,8 +1853,7 @@
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
     }
 
-    const res = await callServerApi('pharmacistAction', row, actionType, '');
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    fireBackgroundMutation('pharmacistAction', row, actionType, '');
   }
 
   function renderDriverOrders() {
@@ -1864,7 +1931,7 @@
     }).join('');
   }
 
-  async function reportTrafficDelay(row) {
+  function reportTrafficDelay(row) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const newEta = document.getElementById(`delayEta_${row}`).value.trim();
     if (!newEta) { alert("⚠️ اكتب الوقت المتوقع الجديد بالدقائق قبل الضغط على زر الزحام"); return; }
@@ -1875,13 +1942,12 @@
       renderDriverOrders();
     }
 
-    const res = await callServerApi('driverOrderAction', {
+    fireBackgroundMutation('driverOrderAction', {
       row: row, step: 'driver_delay', driverName: currentUser.name, eta: newEta, lat: currentGps.lat, lng: currentGps.lng
     });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
   }
 
-  async function submitDriverShift(type) {
+  function submitDriverShift(type) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const branch = document.getElementById('driverShiftBranch').value;
     const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1910,13 +1976,12 @@
     renderDriverShiftState();
     evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
 
-    const res = await callServerApi('driverShiftAction', {
+    fireBackgroundMutation('driverShiftAction', {
       type: type, driverName: currentUser.name, branch: branch, lat: currentGps.lat, lng: currentGps.lng
     });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
   }
 
-  async function doDriverOrderStep(row, step) {
+  function doDriverOrderStep(row, step) {
     if (!currentGps.valid) { alert("⚠️ لا يمكن تنفيذ العملية بدون تفعيل الـ GPS!"); requestGpsLocation(true); return; }
     const etaEl = document.getElementById(`eta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
@@ -1936,13 +2001,15 @@
       renderDriverOrders();
     }
 
-    const res = await callServerApi('driverOrderAction', {
+    fireBackgroundMutation('driverOrderAction', {
       row: row, step: step, driverName: currentUser.name, confirmedName: confirmedName,
       eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
     });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
   }
 
+  // ==========================================
+  // داشبورد التقارير الشهرية وأوقات الطيارين (المشرف + الإدارة)
+  // ==========================================
   function getAvailableMonthsList() {
     const months = new Set();
     const curMonth = new Date().toISOString().slice(0, 7);
@@ -2209,6 +2276,9 @@
     XLSX.writeFile(wb, `Aladdin_Drivers_Monthly_${selectedMonth}.xlsx`);
   }
 
+  // ==========================================
+  // دوال واجهة الإدارة: 1) أوردرات العملاء
+  // ==========================================
   function applyAdminFilters() {
     const branch = document.getElementById('admBranch').value;
     const driver = document.getElementById('admDriver').value;
@@ -2332,6 +2402,9 @@
     XLSX.writeFile(workbook, `Aladdin_Orders_Report_${todayStr}.xlsx`);
   }
 
+  // ==========================================
+  // دوال واجهة الإدارة: 2) التحويلات بين الفروع
+  // ==========================================
   function applyAdminTransferFilters() {
     const toBranch = document.getElementById('admTrToBranch').value;
     const fromBranch = document.getElementById('admTrFromBranch').value;
