@@ -210,7 +210,7 @@
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.5</span></span>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.7</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -233,7 +233,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.5</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.7</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -400,13 +400,17 @@
       <h6 class="fw-bold text-info mb-2">🕒 تسجيل الحضور واستلام الشيفت / تسليم البوكس</h6>
       <div class="row g-2 align-items-end">
         <div class="col-7">
-          <label class="form-label small fw-bold">الفرع الحالي</label>
+          <label class="form-label small fw-bold">فرع الحضور</label>
           <select class="form-select" id="driverShiftBranch"></select>
         </div>
         <div class="col-5 d-grid gap-2">
-          <button class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ حضور</button>
-          <button class="btn btn-aladdin-red fw-bold gps-required-btn" onclick="submitDriverShift('checkout')">🚪 انصراف</button>
+          <button type="button" id="btnDriverCheckIn" class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ حضور</button>
+          <button type="button" id="btnDriverCheckOut" class="btn btn-secondary fw-bold" disabled onclick="submitDriverShift('checkout')">🚪 انصراف</button>
         </div>
+      </div>
+      <div id="driverShiftStatusBox" class="info-surface border border-success mt-3 d-none">
+        <div class="small fw-bold text-success mb-1">✅ وقت تسجيل الحضور: <span id="drvCheckInTimeText" class="text-light">-</span> في فرع <span id="drvCheckInBranchText" class="text-warning">-</span></div>
+        <div class="small fw-bold text-info">📍 الفرع الحالي: <span id="drvCurrentBranchText" class="text-warning">-</span></div>
       </div>
     </div>
 
@@ -536,8 +540,10 @@
                   <th>انتهاء التجهيز</th>
                   <th>الطيار</th>
                   <th>قبول الطيار</th>
+                  <th>موقع قبول الطيار</th>
                   <th>استلام من الفرع</th>
                   <th>تسليم للعميل</th>
+                  <th>موقع التسليم</th>
                   <th>عودة للفرع</th>
                   <th>ملاحظات زحام</th>
                 </tr>
@@ -701,16 +707,65 @@
     }
   });
 
-  // توحيد شامل للحروف العربية + إزالة التشكيل والكشيدة والمسافات الزائدة
+  // ==========================================
+  // تنظيف التوقيت وإزالة GMT+2 / توقيت شرق أوروبا
+  // ==========================================
+  function cleanTimeText(val) {
+    if (val === null || val === undefined) return '';
+    let s = String(val).trim();
+    if (!s || s === '-') return s;
+
+    // إذا كان النص بصيغة Date.toString() مثل: Sat Dec 05 2026 12:10:00 GMT+0200 (توقيت شرق أوروبا الرسمي)
+    if (s.includes('GMT')) {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        // إذا كان التاريخ 1899 (خلية وقت فقط في Google Sheets) نعرض الوقت فقط
+        if (yyyy <= 1900) return `${hh}:${mi}:${ss}`;
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+      }
+      // احتياطي: حذف كل ما يبدأ بـ GMT وما بعده
+      s = s.replace(/\s*GMT[+-]\d{2,4}.*$/i, '').trim();
+    }
+
+    // إزالة أي نص عربي أو إنجليزي متبقي للمنطقة الزمنية
+    s = s.replace(/\s*\(?توقيت شرق [أا]وروبا.*$/i, '').trim();
+    s = s.replace(/\s*\(?Eastern European.*$/i, '').trim();
+    return s;
+  }
+
+  function sanitizeDashboardTimes(data) {
+    if (!data) return data;
+    const orderTimeFields = ['createdAt', 'pharmaAcceptTime', 'pharmaReadyTime', 'driverAcceptTime', 'pickupTime', 'deliveredTime', 'actualReturnTime'];
+    const driverTimeFields = ['checkInTime', 'checkOutTime'];
+    const transferTimeFields = ['createdAt', 'prepStartTime', 'readyTime', 'driverAcceptTime', 'pickupTime', 'deliveredTime', 'returnTime'];
+
+    (data.orders || []).forEach(o => {
+      orderTimeFields.forEach(f => { if (o[f]) o[f] = cleanTimeText(o[f]); });
+    });
+    (data.drivers || []).forEach(d => {
+      driverTimeFields.forEach(f => { if (d[f]) d[f] = cleanTimeText(d[f]); });
+    });
+    (data.transfers || []).forEach(t => {
+      transferTimeFields.forEach(f => { if (t[f]) t[f] = cleanTimeText(t[f]); });
+    });
+    return data;
+  }
+
   function normalizeArabic(str) {
     return String(str || '')
       .normalize('NFKC')
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // إزالة التشكيل والكشيدة
-      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627') // توحيد آ أ إ ٱ -> ا
-      .replace(/[\u0624\u0626]/g, '\u0621') // توحيد ؤ ئ -> ء
-      .replace(/\u0629/g, '\u0647') // توحيد ة -> ه
-      .replace(/\u0649/g, '\u064A') // توحيد ى -> ي
-      .replace(/\s+/g, ' ') // توحيد المسافات
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+      .replace(/[\u0624\u0626]/g, '\u0621')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\s+/g, ' ')
       .toLowerCase()
       .trim();
   }
@@ -756,7 +811,7 @@
 
   window.onload = async function() {
     try {
-      const data = await callServerApi('getDashboardData', false);
+      const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', false));
       globalData = data;
       populateBranches(data.branches || []);
       populateDriversLists(data.drivers || []);
@@ -939,956 +994,4 @@
 
   function startAppForRole() {
     document.getElementById('loginView').classList.add('d-none');
-    document.getElementById('navUserControls').classList.remove('d-none');
-    document.getElementById('navUserControls').classList.add('d-flex');
-    document.getElementById('loggedUserBadge').innerText = currentUser.name;
-
-    if (currentUser.role === 'callcenter') {
-      document.getElementById('callcenterView').classList.remove('d-none');
-    } else if (currentUser.role === 'pharmacist') {
-      document.getElementById('pharmacistView').classList.remove('d-none');
-      const trSel = document.getElementById('trFromBranch');
-      trSel.innerHTML = (globalData.branches || []).filter(b => b !== currentUser.branch).map(b => `<option value="${b}">${b}</option>`).join('');
-    } else if (currentUser.role === 'driver') {
-      document.getElementById('driverView').classList.remove('d-none');
-      requestGpsLocation(true);
-      gpsTimer = setInterval(() => requestGpsLocation(true), 30000);
-    } else if (currentUser.role === 'supervisor') {
-      document.getElementById('supervisorView').classList.remove('d-none');
-    } else if (currentUser.role === 'admin') {
-      document.getElementById('adminView').classList.remove('d-none');
-    }
-
-    refreshAll();
-    const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 60000;
-    refreshTimer = setInterval(refreshAll, intervalMs);
-  }
-
-  // ==========================================
-  // البحث الذكي عن العملاء في الكول سنتر
-  // ==========================================
-  function filterCustomersList(rawQuery) {
-    const qNorm = normalizeArabic(rawQuery);
-    const qDigits = String(rawQuery || '').replace(/\D/g, '');
-    if (!qNorm) return [];
-
-    return (globalData.customers || []).filter(c => {
-      const codeNorm = normalizeArabic(c.code);
-      const nameNorm = normalizeArabic(c.name);
-      const phoneStr = String(c.phone || '').trim();
-
-      const codeMatch = codeNorm.includes(qNorm);
-      const nameMatch = nameNorm.includes(qNorm);
-      const phoneMatch = qDigits.length >= 2 && phoneStr.includes(qDigits);
-
-      return codeMatch || nameMatch || phoneMatch;
-    }).slice(0, 25);
-  }
-
-  function handleCustomerSearch(rawQuery) {
-    const q = String(rawQuery || "").trim();
-    const box = document.getElementById('custSuggestionsBox');
-    if (!box) return;
-
-    if (q.length < 2) {
-      box.style.display = 'none';
-      return;
-    }
-
-    const customersList = globalData.customers || [];
-    if (customersList.length === 0) {
-      box.innerHTML = `<div class="p-3 text-danger small fw-bold">⚠️ قائمة العملاء فارغة (0 عميل). تأكد من تحديث نشر Apps Script كـ New Version!</div>`;
-      box.style.display = 'block';
-      return;
-    }
-
-    const matches = filterCustomersList(q);
-    if (!matches.length) {
-      box.innerHTML = `<div class="p-2 text-muted small text-center">لا يوجد عميل مطابق — يمكنك إدخال بياناته يدوياً</div>`;
-      box.style.display = 'block';
-      return;
-    }
-
-    box.innerHTML = matches.map((c, idx) => `
-      <div class="cust-suggestion-item" onclick="selectCustomerFromList(${idx}, '${encodeURIComponent(q)}')">
-        <div class="d-flex justify-content-between align-items-center">
-          <strong class="text-info">${c.name}</strong>
-          <span class="badge bg-primary">${c.code || 'بدون كود'}</span>
-        </div>
-        <div class="small text-warning">📞 ${c.phone}</div>
-        <div class="small opacity-75">📍 ${c.address}</div>
-      </div>
-    `).join('');
-    box.style.display = 'block';
-  }
-
-  function selectCustomerFromList(index, encodedQuery) {
-    const q = decodeURIComponent(encodedQuery);
-    const matches = filterCustomersList(q);
-    const chosen = matches[index];
-    if (!chosen) return;
-
-    document.getElementById('ccCustCode').value = chosen.code;
-    document.getElementById('ccCustomer').value = chosen.name;
-    document.getElementById('ccPhone').value = chosen.phone;
-    document.getElementById('ccAddress').value = chosen.address;
-    document.getElementById('ccSmartSearch').value = `${chosen.code} - ${chosen.name}`;
-    document.getElementById('custSuggestionsBox').style.display = 'none';
-  }
-
-  async function submitNewOrder() {
-    const customerName = document.getElementById('ccCustomer').value.trim();
-    const phone = document.getElementById('ccPhone').value.trim();
-    const address = document.getElementById('ccAddress').value.trim();
-    const orderTotal = document.getElementById('ccOrderTotal').value.trim();
-    const notes = document.getElementById('ccNotes').value.trim();
-    
-    if (!customerName || !phone || !address || !orderTotal) {
-      alert("يرجى إدخال اسم العميل ورقم الهاتف والعنوان وقيمة الأوردر");
-      return;
-    }
-
-    const btn = document.getElementById('sendOrderBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري الإرسال...';
-
-    const payload = {
-      branch: document.getElementById('ccBranch').value,
-      customerName: customerName,
-      phone: phone,
-      address: address,
-      totalAmount: parseFloat(orderTotal),
-      notes: notes
-    };
-
-    try {
-      const res = await callServerApi('createOrder', payload);
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال الأوردر للفرع';
-      document.getElementById('ccSmartSearch').value = '';
-      document.getElementById('ccCustCode').value = '';
-      document.getElementById('ccCustomer').value = '';
-      document.getElementById('ccPhone').value = '';
-      document.getElementById('ccAddress').value = '';
-      document.getElementById('ccOrderTotal').value = '';
-      document.getElementById('ccNotes').value = '';
-      if (res.dashboard) applyDashboardPayload(res.dashboard);
-    } catch (e) {
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال الأوردر للفرع';
-      alert("حدث خطأ أثناء إرسال الأوردر: " + e.message);
-    }
-  }
-
-  // ==========================================
-  // دوال التحويلات بين الفروع (Transfers)
-  // ==========================================
-  function toggleTransferForm() {
-    document.getElementById('newTransferCard').classList.toggle('d-none');
-  }
-
-  async function submitNewTransfer() {
-    const fromBranch = document.getElementById('trFromBranch').value;
-    const amount = document.getElementById('trAmount').value.trim();
-    const notes = document.getElementById('trNotes').value.trim();
-
-    if (!fromBranch || !amount) {
-      alert("يرجى اختيار الفرع المطلوب منه التحويلة وإدخال قيمة التحويلة بالجنيه");
-      return;
-    }
-
-    const btn = document.getElementById('sendTransferBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري إرسال التحويلة...';
-
-    try {
-      const res = await callServerApi('createTransfer', {
-        toBranch: currentUser.branch,
-        fromBranch: fromBranch,
-        amount: parseFloat(amount),
-        notes: notes
-      });
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
-      document.getElementById('trAmount').value = '';
-      document.getElementById('trNotes').value = '';
-      document.getElementById('newTransferCard').classList.add('d-none');
-      if (res.dashboard) applyDashboardPayload(res.dashboard);
-    } catch (e) {
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
-      alert("حدث خطأ أثناء إرسال طلب التحويلة:\n" + e.message);
-    }
-  }
-
-  function renderPharmaTransfers() {
-    const container = document.getElementById('pharmaTransfersContainer');
-    const tabBtn = document.getElementById('pharmaTransfersTabBtn');
-    const myBranch = currentUser.branch;
-    const relevant = (globalData.transfers || []).filter(t => t.fromBranch === myBranch || t.toBranch === myBranch);
-
-    const incomingPending = relevant.filter(t => t.fromBranch === myBranch && t.status === 'طلب تحويلة جديد').length;
-    tabBtn.innerHTML = incomingPending > 0
-      ? `🔄 التحويلات <span class="badge bg-danger ms-1">${incomingPending}</span>`
-      : `🔄 التحويلات بين الفروع`;
-
-    if (!relevant.length) {
-      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد تحويلات جارية حالياً</div>';
-      return;
-    }
-
-    const availDrivers = (globalData.drivers || []).filter(d => d.status.includes('متاح'));
-
-    container.innerHTML = relevant.map(t => {
-      const isSender = (t.fromBranch === myBranch);
-      const selectedDrvInfo = t.driverName ? (globalData.drivers || []).find(d => d.name === t.driverName) : null;
-
-      let controlsHtml = '';
-      if (isSender) {
-        const driverAssignHtml = (t.status === 'تحويلة جاهزة - بانتظار طيار') ? `
-          <div class="info-surface border border-warning mt-2">
-            <label class="small fw-bold text-warning mb-1">🛵 اختر طيار لنقل التحويلة والاتصال به:</label>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForTransfer(${t.row}, this.value)">
-                <option value="">-- اختر الطيار المتاح --</option>
-                ${availDrivers.map(d => `<option value="${d.name}" ${t.driverName === d.name ? 'selected' : ''}>${d.name} (${d.branch})</option>`).join('')}
-                ${t.driverName && !availDrivers.some(d => d.name === t.driverName) ? `<option value="${t.driverName}" selected>${t.driverName}</option>` : ''}
-              </select>
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm fw-bold">📞 اتصال (${selectedDrvInfo.phone})</a>` : ''}
-            </div>
-          </div>
-        ` : '';
-
-        controlsHtml = `
-          <div class="border-top pt-2 mt-2">
-            <div class="d-flex gap-2">
-              ${t.status === 'طلب تحويلة جديد' ? `<button class="btn btn-aladdin btn-sm" onclick="doPharmaTransferAction(${t.row}, 'accept_prep')">👍 قبول وبدء التجهيز</button>` : ''}
-              ${t.status === 'قيد تجهيز التحويلة' ? `<button class="btn btn-success btn-sm" onclick="doPharmaTransferAction(${t.row}, 'ready')">✅ التحويلة جاهزة للطيار</button>` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaTransferAction(${t.row}, 'cancel')">إلغاء</button>
-            </div>
-            ${driverAssignHtml}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card p-3 ${isSender && t.status === 'طلب تحويلة جديد' ? 'border-danger border-2' : ''}">
-          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
-            <div>
-              <span class="badge bg-dark">${t.id}</span>
-              <span class="badge ${isSender ? 'bg-danger' : 'bg-primary'}">${isSender ? 'مطلوبة من فرعك' : 'طلبك من فرع ' + t.fromBranch}</span>
-              <small class="opacity-75 ms-1">🕒 ${t.createdAt}</small>
-            </div>
-            <span class="status-pill bg-warning text-dark">${t.status}</span>
-          </div>
-          <div class="fw-bold mb-1">من فرع: <span class="text-info">${t.fromBranch}</span> ⬅️ إلى فرع: <span class="text-warning">${t.toBranch}</span></div>
-          <div class="info-surface small mb-2">
-            <strong class="text-success fs-6">💰 قيمة التحويلة: ${t.amount} ج.م</strong>
-            ${t.notes && t.notes !== '-' ? `<br><strong>الأصناف:</strong> ${t.notes}` : ''}
-          </div>
-          ${t.driverName ? `
-            <div class="tracking-box mb-1">
-              🛵 الطيار: <strong>${t.driverName}</strong>
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm py-0 px-2 ms-2">📞 ${selectedDrvInfo.phone}</a>` : ''}
-            </div>
-          ` : ''}
-          ${controlsHtml}
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function onSelectDriverForTransfer(row, driverName) {
-    const target = (globalData.transfers || []).find(t => t.row === row);
-    if (target) { target.driverName = driverName; renderPharmaTransfers(); }
-    const res = await callServerApi('pharmacistTransferAction', row, 'assign_driver', driverName);
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  async function doPharmaTransferAction(row, actionType) {
-    if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء التحويلة؟")) return;
-    const res = await callServerApi('pharmacistTransferAction', row, actionType, '');
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  function renderDriverTransfers() {
-    const container = document.getElementById('driverTransfersContainer');
-    const relevant = (globalData.transfers || []).filter(t =>
-      t.driverName === currentUser.name ||
-      (!t.driverName && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'))
-    );
-
-    if (!relevant.length) {
-      container.innerHTML = '<div class="card p-3 text-center opacity-75 small">لا توجد تحويلات بين الفروع حالياً</div>';
-      return;
-    }
-
-    const branchOptions = (globalData.branches || []).map(b => `<option value="${b}">${b}</option>`).join('');
-
-    container.innerHTML = relevant.map(t => {
-      let actionHtml = '';
-      if (!t.driverName || t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة') {
-        actionHtml = `
-          <div class="mt-2">
-            <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_accept')">🛵 قبول التحويلة والتوجه لفرع ${t.fromBranch}</button>
-          </div>
-        `;
-      } else if (t.status === 'تم قبول التحويلة - في الطريق لفرع الاستلام') {
-        actionHtml = `
-          <div class="mt-2 d-grid gap-2">
-            <button class="btn btn-warning py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_arrived_from')">📍 وصلت فرع الاستلام (${t.fromBranch})</button>
-          </div>
-        `;
-      } else if (t.status === 'وصل الطيار لفرع الاستلام') {
-        actionHtml = `
-          <div class="mt-2">
-            <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للتسليم لفرع ${t.toBranch} بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_pickup')">📦 استلمت التحويلة من فرع ${t.fromBranch}</button>
-          </div>
-        `;
-      } else if (t.status === 'تم استلام التحويلة - في الطريق للفرع الطالب') {
-        actionHtml = `
-          <div class="mt-2">
-            <button class="btn btn-success w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_delivered')">✅ تم تسليم التحويلة لفرع ${t.toBranch}</button>
-          </div>
-        `;
-      } else if (t.status === 'تم تسليم التحويلة - في طريق العودة') {
-        actionHtml = `
-          <div class="mt-2 info-surface">
-            <label class="small fw-bold mb-1">الفرع الذي عدت إليه:</label>
-            <select class="form-select mb-2" id="trRetBranch_${t.row}">${branchOptions}</select>
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_returned')">🏁 تم الرجوع للفرع</button>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card p-3 border-warning border-2">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <div><span class="badge bg-danger">${t.id}</span> <span class="badge bg-warning text-dark">تحويلة فروع</span></div>
-            <span class="badge bg-info text-dark">${t.status}</span>
-          </div>
-          <div class="fw-bold fs-6 mt-1">استلام من: <span class="text-info">${t.fromBranch}</span> ⬅️ تسليم إلى: <span class="text-warning">${t.toBranch}</span></div>
-          <div class="small fw-bold text-success mt-1">💰 قيمة التحويلة: ${t.amount} ج.م ${t.notes && t.notes !== '-' ? `(${t.notes})` : ''}</div>
-          ${actionHtml}
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function doDriverTransferStep(row, step) {
-    if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
-    const etaEl = document.getElementById(`trEta_${row}`);
-    const eta = etaEl ? etaEl.value.trim() : '';
-    const retEl = document.getElementById(`trRetBranch_${row}`);
-    const returnBranch = retEl ? retEl.value : '';
-
-    const res = await callServerApi('driverTransferAction', {
-      row: row, step: step, driverName: currentUser.name, eta: eta,
-      returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
-    });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  // ==========================================
-  // GPS والتحديث العام
-  // ==========================================
-  function requestGpsLocation(syncToServer) {
-    if (!navigator.geolocation) {
-      setGpsState(false, null, null);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      function(pos) {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        setGpsState(true, lat, lng);
-        if (syncToServer && currentUser && currentUser.role === 'driver') {
-          callServerApi('updateDriverLivePing', currentUser.name, lat, lng).catch(()=>{});
-        }
-      },
-      function() { setGpsState(false, null, null); },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
-    );
-  }
-
-  function setGpsState(isValid, lat, lng) {
-    currentGps = { valid: isValid, lat: lat, lng: lng };
-    const warn = document.getElementById('gpsWarningBanner');
-    const okBanner = document.getElementById('gpsActiveBanner');
-    if (isValid) {
-      warn.style.display = 'none';
-      okBanner.classList.remove('d-none');
-      document.getElementById('gpsCoordsText').innerText = `${lat}, ${lng}`;
-    } else {
-      warn.style.display = 'block';
-      okBanner.classList.add('d-none');
-    }
-    document.querySelectorAll('.gps-required-btn').forEach(btn => { btn.disabled = !isValid; });
-  }
-
-  async function refreshAll() {
-    if (!currentUser) return;
-    try {
-      const includeAll = (currentUser.role === 'admin');
-      const data = await callServerApi('getDashboardData', includeAll);
-      applyDashboardPayload(data);
-    } catch (e) {}
-  }
-
-  function applyDashboardPayload(data) {
-    if (!currentUser) return;
-    globalData = data;
-    populateDriversLists(data.drivers || []);
-    updateCustomersBadge();
-    evaluateAlarmCondition(data.orders || [], data.transfers || []);
-
-    if (currentUser.role === 'callcenter') {
-      renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
-    } else if (currentUser.role === 'pharmacist') {
-      renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
-      renderPharmaTransfers();
-      renderDriversList('pharmaDriversContainer');
-    } else if (currentUser.role === 'driver') {
-      renderDriverTransfers();
-      renderDriverOrders();
-      setGpsState(currentGps.valid, currentGps.lat, currentGps.lng);
-    } else if (currentUser.role === 'supervisor') {
-      renderDriversList('supervisorDriversContainer');
-      renderOrdersList('supervisorOrdersContainer', document.getElementById('supFilterBranch').value, 'readonly');
-    } else if (currentUser.role === 'admin') {
-      applyAdminFilters();
-      applyAdminTransferFilters();
-    }
-  }
-
-  function renderDriversList(containerId) {
-    const container = document.getElementById(containerId);
-    if (!(globalData.drivers || []).length) {
-      container.innerHTML = '<div class="opacity-75 text-center p-3">لا يوجد طيارون مسجلون</div>';
-      return;
-    }
-    container.innerHTML = globalData.drivers.map(d => {
-      let badgeClass = 'bg-secondary';
-      if (d.status.includes('متاح')) badgeClass = 'bg-success';
-      else if (d.status.includes('في أوردر') || d.status.includes('في تحويلة') || d.status.includes('عائد')) badgeClass = 'bg-warning text-dark';
-      return `
-        <div class="card p-2 mb-2 border-start border-4 ${d.status.includes('متاح') ? 'border-success' : 'border-warning'}">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <div>
-              <strong>🛵 ${d.name}</strong>
-              <span class="badge ${badgeClass} ms-1">${d.status}</span>
-            </div>
-            <div class="d-flex align-items-center gap-1">
-              ${d.phone ? `<a href="tel:${d.phone}" class="btn btn-success btn-sm py-0 px-2 fw-bold">📞 ${d.phone}</a>` : ''}
-              <span class="badge bg-primary">فرع: ${d.branch}</span>
-            </div>
-          </div>
-          <div class="small opacity-75 mt-1">
-            مهمة حالية: <strong>${d.currentOrder}</strong> | حضور: ${d.checkInTime}
-            ${d.lastGps ? `| <a href="${d.lastGps}" target="_blank" class="fw-bold text-info text-decoration-none">📍 آخر موقع GPS</a>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderOrdersList(containerId, branchFilter, mode) {
-    const container = document.getElementById(containerId);
-    const list = branchFilter === 'ALL' ? (globalData.orders || []) : (globalData.orders || []).filter(o => o.branch === branchFilter);
-    
-    if (!list.length) {
-      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات جارية حالياً 🎉</div>';
-      return;
-    }
-
-    container.innerHTML = list.map(o => {
-      let statusBadgeColor = 'bg-warning text-dark';
-      if (o.status.includes('تم التوصيل')) statusBadgeColor = 'bg-success text-white';
-      else if (o.status.includes('خرج للتوصيل')) statusBadgeColor = 'bg-primary text-white';
-      else if (o.status === 'جديد - بانتظار الصيدلي') statusBadgeColor = 'bg-danger text-white';
-
-      let etaDisplay = '';
-      if (o.status.includes('في الطريق للفرع') && o.etaToBranch) {
-        etaDisplay = `⏱️ متوقع وصوله للفرع خلال: <strong>${o.etaToBranch} دقيقة</strong>`;
-      } else if (o.status.includes('خرج للتوصيل') && o.etaToCustomer) {
-        etaDisplay = `⏱️ متوقع وصوله للعميل خلال: <strong>${o.etaToCustomer} دقيقة</strong> (خرج ${o.pickupTime})`;
-      } else if (o.status.includes('تم التوصيل')) {
-        etaDisplay = `✅ تم التسليم للعميل الساعة <strong>${o.deliveredTime}</strong>`;
-      }
-
-      const selectedDrvInfo = o.driverName ? (globalData.drivers || []).find(d => d.name === o.driverName) : null;
-
-      const driverTrackingHtml = o.driverName ? `
-        <div class="tracking-box mb-2">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <span>🛵 الطيار: <strong>${o.driverName}</strong></span>
-            <div class="d-flex gap-1">
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-sm btn-success py-0 px-2 fw-bold">📞 ${selectedDrvInfo.phone}</a>` : ''}
-              ${o.driverLiveGps ? `<a href="${o.driverLiveGps}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2 fw-bold">📍 موقع الطيار</a>` : ''}
-            </div>
-          </div>
-          ${etaDisplay ? `<div class="mt-1">${etaDisplay}</div>` : ''}
-          ${o.deliveredGps ? `<div class="mt-1"><a href="${o.deliveredGps}" target="_blank" class="text-success fw-bold text-decoration-none">📌 موقع التسليم الفعلي للعميل</a></div>` : ''}
-          ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
-        </div>
-      ` : '';
-
-      let pharmaControlsHtml = '';
-      if (mode === 'pharmacist') {
-        const availDrivers = (globalData.drivers || []).filter(d => d.status.includes('متاح'));
-        const driverSelectorHtml = (o.status === 'جاهز - بانتظار طيار') ? `
-          <div class="info-surface border border-warning mt-2">
-            <label class="small fw-bold text-warning mb-1">🛵 اختر طيار من المتاحين للاتصال به:</label>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForOrder(${o.row}, this.value)">
-                <option value="">-- اختر الطيار المتاح --</option>
-                ${availDrivers.map(d => `<option value="${d.name}" ${o.driverName === d.name ? 'selected' : ''}>${d.name} (${d.branch})</option>`).join('')}
-                ${o.driverName && !availDrivers.some(d => d.name === o.driverName) ? `<option value="${o.driverName}" selected>${o.driverName}</option>` : ''}
-              </select>
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `
-                <a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm fw-bold">📞 اتصال (${selectedDrvInfo.phone})</a>
-              ` : (o.driverName ? `<span class="badge bg-secondary">لا يوجد رقم مسجل</span>` : '')}
-            </div>
-          </div>
-        ` : '';
-
-        pharmaControlsHtml = `
-          <div class="border-top pt-2 mt-2">
-            <div class="d-flex gap-2">
-              ${o.status === 'جديد - بانتظار الصيدلي' ? `
-                <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept')">👍 Accept (بدء التجهيز)</button>
-              ` : ''}
-              ${o.status === 'قيد التجهيز بالصيدلية' ? `
-                <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready')">✅ الأوردر جاهز للتسليم</button>
-              ` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel')">إلغاء</button>
-            </div>
-            ${driverSelectorHtml}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card p-3 ${o.status === 'جديد - بانتظار الصيدلي' ? 'border border-danger border-2' : ''}">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <span class="badge bg-dark">${o.id}</span>
-              <span class="badge bg-primary">${o.branch}</span>
-              <small class="opacity-75 ms-1">🕒 ${o.createdAt}</small>
-            </div>
-            <span class="status-pill ${statusBadgeColor}">${o.status}</span>
-          </div>
-          <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></h6>
-          <p class="small opacity-75 mb-1">📍 ${o.address}</p>
-          <div class="info-surface small mb-2">
-            <strong class="text-success fs-6">💰 قيمة الأوردر: ${o.total} ج.م</strong>
-            ${o.items && o.items !== '-' ? `<br><strong>ملاحظات:</strong> ${o.items}` : ''}
-          </div>
-          <div class="small opacity-75 mb-2">
-            ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${o.pharmaAcceptTime} | ` : ''}
-            ${o.pharmaReadyTime ? `📦 جاهز: ${o.pharmaReadyTime}` : ''}
-          </div>
-          ${driverTrackingHtml}
-          ${pharmaControlsHtml}
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function onSelectDriverForOrder(row, driverName) {
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      target.driverName = driverName;
-      renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
-    }
-    const res = await callServerApi('pharmacistAction', row, 'assign_driver', driverName);
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  async function doPharmaAction(row, actionType) {
-    if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء الأوردر؟")) return;
-    
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      const nowStr = new Date().toTimeString().split(' ')[0];
-      if (actionType === 'accept') { target.status = 'قيد التجهيز بالصيدلية'; target.pharmaAcceptTime = nowStr; }
-      else if (actionType === 'ready') { target.status = 'جاهز - بانتظار طيار'; target.pharmaReadyTime = nowStr; }
-      else if (actionType === 'cancel') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
-      evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
-      renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
-    }
-
-    const res = await callServerApi('pharmacistAction', row, actionType, '');
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  function renderDriverOrders() {
-    const container = document.getElementById('driverOrdersContainer');
-    const relevantOrders = (globalData.orders || []).filter(o => 
-      o.driverName === currentUser.name || 
-      (!o.driverName && (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية'))
-    );
-
-    if (!relevantOrders.length) {
-      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات عملاء متاحة حالياً</div>';
-      return;
-    }
-
-    const branchOptions = (globalData.branches || []).map(b => `<option value="${b}">${b}</option>`).join('');
-
-    container.innerHTML = relevantOrders.map(o => {
-      let actionHtml = '';
-      const trafficDelayBox = o.driverName && o.status !== 'جاهز - بانتظار طيار' && o.status !== 'قيد التجهيز بالصيدلية' ? `
-        <div class="mt-3 pt-2 border-top">
-          <label class="small fw-bold text-danger mb-1">🚦 هل يوجد زحام؟ عدّل الوقت المتوقع:</label>
-          <input type="number" class="form-control form-control-lg border-danger mb-2" id="delayEta_${o.row}" placeholder="الوقت الجديد بالدقائق" min="1">
-          <button class="btn btn-outline-danger w-100 py-2 gps-required-btn" onclick="reportTrafficDelay(${o.row})">🚦 إرسال تنبيه زحام</button>
-        </div>
-      ` : '';
-
-      if (!o.driverName || o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية') {
-        actionHtml = `
-          <div class="mt-2">
-            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">🛵 Accept الأوردر</button>
-          </div>
-        `;
-      } else if (o.status === 'تم قبول الطيار - في الطريق للفرع') {
-        actionHtml = `
-          <div class="mt-2 p-2 info-surface">
-            <input type="text" class="form-control mb-2" id="confirmName_${o.row}" value="${currentUser.name}" placeholder="تأكيد اسم الطيار">
-            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للعميل بالدقائق (اختياري)" min="1">
-            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup')">📦 استلام الأوردر من الفرع</button>
-            ${trafficDelayBox}
-          </div>
-        `;
-      } else if (o.status === 'خرج للتوصيل للعميل') {
-        actionHtml = `
-          <div class="mt-2 p-2 info-surface">
-            <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للرجوع للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered')">✅ تم التوصيل للعميل</button>
-            ${trafficDelayBox}
-          </div>
-        `;
-      } else if (o.status === 'تم التوصيل - في طريق العودة') {
-        actionHtml = `
-          <div class="mt-2 p-2 info-surface">
-            <label class="small fw-bold mb-1">اختر الفرع الذي عدت إليه:</label>
-            <select class="form-select form-select-lg mb-2" id="retBranch_${o.row}">${branchOptions}</select>
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned')">🏁 تم الرجوع للفرع</button>
-            ${trafficDelayBox}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card p-3 ${o.status === 'جاهز - بانتظار طيار' ? 'border border-primary border-2' : ''}">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <div><span class="badge bg-dark">${o.id}</span> <span class="badge bg-primary">فرع ${o.branch}</span></div>
-            <span class="badge bg-info text-dark">${o.status}</span>
-          </div>
-          <div class="fw-bold fs-6">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></div>
-          <div class="small opacity-75">📍 ${o.address}</div>
-          <div class="small fw-bold text-success mt-1">💰 المطلوب تحصيله: ${o.total} ج.م ${o.items && o.items !== '-' ? `(${o.items})` : ''}</div>
-          ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
-          ${actionHtml}
-        </div>
-      `;
-    }).join('');
-  }
-
-  async function reportTrafficDelay(row) {
-    if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
-    const newEta = document.getElementById(`delayEta_${row}`).value.trim();
-    if (!newEta) { alert("⚠️ اكتب الوقت المتوقع الجديد بالدقائق قبل الضغط على زر الزحام"); return; }
-    
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      target.delayNote = `🚦 زحام: الوقت المتوقع الجديد ${newEta} دقيقة`;
-      renderDriverOrders();
-    }
-
-    const res = await callServerApi('driverOrderAction', {
-      row: row, step: 'driver_delay', driverName: currentUser.name, eta: newEta, lat: currentGps.lat, lng: currentGps.lng
-    });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  async function submitDriverShift(type) {
-    if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
-    const branch = document.getElementById('driverShiftBranch').value;
-    alert(type === 'checkin' ? `✅ تم تسجيل حضورك في فرع ${branch}` : '✅ تم تسجيل خروجك وتسليم البوكس');
-    const res = await callServerApi('driverShiftAction', {
-      type: type, driverName: currentUser.name, branch: branch, lat: currentGps.lat, lng: currentGps.lng
-    });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  async function doDriverOrderStep(row, step) {
-    if (!currentGps.valid) { alert("⚠️ لا يمكن تنفيذ العملية بدون تفعيل الـ GPS!"); requestGpsLocation(true); return; }
-    const etaEl = document.getElementById(`eta_${row}`);
-    const eta = etaEl ? etaEl.value.trim() : '';
-    
-    const confirmedNameEl = document.getElementById(`confirmName_${row}`);
-    const retBranchEl = document.getElementById(`retBranch_${row}`);
-    const confirmedName = confirmedNameEl ? confirmedNameEl.value.trim() : currentUser.name;
-    const returnBranch = retBranchEl ? retBranchEl.value : '';
-
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      if (step === 'driver_accept') { target.driverName = currentUser.name; target.status = 'تم قبول الطيار - في الطريق للفرع'; }
-      else if (step === 'driver_pickup') { target.status = 'خرج للتوصيل للعميل'; }
-      else if (step === 'driver_delivered') { target.status = 'تم التوصيل - في طريق العودة'; }
-      else if (step === 'driver_returned') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
-      evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
-      renderDriverOrders();
-    }
-
-    const res = await callServerApi('driverOrderAction', {
-      row: row, step: step, driverName: currentUser.name, confirmedName: confirmedName,
-      eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
-    });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
-  }
-
-  // ==========================================
-  // دوال واجهة الإدارة: 1) أوردرات العملاء
-  // ==========================================
-  function applyAdminFilters() {
-    const branch = document.getElementById('admBranch').value;
-    const driver = document.getElementById('admDriver').value;
-    const statusFilter = document.getElementById('admStatus').value;
-    const dateFrom = document.getElementById('admDateFrom').value;
-    const dateTo = document.getElementById('admDateTo').value;
-    const search = document.getElementById('admSearch').value.trim().toLowerCase();
-
-    filteredAdminOrders = (globalData.orders || []).filter(o => {
-      if (branch !== 'ALL' && o.branch !== branch) return false;
-      if (driver !== 'ALL' && o.driverName !== driver) return false;
-      
-      if (statusFilter === 'COMPLETED' && o.status !== 'مكتمل - عاد للفرع') return false;
-      if (statusFilter === 'CANCELED' && o.status !== 'ملغي') return false;
-      if (statusFilter === 'ACTIVE' && (o.status === 'مكتمل - عاد للفرع' || o.status === 'ملغي')) return false;
-
-      if (dateFrom || dateTo) {
-        const orderDatePart = o.createdAt.split(' ')[0];
-        if (dateFrom && orderDatePart < dateFrom) return false;
-        if (dateTo && orderDatePart > dateTo) return false;
-      }
-
-      if (search) {
-        const hay = normalizeArabic(`${o.id} ${o.customer} ${o.phone} ${o.address} ${o.items}`);
-        if (!hay.includes(normalizeArabic(search))) return false;
-      }
-      return true;
-    });
-
-    renderAdminDashboard();
-  }
-
-  function resetAdminFilters() {
-    document.getElementById('admBranch').value = 'ALL';
-    document.getElementById('admDriver').value = 'ALL';
-    document.getElementById('admStatus').value = 'ALL';
-    document.getElementById('admDateFrom').value = '';
-    document.getElementById('admDateTo').value = '';
-    document.getElementById('admSearch').value = '';
-    applyAdminFilters();
-  }
-
-  function renderAdminDashboard() {
-    const totalCount = filteredAdminOrders.length;
-    const totalSales = filteredAdminOrders.reduce((acc, o) => acc + (o.status !== 'ملغي' ? o.total : 0), 0);
-    const completedCount = filteredAdminOrders.filter(o => o.status === 'مكتمل - عاد للفرع').length;
-    const activeDriversCount = (globalData.drivers || []).filter(d => d.status !== 'خارج الخدمة').length;
-
-    document.getElementById('adminOrdersTabBadge').innerText = totalCount;
-    document.getElementById('kpiTotalOrders').innerText = totalCount;
-    document.getElementById('kpiTotalSales').innerText = totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م';
-    document.getElementById('kpiCompletedOrders').innerText = completedCount;
-    document.getElementById('kpiActiveDrivers').innerText = activeDriversCount;
-
-    const tbody = document.getElementById('adminTableBody');
-    if (!filteredAdminOrders.length) {
-      tbody.innerHTML = '<tr><td colspan="17" class="text-center opacity-75 py-4">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = filteredAdminOrders.map(o => `
-      <tr>
-        <td class="fw-bold">${o.id}</td>
-        <td style="white-space:nowrap;">${o.createdAt}</td>
-        <td><span class="badge bg-primary">${o.branch}</span></td>
-        <td>${o.customer}</td>
-        <td>${o.phone}</td>
-        <td>${o.address}</td>
-        <td><small>${o.items}</small></td>
-        <td class="fw-bold text-success">${o.total}</td>
-        <td><span class="badge ${o.status.includes('مكتمل') ? 'bg-success' : (o.status === 'ملغي' ? 'bg-danger' : 'bg-warning text-dark')}">${o.status}</span></td>
-        <td>${o.pharmaAcceptTime || '-'}</td>
-        <td>${o.pharmaReadyTime || '-'}</td>
-        <td class="fw-bold">${o.driverName || '-'}</td>
-        <td>${o.driverAcceptTime || '-'}</td>
-        <td>${o.pickupTime || '-'}</td>
-        <td>${o.deliveredTime || '-'}</td>
-        <td>${o.actualReturnTime || '-'}</td>
-        <td class="text-danger small">${o.delayNote || '-'}</td>
-      </tr>
-    `).join('');
-  }
-
-  function exportAdminToExcel() {
-    if (!filteredAdminOrders.length) {
-      alert("لا توجد بيانات لتصديرها حالياً!");
-      return;
-    }
-    const rowsForExcel = filteredAdminOrders.map(o => ({
-      "رقم الأوردر": o.id,
-      "التاريخ والوقت": o.createdAt,
-      "الفرع": o.branch,
-      "اسم العميل": o.customer,
-      "رقم الهاتف": o.phone,
-      "العنوان": o.address,
-      "ملاحظات الأوردر": o.items,
-      "قيمة الأوردر (ج.م)": o.total,
-      "الحالة الحالية": o.status,
-      "وقت قبول الصيدلي": o.pharmaAcceptTime,
-      "وقت انتهاء التجهيز": o.pharmaReadyTime,
-      "اسم الطيار": o.driverName,
-      "وقت قبول الطيار": o.driverAcceptTime,
-      "المتوقع للفرع (دقيقة)": o.etaToBranch,
-      "وقت استلام الطيار": o.pickupTime,
-      "المتوقع للعميل (دقيقة)": o.etaToCustomer,
-      "وقت التسليم الفعلي": o.deliveredTime,
-      "المتوقع للعودة (دقيقة)": o.etaReturn,
-      "وقت العودة للفرع": o.actualReturnTime,
-      "فرع العودة": o.returnBranch,
-      "ملاحظات الزحام": o.delayNote
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير الأوردرات");
-    const todayStr = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Aladdin_Orders_Report_${todayStr}.xlsx`);
-  }
-
-  // ==========================================
-  // دوال واجهة الإدارة: 2) التحويلات بين الفروع
-  // ==========================================
-  function applyAdminTransferFilters() {
-    const toBranch = document.getElementById('admTrToBranch').value;
-    const fromBranch = document.getElementById('admTrFromBranch').value;
-    const driver = document.getElementById('admTrDriver').value;
-    const statusFilter = document.getElementById('admTrStatus').value;
-    const dateFrom = document.getElementById('admTrDateFrom').value;
-    const dateTo = document.getElementById('admTrDateTo').value;
-    const search = document.getElementById('admTrSearch').value.trim().toLowerCase();
-
-    filteredAdminTransfers = (globalData.transfers || []).filter(t => {
-      if (toBranch !== 'ALL' && t.toBranch !== toBranch) return false;
-      if (fromBranch !== 'ALL' && t.fromBranch !== fromBranch) return false;
-      if (driver !== 'ALL' && t.driverName !== driver) return false;
-
-      if (statusFilter === 'COMPLETED' && t.status !== 'مكتمل - عاد للفرع') return false;
-      if (statusFilter === 'CANCELED' && t.status !== 'ملغي') return false;
-      if (statusFilter === 'ACTIVE' && (t.status === 'مكتمل - عاد للفرع' || t.status === 'ملغي')) return false;
-
-      if (dateFrom || dateTo) {
-        const trDatePart = t.createdAt.split(' ')[0];
-        if (dateFrom && trDatePart < dateFrom) return false;
-        if (dateTo && trDatePart > dateTo) return false;
-      }
-
-      if (search) {
-        const hay = normalizeArabic(`${t.id} ${t.toBranch} ${t.fromBranch} ${t.notes} ${t.driverName}`);
-        if (!hay.includes(normalizeArabic(search))) return false;
-      }
-      return true;
-    });
-
-    renderAdminTransfersDashboard();
-  }
-
-  function resetAdminTransferFilters() {
-    document.getElementById('admTrToBranch').value = 'ALL';
-    document.getElementById('admTrFromBranch').value = 'ALL';
-    document.getElementById('admTrDriver').value = 'ALL';
-    document.getElementById('admTrStatus').value = 'ALL';
-    document.getElementById('admTrDateFrom').value = '';
-    document.getElementById('admTrDateTo').value = '';
-    document.getElementById('admTrSearch').value = '';
-    applyAdminTransferFilters();
-  }
-
-  function renderAdminTransfersDashboard() {
-    const totalCount = filteredAdminTransfers.length;
-    const totalVal = filteredAdminTransfers.reduce((acc, t) => acc + (t.status !== 'ملغي' ? t.amount : 0), 0);
-    const completedCount = filteredAdminTransfers.filter(t => t.status === 'مكتمل - عاد للفرع').length;
-    const activeCount = filteredAdminTransfers.filter(t => t.status !== 'مكتمل - عاد للفرع' && t.status !== 'ملغي').length;
-
-    document.getElementById('adminTransfersTabBadge').innerText = totalCount;
-    document.getElementById('kpiTotalTransfers').innerText = totalCount;
-    document.getElementById('kpiTransfersValue').innerText = totalVal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م';
-    document.getElementById('kpiCompletedTransfers').innerText = completedCount;
-    document.getElementById('kpiActiveTransfers').innerText = activeCount;
-
-    const tbody = document.getElementById('adminTransfersTableBody');
-    if (!filteredAdminTransfers.length) {
-      tbody.innerHTML = '<tr><td colspan="14" class="text-center opacity-75 py-4">لا توجد تحويلات مطابقة للفلاتر المختارة</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = filteredAdminTransfers.map(t => `
-      <tr>
-        <td class="fw-bold">${t.id}</td>
-        <td style="white-space:nowrap;">${t.createdAt}</td>
-        <td><span class="badge bg-warning text-dark">${t.toBranch}</span></td>
-        <td><span class="badge bg-primary">${t.fromBranch}</span></td>
-        <td class="fw-bold text-success">${t.amount}</td>
-        <td><small>${t.notes}</small></td>
-        <td><span class="badge ${t.status.includes('مكتمل') ? 'bg-success' : (t.status === 'ملغي' ? 'bg-danger' : 'bg-info text-dark')}">${t.status}</span></td>
-        <td>${t.prepStartTime || '-'}</td>
-        <td>${t.readyTime || '-'}</td>
-        <td class="fw-bold">${t.driverName || '-'}</td>
-        <td>${t.driverAcceptTime || '-'}</td>
-        <td>${t.pickupTime || '-'}</td>
-        <td>${t.deliveredTime || '-'}</td>
-        <td>${t.returnTime || '-'}</td>
-      </tr>
-    `).join('');
-  }
-
-  function exportTransfersToExcel() {
-    if (!filteredAdminTransfers.length) {
-      alert("لا توجد تحويلات لتصديرها حالياً!");
-      return;
-    }
-    const rowsForExcel = filteredAdminTransfers.map(t => ({
-      "رقم التحويلة": t.id,
-      "تاريخ ووقت الطلب": t.createdAt,
-      "الفرع الطالب": t.toBranch,
-      "الفرع المطلوب منه": t.fromBranch,
-      "قيمة التحويلة (ج.م)": t.amount,
-      "الأصناف / ملاحظات": t.notes,
-      "الحالة الحالية": t.status,
-      "وقت بدء التجهيز": t.prepStartTime,
-      "وقت الجاهزية": t.readyTime,
-      "اسم الطيار": t.driverName,
-      "وقت قبول الطيار": t.driverAcceptTime,
-      "وقت الاستلام": t.pickupTime,
-      "وقت التسليم": t.deliveredTime,
-      "وقت عودة الطيار": t.returnTime
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "تقرير التحويلات");
-    const todayStr = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Aladdin_Transfers_Report_${todayStr}.xlsx`);
-  }
-</script>
-</body>
-</html>
+    document.getElementById
