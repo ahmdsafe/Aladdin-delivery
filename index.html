@@ -105,6 +105,7 @@
       transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.72; cursor: not-allowed; }
 
     .btn-aladdin {
       background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
@@ -204,26 +205,18 @@
       animation: pulseAlarm 1s infinite;
     }
     @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
-
-    .sync-pill {
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 8px;
-      display: none;
-    }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v2.9 Fast</span></span>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v3.0</span></span>
     <div class="d-flex align-items-center gap-2">
-      <span id="bgSyncBadge" class="badge bg-warning text-dark sync-pill">⏳ جاري الحفظ...</span>
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
         <span class="badge bg-light text-dark py-2 px-2" id="loggedUserBadge"></span>
-        <button class="btn btn-yellow btn-sm" onclick="refreshAll(true)">🔄 تحديث</button>
+        <button class="btn btn-yellow btn-sm" id="navRefreshBtn" onclick="manualRefresh(this)">🔄 تحديث</button>
         <button class="btn btn-aladdin-red btn-sm" onclick="logout()">خروج</button>
       </div>
     </div>
@@ -241,7 +234,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v2.9</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v3.0</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -288,7 +281,7 @@
           <div class="info-surface mb-3 cust-search-wrapper">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <label class="form-label fw-bold small text-warning m-0">🔍 بحث سريع عن عميل مسجل</label>
-              <span class="badge bg-secondary" id="customersLoadedCount">0 عميل</span>
+              <span class="badge bg-secondary" id="customersLoadedCount">جاري التحميل...</span>
             </div>
             <input type="text" class="form-control border-primary" id="ccSmartSearch" placeholder="اكتب كود العميل أو أول 3 حروف من اسمه أو رقمه..." oninput="handleCustomerSearch(this.value)" autocomplete="off">
             <div id="custSuggestionsBox" class="cust-suggestions"></div>
@@ -413,8 +406,8 @@
           <select class="form-select" id="driverShiftBranch"></select>
         </div>
         <div class="col-5 d-grid gap-2">
-          <button type="button" id="btnDriverCheckIn" class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ حضور</button>
-          <button type="button" id="btnDriverCheckOut" class="btn btn-secondary fw-bold" disabled onclick="submitDriverShift('checkout')">🚪 انصراف</button>
+          <button type="button" id="btnDriverCheckIn" class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin', this)">✅ حضور</button>
+          <button type="button" id="btnDriverCheckOut" class="btn btn-secondary fw-bold" disabled onclick="submitDriverShift('checkout', this)">🚪 انصراف</button>
         </div>
       </div>
       
@@ -485,7 +478,7 @@
     </div>
   </div>
 
-  <!-- 6. واجهة الإدارة (الأوردرات + التحويلات + التقارير الشهرية للطيارين) -->
+  <!-- 6. واجهة الإدارة -->
   <div id="adminView" class="d-none">
     <ul class="nav nav-pills mb-3">
       <li class="nav-item">
@@ -506,7 +499,6 @@
     </ul>
 
     <div class="tab-content">
-      <!-- تبويب أوردرات العملاء -->
       <div class="tab-pane fade show active" id="adminOrdersPane">
         <div class="row g-2 mb-3">
           <div class="col-6 col-md-3">
@@ -608,7 +600,6 @@
         </div>
       </div>
 
-      <!-- تبويب التحويلات بين الفروع -->
       <div class="tab-pane fade" id="adminTransfersPane">
         <div class="row g-2 mb-3">
           <div class="col-6 col-md-3">
@@ -708,7 +699,6 @@
         </div>
       </div>
 
-      <!-- تبويب التقارير الشهرية للطيارين -->
       <div class="tab-pane fade" id="adminMonthlyDriversPane">
         <div id="admMonthlyReportMount"></div>
       </div>
@@ -729,12 +719,19 @@
   let refreshTimer = null;
   let gpsTimer = null;
   let wakeLock = null;
-  let pendingSyncCount = 0;
-  let lastMutationAt = 0;
+  let isActionBusy = false;
 
   let audioCtx = null;
   let alarmLoopTimer = null;
   let lastNotifiedOrderIds = new Set();
+
+  // استرجاع العملاء المخزنين محلياً فوراً عند فتح الصفحة
+  try {
+    const cachedCustomers = JSON.parse(localStorage.getItem('aladdin_cached_customers') || '[]');
+    if (Array.isArray(cachedCustomers) && cachedCustomers.length) {
+      globalData.customers = cachedCustomers;
+    }
+  } catch (e) {}
 
   const savedTheme = localStorage.getItem('aladdin_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
@@ -758,7 +755,7 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && currentUser) refreshAll();
+    if (document.visibilityState === 'visible' && currentUser && !isActionBusy) refreshAll(false);
   });
 
   document.addEventListener('click', (e) => {
@@ -768,29 +765,19 @@
     }
   });
 
-  function setSyncIndicator(delta) {
-    pendingSyncCount = Math.max(0, pendingSyncCount + delta);
-    if (delta > 0) lastMutationAt = Date.now();
-    const badge = document.getElementById('bgSyncBadge');
-    if (badge) {
-      badge.style.display = pendingSyncCount > 0 ? 'inline-block' : 'none';
-    }
-  }
-
-  // إرسال سريع في الخلفية بدون حجب الشاشة
-  function fireBackgroundMutation(fn, ...args) {
-    setSyncIndicator(1);
-    return callServerApi(fn, ...args)
-      .then(res => {
-        setSyncIndicator(-1);
-        return res;
-      })
-      .catch(err => {
-        setSyncIndicator(-1);
-        console.error('Sync error:', err);
-        alert('⚠️ تعذر حفظ التعديل على السيرفر، جاري إعادة المزامنة: ' + err.message);
-        refreshAll(true);
-      });
+  // دالة مساعدة لتحويل أي زرار إلى "⏳ جاري التحميل..." طوال مدة تنفيذ الطلب
+  function setBtnLoading(btn, loadingText = '⏳ جاري التحميل...') {
+    if (!btn) return () => {};
+    const origHtml = btn.innerHTML;
+    const origDisabled = btn.disabled;
+    btn.disabled = true;
+    btn.innerHTML = loadingText;
+    return function restoreBtn() {
+      if (btn && document.body.contains(btn)) {
+        btn.innerHTML = origHtml;
+        btn.disabled = origDisabled;
+      }
+    };
   }
 
   function cleanTimeText(val) {
@@ -923,14 +910,21 @@
   }
 
   window.onload = async function() {
+    updateCustomersBadge();
     try {
       const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', false, true));
+      if (Array.isArray(data.customers) && data.customers.length > 0) {
+        try { localStorage.setItem('aladdin_cached_customers', JSON.stringify(data.customers)); } catch (e) {}
+      } else if (globalData.customers.length > 0) {
+        data.customers = globalData.customers;
+      }
       globalData = data;
       populateBranches(data.branches || []);
       populateDriversLists(data.drivers || []);
       updateCustomersBadge();
     } catch (err) {
       console.error("Failed initial load:", err);
+      updateCustomersBadge();
     }
   };
 
@@ -939,7 +933,7 @@
     if (badge) {
       const count = (globalData.customers || []).length;
       badge.innerText = `${count} عميل`;
-      badge.className = count > 0 ? 'badge bg-success' : 'badge bg-danger';
+      badge.className = count > 0 ? 'badge bg-success' : 'badge bg-warning text-dark';
     }
   }
 
@@ -1082,8 +1076,7 @@
     }
 
     const btn = document.getElementById('loginBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري التحقق...';
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
 
     const payload = {
       role: role,
@@ -1094,8 +1087,7 @@
 
     try {
       const res = await callServerApi('verifyLogin', payload);
-      btn.disabled = false;
-      btn.innerText = 'دخول للنظام';
+      restoreBtn();
       if (!res.ok) {
         err.innerText = res.msg;
         return;
@@ -1103,8 +1095,7 @@
       currentUser = res;
       startAppForRole();
     } catch (e) {
-      btn.disabled = false;
-      btn.innerText = 'دخول للنظام';
+      restoreBtn();
       err.innerText = 'خطأ في الاتصال بالسيرفر: ' + e.message;
     }
   }
@@ -1134,6 +1125,7 @@
 
     if (currentUser.role === 'callcenter') {
       document.getElementById('callcenterView').classList.remove('d-none');
+      updateCustomersBadge();
     } else if (currentUser.role === 'pharmacist') {
       document.getElementById('pharmacistView').classList.remove('d-none');
       const trSel = document.getElementById('trFromBranch');
@@ -1152,6 +1144,12 @@
     refreshAll(true);
     const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 45000;
     refreshTimer = setInterval(() => refreshAll(false), intervalMs);
+  }
+
+  async function manualRefresh(btn) {
+    const restore = setBtnLoading(btn, '⏳ جاري...');
+    await refreshAll(true);
+    restore();
   }
 
   // ==========================================
@@ -1175,7 +1173,7 @@
     }).slice(0, 25);
   }
 
-  function handleCustomerSearch(rawQuery) {
+  async function handleCustomerSearch(rawQuery) {
     const q = String(rawQuery || "").trim();
     const box = document.getElementById('custSuggestionsBox');
     if (!box) return;
@@ -1185,11 +1183,16 @@
       return;
     }
 
-    const customersList = globalData.customers || [];
+    let customersList = globalData.customers || [];
     if (customersList.length === 0) {
-      box.innerHTML = `<div class="p-3 text-danger small fw-bold">⚠️ قائمة العملاء فارغة (0 عميل). تأكد من تحديث نشر Apps Script!</div>`;
+      box.innerHTML = `<div class="p-3 text-info small fw-bold">⏳ جاري تحميل قائمة العملاء من الشيت...</div>`;
       box.style.display = 'block';
-      return;
+      await refreshAll(true);
+      customersList = globalData.customers || [];
+      if (customersList.length === 0) {
+        box.innerHTML = `<div class="p-3 text-danger small fw-bold">⚠️ لم يتم العثور على عملاء في الشيت. تأكد من اسم التاب (Customers) ووجود بيانات به.</div>`;
+        return;
+      }
     }
 
     const matches = filterCustomersList(q);
@@ -1239,8 +1242,7 @@
     }
 
     const btn = document.getElementById('sendOrderBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري الإرسال...';
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
 
     const payload = {
       branch: document.getElementById('ccBranch').value,
@@ -1253,8 +1255,7 @@
 
     try {
       const res = await callServerApi('createOrder', payload);
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال الأوردر للفرع';
+      restoreBtn();
       document.getElementById('ccSmartSearch').value = '';
       document.getElementById('ccCustCode').value = '';
       document.getElementById('ccCustomer').value = '';
@@ -1264,14 +1265,13 @@
       document.getElementById('ccNotes').value = '';
       if (res.dashboard) applyDashboardPayload(res.dashboard);
     } catch (e) {
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال الأوردر للفرع';
+      restoreBtn();
       alert("حدث خطأ أثناء إرسال الأوردر: " + e.message);
     }
   }
 
   // ==========================================
-  // دوال التحويلات بين الفروع (Transfers) - تحديث فوري
+  // دوال التحويلات بين الفروع (Transfers)
   // ==========================================
   function toggleTransferForm() {
     document.getElementById('newTransferCard').classList.toggle('d-none');
@@ -1288,8 +1288,7 @@
     }
 
     const btn = document.getElementById('sendTransferBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري إرسال التحويلة...';
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
 
     try {
       const res = await callServerApi('createTransfer', {
@@ -1298,15 +1297,13 @@
         amount: parseFloat(amount),
         notes: notes
       });
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
+      restoreBtn();
       document.getElementById('trAmount').value = '';
       document.getElementById('trNotes').value = '';
       document.getElementById('newTransferCard').classList.add('d-none');
       if (res.dashboard) applyDashboardPayload(res.dashboard);
     } catch (e) {
-      btn.disabled = false;
-      btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
+      restoreBtn();
       alert("حدث خطأ أثناء إرسال طلب التحويلة:\n" + e.message);
     }
   }
@@ -1352,9 +1349,9 @@
         controlsHtml = `
           <div class="border-top pt-2 mt-2">
             <div class="d-flex gap-2">
-              ${t.status === 'طلب تحويلة جديد' ? `<button class="btn btn-aladdin btn-sm" onclick="doPharmaTransferAction(${t.row}, 'accept_prep')">👍 قبول وبدء التجهيز</button>` : ''}
-              ${t.status === 'قيد تجهيز التحويلة' ? `<button class="btn btn-success btn-sm" onclick="doPharmaTransferAction(${t.row}, 'ready')">✅ التحويلة جاهزة للطيار</button>` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaTransferAction(${t.row}, 'cancel')">إلغاء</button>
+              ${t.status === 'طلب تحويلة جديد' ? `<button class="btn btn-aladdin btn-sm" onclick="doPharmaTransferAction(${t.row}, 'accept_prep', this)">👍 قبول وبدء التجهيز</button>` : ''}
+              ${t.status === 'قيد تجهيز التحويلة' ? `<button class="btn btn-success btn-sm" onclick="doPharmaTransferAction(${t.row}, 'ready', this)">✅ التحويلة جاهزة للطيار</button>` : ''}
+              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaTransferAction(${t.row}, 'cancel', this)">إلغاء</button>
             </div>
             ${driverAssignHtml}
           </div>
@@ -1434,24 +1431,41 @@
     }).join('');
   }
 
-  function onSelectDriverForTransfer(row, driverName) {
-    const target = (globalData.transfers || []).find(t => t.row === row);
-    if (target) { target.driverName = driverName; renderPharmaTransfers(); }
-    fireBackgroundMutation('pharmacistTransferAction', row, 'assign_driver', driverName);
+  async function onSelectDriverForTransfer(row, driverName) {
+    isActionBusy = true;
+    try {
+      await callServerApi('pharmacistTransferAction', row, 'assign_driver', driverName);
+      const target = (globalData.transfers || []).find(t => t.row === row);
+      if (target) target.driverName = driverName;
+      renderPharmaTransfers();
+    } catch (e) {
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
+    }
   }
 
-  function doPharmaTransferAction(row, actionType) {
+  async function doPharmaTransferAction(row, actionType, btn) {
     if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء التحويلة؟")) return;
-    const target = (globalData.transfers || []).find(t => t.row === row);
-    if (target) {
-      const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (actionType === 'accept_prep') { target.status = 'قيد تجهيز التحويلة'; target.prepStartTime = nowStr; }
-      else if (actionType === 'ready') { target.status = 'تحويلة جاهزة - بانتظار طيار'; target.readyTime = nowStr; }
-      else if (actionType === 'cancel') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
+    try {
+      await callServerApi('pharmacistTransferAction', row, actionType, '');
+      const target = (globalData.transfers || []).find(t => t.row === row);
+      if (target) {
+        const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (actionType === 'accept_prep') { target.status = 'قيد تجهيز التحويلة'; target.prepStartTime = nowStr; }
+        else if (actionType === 'ready') { target.status = 'تحويلة جاهزة - بانتظار طيار'; target.readyTime = nowStr; }
+        else if (actionType === 'cancel') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+      }
       evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
       renderPharmaTransfers();
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-    fireBackgroundMutation('pharmacistTransferAction', row, actionType, '');
   }
 
   function renderDriverTransfers() {
@@ -1474,26 +1488,26 @@
         actionHtml = `
           <div class="mt-2">
             <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_accept')">🛵 قبول التحويلة والتوجه لفرع ${t.fromBranch}</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_accept', this)">🛵 قبول التحويلة والتوجه لفرع ${t.fromBranch}</button>
           </div>
         `;
       } else if (t.status === 'تم قبول التحويلة - في الطريق لفرع الاستلام') {
         actionHtml = `
           <div class="mt-2 d-grid gap-2">
-            <button class="btn btn-warning py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_arrived_from')">📍 وصلت فرع الاستلام (${t.fromBranch})</button>
+            <button class="btn btn-warning py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_arrived_from', this)">📍 وصلت فرع الاستلام (${t.fromBranch})</button>
           </div>
         `;
       } else if (t.status === 'وصل الطيار لفرع الاستلام') {
         actionHtml = `
           <div class="mt-2">
             <input type="number" class="form-control form-control-lg mb-2" id="trEta_${t.row}" placeholder="الوقت المتوقع للتسليم لفرع ${t.toBranch} بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_pickup')">📦 استلمت التحويلة من فرع ${t.fromBranch}</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_pickup', this)">📦 استلمت التحويلة من فرع ${t.fromBranch}</button>
           </div>
         `;
       } else if (t.status === 'تم استلام التحويلة - في الطريق للفرع الطالب') {
         actionHtml = `
           <div class="mt-2">
-            <button class="btn btn-success w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_delivered')">✅ تم تسليم التحويلة لفرع ${t.toBranch}</button>
+            <button class="btn btn-success w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_delivered', this)">✅ تم تسليم التحويلة لفرع ${t.toBranch}</button>
           </div>
         `;
       } else if (t.status === 'تم تسليم التحويلة - في طريق العودة') {
@@ -1501,7 +1515,7 @@
           <div class="mt-2 info-surface">
             <label class="small fw-bold mb-1">الفرع الذي عدت إليه:</label>
             <select class="form-select mb-2" id="trRetBranch_${t.row}">${branchOptions}</select>
-            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_returned')">🏁 تم الرجوع للفرع</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-6 gps-required-btn" onclick="doDriverTransferStep(${t.row}, 'tr_returned', this)">🏁 تم الرجوع للفرع</button>
           </div>
         `;
       }
@@ -1520,28 +1534,38 @@
     }).join('');
   }
 
-  function doDriverTransferStep(row, step) {
+  async function doDriverTransferStep(row, step, btn) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const etaEl = document.getElementById(`trEta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
     const retEl = document.getElementById(`trRetBranch_${row}`);
     const returnBranch = retEl ? retEl.value : '';
 
-    const target = (globalData.transfers || []).find(t => t.row === row);
-    if (target) {
-      if (step === 'tr_accept') { target.driverName = currentUser.name; target.status = 'تم قبول التحويلة - في الطريق لفرع الاستلام'; }
-      else if (step === 'tr_arrived_from') { target.status = 'وصل الطيار لفرع الاستلام'; }
-      else if (step === 'tr_pickup') { target.status = 'تم استلام التحويلة - في الطريق للفرع الطالب'; }
-      else if (step === 'tr_delivered') { target.status = 'تم تسليم التحويلة - في طريق العودة'; }
-      else if (step === 'tr_returned') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
+
+    try {
+      await callServerApi('driverTransferAction', {
+        row: row, step: step, driverName: currentUser.name, eta: eta,
+        returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
+      });
+
+      const target = (globalData.transfers || []).find(t => t.row === row);
+      if (target) {
+        if (step === 'tr_accept') { target.driverName = currentUser.name; target.status = 'تم قبول التحويلة - في الطريق لفرع الاستلام'; }
+        else if (step === 'tr_arrived_from') { target.status = 'وصل الطيار لفرع الاستلام'; }
+        else if (step === 'tr_pickup') { target.status = 'تم استلام التحويلة - في الطريق للفرع الطالب'; }
+        else if (step === 'tr_delivered') { target.status = 'تم تسليم التحويلة - في طريق العودة'; }
+        else if (step === 'tr_returned') { globalData.transfers = globalData.transfers.filter(t => t.row !== row); }
+      }
       evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
       renderDriverTransfers();
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-
-    fireBackgroundMutation('driverTransferAction', {
-      row: row, step: step, driverName: currentUser.name, eta: eta,
-      returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
-    });
   }
 
   // ==========================================
@@ -1561,9 +1585,11 @@
     if (isCheckedIn) {
       localStorage.removeItem('aladdin_checkout_info_' + currentUser.name);
       btnIn.className = 'btn btn-secondary fw-bold';
+      btnIn.innerHTML = '✅ حضور';
       btnIn.disabled = true;
 
       btnOut.className = 'btn btn-aladdin-red fw-bold gps-required-btn';
+      btnOut.innerHTML = '🚪 انصراف';
       btnOut.disabled = !currentGps.valid;
 
       let savedCheckInBranch = localStorage.getItem('aladdin_checkin_branch_' + currentUser.name);
@@ -1584,9 +1610,11 @@
       localStorage.removeItem('aladdin_checkin_branch_' + currentUser.name);
 
       btnIn.className = 'btn btn-success fw-bold gps-required-btn';
+      btnIn.innerHTML = '✅ حضور';
       btnIn.disabled = !currentGps.valid;
 
       btnOut.className = 'btn btn-secondary fw-bold';
+      btnOut.innerHTML = '🚪 انصراف';
       btnOut.disabled = true;
 
       statusBox.classList.add('d-none');
@@ -1641,19 +1669,20 @@
       warn.style.display = 'block';
       okBanner.classList.add('d-none');
     }
-    document.querySelectorAll('.gps-required-btn').forEach(btn => { btn.disabled = !isValid; });
-    renderDriverShiftState();
+    if (!isActionBusy) {
+      document.querySelectorAll('.gps-required-btn').forEach(btn => { btn.disabled = !isValid; });
+      renderDriverShiftState();
+    }
   }
 
   async function refreshAll(force) {
     if (!currentUser) return;
-    // عدم استبدال التعديلات المحلية اللحظية أثناء الحفظ في الخلفية إلا عند طلب التحديث اليدوي
-    if (!force && (pendingSyncCount > 0 || (Date.now() - lastMutationAt) < 4000)) return;
+    if (!force && isActionBusy) return;
     try {
       const includeAll = (currentUser.role === 'admin' || currentUser.role === 'supervisor');
-      const needCustomers = (currentUser.role === 'callcenter' && !(globalData.customers || []).length);
+      const needCustomers = (currentUser.role === 'callcenter' || !(globalData.customers || []).length);
       const data = await callServerApi('getDashboardData', includeAll, needCustomers);
-      if (!force && pendingSyncCount > 0) return;
+      if (!force && isActionBusy) return;
       applyDashboardPayload(data);
     } catch (e) {}
   }
@@ -1662,7 +1691,13 @@
     if (!currentUser) return;
     const prevCustomers = globalData.customers || [];
     const cleaned = sanitizeDashboardTimes(data);
-    if (!cleaned.customers) cleaned.customers = prevCustomers;
+
+    if (Array.isArray(cleaned.customers) && cleaned.customers.length > 0) {
+      try { localStorage.setItem('aladdin_cached_customers', JSON.stringify(cleaned.customers)); } catch (e) {}
+    } else {
+      cleaned.customers = prevCustomers;
+    }
+
     globalData = cleaned;
 
     populateDriversLists(globalData.drivers || []);
@@ -1792,12 +1827,12 @@
           <div class="border-top pt-2 mt-2">
             <div class="d-flex gap-2">
               ${o.status === 'جديد - بانتظار الصيدلي' ? `
-                <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept')">👍 Accept (بدء التجهيز)</button>
+                <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept', this)">👍 Accept (بدء التجهيز)</button>
               ` : ''}
               ${o.status === 'قيد التجهيز بالصيدلية' ? `
-                <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready')">✅ الأوردر جاهز للتسليم</button>
+                <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready', this)">✅ الأوردر جاهز للتسليم</button>
               ` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel')">إلغاء</button>
+              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel', this)">إلغاء</button>
             </div>
             ${driverSelectorHtml}
           </div>
@@ -1831,29 +1866,41 @@
     }).join('');
   }
 
-  function onSelectDriverForOrder(row, driverName) {
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      target.driverName = driverName;
+  async function onSelectDriverForOrder(row, driverName) {
+    isActionBusy = true;
+    try {
+      await callServerApi('pharmacistAction', row, 'assign_driver', driverName);
+      const target = (globalData.orders || []).find(o => o.row === row);
+      if (target) target.driverName = driverName;
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
+    } catch (e) {
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-    fireBackgroundMutation('pharmacistAction', row, 'assign_driver', driverName);
   }
 
-  function doPharmaAction(row, actionType) {
+  async function doPharmaAction(row, actionType, btn) {
     if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء الأوردر؟")) return;
-    
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (actionType === 'accept') { target.status = 'قيد التجهيز بالصيدلية'; target.pharmaAcceptTime = nowStr; }
-      else if (actionType === 'ready') { target.status = 'جاهز - بانتظار طيار'; target.pharmaReadyTime = nowStr; }
-      else if (actionType === 'cancel') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
+    try {
+      await callServerApi('pharmacistAction', row, actionType, '');
+      const target = (globalData.orders || []).find(o => o.row === row);
+      if (target) {
+        const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (actionType === 'accept') { target.status = 'قيد التجهيز بالصيدلية'; target.pharmaAcceptTime = nowStr; }
+        else if (actionType === 'ready') { target.status = 'جاهز - بانتظار طيار'; target.pharmaReadyTime = nowStr; }
+        else if (actionType === 'cancel') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
+      }
       evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-
-    fireBackgroundMutation('pharmacistAction', row, actionType, '');
   }
 
   function renderDriverOrders() {
@@ -1876,7 +1923,7 @@
         <div class="mt-3 pt-2 border-top">
           <label class="small fw-bold text-danger mb-1">🚦 هل يوجد زحام؟ عدّل الوقت المتوقع:</label>
           <input type="number" class="form-control form-control-lg border-danger mb-2" id="delayEta_${o.row}" placeholder="الوقت الجديد بالدقائق" min="1">
-          <button class="btn btn-outline-danger w-100 py-2 gps-required-btn" onclick="reportTrafficDelay(${o.row})">🚦 إرسال تنبيه زحام</button>
+          <button class="btn btn-outline-danger w-100 py-2 gps-required-btn" onclick="reportTrafficDelay(${o.row}, this)">🚦 إرسال تنبيه زحام</button>
         </div>
       ` : '';
 
@@ -1884,7 +1931,7 @@
         actionHtml = `
           <div class="mt-2">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">🛵 Accept الأوردر</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept', this)">🛵 Accept الأوردر</button>
           </div>
         `;
       } else if (o.status === 'تم قبول الطيار - في الطريق للفرع') {
@@ -1892,7 +1939,7 @@
           <div class="mt-2 p-2 info-surface">
             <input type="text" class="form-control mb-2" id="confirmName_${o.row}" value="${currentUser.name}" placeholder="تأكيد اسم الطيار">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للعميل بالدقائق (اختياري)" min="1">
-            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup')">📦 استلام الأوردر من الفرع</button>
+            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup', this)">📦 استلام الأوردر من الفرع</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -1900,7 +1947,7 @@
         actionHtml = `
           <div class="mt-2 p-2 info-surface">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للرجوع للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered')">✅ تم التوصيل للعميل</button>
+            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered', this)">✅ تم التوصيل للعميل</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -1909,7 +1956,7 @@
           <div class="mt-2 p-2 info-surface">
             <label class="small fw-bold mb-1">اختر الفرع الذي عدت إليه:</label>
             <select class="form-select form-select-lg mb-2" id="retBranch_${o.row}">${branchOptions}</select>
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned')">🏁 تم الرجوع للفرع</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned', this)">🏁 تم الرجوع للفرع</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -1931,57 +1978,73 @@
     }).join('');
   }
 
-  function reportTrafficDelay(row) {
+  async function reportTrafficDelay(row, btn) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const newEta = document.getElementById(`delayEta_${row}`).value.trim();
     if (!newEta) { alert("⚠️ اكتب الوقت المتوقع الجديد بالدقائق قبل الضغط على زر الزحام"); return; }
     
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      target.delayNote = `🚦 زحام: الوقت المتوقع الجديد ${newEta} دقيقة`;
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
+    try {
+      await callServerApi('driverOrderAction', {
+        row: row, step: 'driver_delay', driverName: currentUser.name, eta: newEta, lat: currentGps.lat, lng: currentGps.lng
+      });
+      const target = (globalData.orders || []).find(o => o.row === row);
+      if (target) target.delayNote = `🚦 زحام: الوقت المتوقع الجديد ${newEta} دقيقة`;
       renderDriverOrders();
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-
-    fireBackgroundMutation('driverOrderAction', {
-      row: row, step: 'driver_delay', driverName: currentUser.name, eta: newEta, lat: currentGps.lat, lng: currentGps.lng
-    });
   }
 
-  function submitDriverShift(type) {
+  async function submitDriverShift(type, btn) {
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const branch = document.getElementById('driverShiftBranch').value;
-    const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
 
-    let me = (globalData.drivers || []).find(d => d.name === currentUser.name);
-    if (type === 'checkin') {
-      localStorage.setItem('aladdin_checkin_branch_' + currentUser.name, branch);
-      localStorage.removeItem('aladdin_checkout_info_' + currentUser.name);
-      if (me) {
-        me.status = 'متاح بالفرع';
-        me.branch = branch;
-        me.checkInTime = nowTime;
-        me.checkOutTime = '-';
+    try {
+      await callServerApi('driverShiftAction', {
+        type: type, driverName: currentUser.name, branch: branch, lat: currentGps.lat, lng: currentGps.lng
+      });
+
+      const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      let me = (globalData.drivers || []).find(d => d.name === currentUser.name);
+
+      if (type === 'checkin') {
+        localStorage.setItem('aladdin_checkin_branch_' + currentUser.name, branch);
+        localStorage.removeItem('aladdin_checkout_info_' + currentUser.name);
+        if (me) {
+          me.status = 'متاح بالفرع';
+          me.branch = branch;
+          me.checkInTime = nowTime;
+          me.checkOutTime = '-';
+        }
+      } else {
+        localStorage.removeItem('aladdin_checkin_branch_' + currentUser.name);
+        localStorage.setItem('aladdin_checkout_info_' + currentUser.name, JSON.stringify({ time: nowTime, branch: branch }));
+        if (me) {
+          me.status = 'خارج الخدمة';
+          me.branch = '-';
+          me.checkInTime = '-';
+          me.checkOutTime = nowTime;
+        }
+        stopAlarmSound();
       }
-    } else {
-      localStorage.removeItem('aladdin_checkin_branch_' + currentUser.name);
-      localStorage.setItem('aladdin_checkout_info_' + currentUser.name, JSON.stringify({ time: nowTime, branch: branch }));
-      if (me) {
-        me.status = 'خارج الخدمة';
-        me.branch = '-';
-        me.checkInTime = '-';
-        me.checkOutTime = nowTime;
-      }
-      stopAlarmSound();
+      renderDriverShiftState();
+      evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-    renderDriverShiftState();
-    evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
-
-    fireBackgroundMutation('driverShiftAction', {
-      type: type, driverName: currentUser.name, branch: branch, lat: currentGps.lat, lng: currentGps.lng
-    });
   }
 
-  function doDriverOrderStep(row, step) {
+  async function doDriverOrderStep(row, step, btn) {
     if (!currentGps.valid) { alert("⚠️ لا يمكن تنفيذ العملية بدون تفعيل الـ GPS!"); requestGpsLocation(true); return; }
     const etaEl = document.getElementById(`eta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
@@ -1991,24 +2054,34 @@
     const confirmedName = confirmedNameEl ? confirmedNameEl.value.trim() : currentUser.name;
     const returnBranch = retBranchEl ? retBranchEl.value : '';
 
-    const target = (globalData.orders || []).find(o => o.row === row);
-    if (target) {
-      if (step === 'driver_accept') { target.driverName = currentUser.name; target.status = 'تم قبول الطيار - في الطريق للفرع'; }
-      else if (step === 'driver_pickup') { target.status = 'خرج للتوصيل للعميل'; }
-      else if (step === 'driver_delivered') { target.status = 'تم التوصيل - في طريق العودة'; }
-      else if (step === 'driver_returned') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري التحميل...');
+    isActionBusy = true;
+
+    try {
+      await callServerApi('driverOrderAction', {
+        row: row, step: step, driverName: currentUser.name, confirmedName: confirmedName,
+        eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
+      });
+
+      const target = (globalData.orders || []).find(o => o.row === row);
+      if (target) {
+        if (step === 'driver_accept') { target.driverName = currentUser.name; target.status = 'تم قبول الطيار - في الطريق للفرع'; }
+        else if (step === 'driver_pickup') { target.status = 'خرج للتوصيل للعميل'; }
+        else if (step === 'driver_delivered') { target.status = 'تم التوصيل - في طريق العودة'; }
+        else if (step === 'driver_returned') { globalData.orders = globalData.orders.filter(o => o.row !== row); }
+      }
       evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
       renderDriverOrders();
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    } finally {
+      isActionBusy = false;
     }
-
-    fireBackgroundMutation('driverOrderAction', {
-      row: row, step: step, driverName: currentUser.name, confirmedName: confirmedName,
-      eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng
-    });
   }
 
   // ==========================================
-  // داشبورد التقارير الشهرية وأوقات الطيارين (المشرف + الإدارة)
+  // داشبورد التقارير الشهرية وأوقات الطيارين
   // ==========================================
   function getAvailableMonthsList() {
     const months = new Set();
