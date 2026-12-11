@@ -1,540 +1,2007 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#0d47a1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="علاء الدين">
+  <title>نظام دليفري وخدمة عملاء صيدليات علاء الدين - 15171</title>
   <link rel="manifest" href="manifest.json">
-  <title>دليفري صيدليات علاء الدين | 15171</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/v40cG16c/15171.png">
+  <link rel="apple-touch-icon" href="https://i.ibb.co/v40cG16c/15171.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] }, colors: { brand: { blue: '#1d4ed8', red: '#dc2626', gold: '#eab308' } } } }
+    }
+  </script>
   <style>
-    :root {
-      --aladdin-blue: #0d47a1;
-      --aladdin-blue-light: #1976d2;
-      --aladdin-red: #d32f2f;
-      --aladdin-yellow: #ffca28;
-      --bg-main: #0b1120;
-      --bg-card: #131c31;
-      --bg-input: #1e293b;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border-color: #26334d;
+    body { background-color: #0f172a; color: #f8fafc; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .glass-card { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .tab-active { background: linear-gradient(135deg, #1d4ed8, #1e40af); color: #fff; box-shadow: 0 4px 15px rgba(29, 78, 216, 0.4); border-color: rgba(234, 179, 8, 0.4); }
+    .pulse-urgent { animation: pulseBorder 1.8s infinite; }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(220, 38, 38, 0.9); box-shadow: 0 0 16px rgba(220, 38, 38, 0.35); }
+      50% { border-color: rgba(234, 179, 8, 0.9); box-shadow: 0 0 22px rgba(234, 179, 8, 0.35); }
     }
-
-    [data-theme="light"] {
-      --bg-main: #f0f4f8;
-      --bg-card: #ffffff;
-      --bg-input: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-color: #dbe3ee;
+    .pulse-warn { animation: pulseWarn 2.2s infinite; }
+    @keyframes pulseWarn {
+      0%, 100% { border-color: rgba(234, 179, 8, 0.8); box-shadow: 0 0 12px rgba(234, 179, 8, 0.25); }
+      50% { border-color: rgba(245, 158, 11, 0.4); box-shadow: 0 0 6px rgba(245, 158, 11, 0.1); }
     }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      padding-bottom: 50px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .navbar {
-      background: linear-gradient(135deg, #092c6c 0%, #0d47a1 65%, #b71c1c 100%);
-      border-bottom: 3px solid var(--aladdin-red);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    .navbar-brand {
-      color: #ffffff !important;
-      font-weight: 900;
-      font-size: 1.12rem;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-pill {
-      background-color: var(--aladdin-red);
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin-right: 4px;
-    }
-
-    .ver-pill {
-      background-color: rgba(255, 255, 255, 0.18);
-      color: #ffca28;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-right: 4px;
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-      margin-bottom: 14px;
-    }
-
-    .form-control, .form-select {
-      background-color: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-
-    .form-control:focus, .form-select:focus {
-      background-color: var(--bg-input);
-      color: var(--text-main);
-      border-color: var(--aladdin-blue-light);
-      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.25);
-    }
-
-    .form-control::placeholder { color: var(--text-muted); opacity: 0.8; }
-
-    .btn {
-      border-radius: 12px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-
-    .btn-aladdin {
-      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
-      color: #fff;
-      border: none;
-      box-shadow: 0 4px 12px rgba(13, 71, 161, 0.4);
-    }
-    .btn-aladdin:hover { background: linear-gradient(135deg, #08306b 0%, #1565c0 100%); color: #fff; }
-
-    .btn-aladdin-red {
-      background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%);
-      color: #fff;
-      border: none;
-      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.35);
-    }
-    .btn-aladdin-red:hover { background: linear-gradient(135deg, #8e0000 0%, #c62828 100%); color: #fff; }
-
-    .btn-yellow { background-color: var(--aladdin-yellow); color: #000; border: none; }
-
-    .nav-pills .nav-link {
-      color: var(--text-main);
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      margin-left: 6px;
-      margin-bottom: 6px;
-      padding: 8px 14px;
-    }
-    .nav-pills .nav-link.active {
-      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
-      color: #fff;
-      border-color: transparent;
-    }
-
-    .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; }
-    .gps-banner { background: var(--aladdin-red); color: #fff; padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; margin-bottom: 15px; display: none; }
-    .gps-ok { background: rgba(25, 135, 84, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: bold; margin-bottom: 12px; }
-    [data-theme="light"] .gps-ok { color: #0f5132; background: #d1e7dd; }
-
-    .tracking-box {
-      background: rgba(13, 71, 161, 0.18);
-      border-right: 4px solid var(--aladdin-blue-light);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-    }
-
-    .info-surface {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .delay-alert { background: rgba(211, 47, 47, 0.2); color: #fca5a5; border: 1px solid var(--aladdin-red); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.85rem; margin-top: 6px; }
-    .kpi-card { border-top: 4px solid var(--aladdin-blue-light); text-align: center; padding: 14px; }
-    .kpi-val { font-size: 1.45rem; font-weight: 800; color: #60a5fa; }
-    [data-theme="light"] .kpi-val { color: var(--aladdin-blue); }
-    .kpi-lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; }
-
-    .admin-table { color: var(--text-main); }
-    .admin-table th { background-color: #0d47a1 !important; color: #fff !important; font-size: 0.8rem; white-space: nowrap; }
-    .admin-table td { font-size: 0.8rem; vertical-align: middle; background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-color); }
-
-    .cust-search-wrapper { position: relative; }
-    .cust-suggestions {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      left: 0;
-      z-index: 1050;
-      background-color: var(--bg-card);
-      border: 2px solid var(--aladdin-blue-light);
-      border-radius: 12px;
-      max-height: 260px;
-      overflow-y: auto;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      display: none;
-    }
-    .cust-suggestion-item {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border-color);
-      cursor: pointer;
-    }
-    .cust-suggestion-item:hover { background-color: rgba(25, 118, 210, 0.25); }
-
-    .alarm-banner {
-      background: linear-gradient(135deg, #b71c1c 0%, #ff1744 100%);
-      color: #fff;
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-weight: bold;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      margin-bottom: 14px;
-      animation: pulseAlarm 1s infinite;
-    }
-    @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
-
-    .locked-badge {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    select option { background-color: #1e293b; color: #f8fafc; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<nav class="navbar navbar-dark mb-3 sticky-top">
-  <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v5.1</span></span>
-    <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
-      <div id="navUserControls" class="d-none align-items-center gap-2">
-        <span class="badge bg-light text-dark py-2 px-2" id="loggedUserBadge"></span>
-        <button class="btn btn-yellow btn-sm" onclick="refreshAll()">🔄 تحديث</button>
-        <button class="btn btn-aladdin-red btn-sm" onclick="logout()">خروج</button>
+<!-- شاشة تسجيل الدخول -->
+<div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-8 shadow-2xl border-t-4 border-amber-500">
+    <div class="text-center mb-6">
+      <div class="w-24 h-24 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-900/40 ring-2 ring-amber-400">
+        <img src="https://i.ibb.co/v40cG16c/15171.png" alt="شعار صيدليات علاء الدين" class="w-full h-full object-contain rounded-xl">
       </div>
+      <h1 class="text-2xl font-black text-white">صيدليات علاء الدين</h1>
+      <p class="text-amber-400 font-bold text-sm mt-1">الخط الساخن <span dir="ltr">15171</span> • نظام الدليفري وخدمة العملاء</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">اختر الدور الوظيفي</label>
+        <select id="login-role" onchange="handleRoleSelectChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none">
+          <option value="callcenter">🎧 موظف الكول سنتر</option>
+          <option value="branch">🏥 كاشير / مدير فرع</option>
+          <option value="rider">🛵 طيار توصيل (دليفري)</option>
+          <option value="admin">👑 الإدارة والمشرف العام</option>
+        </select>
+      </div>
+
+      <div id="login-branch-wrap" class="hidden">
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">اختر الفرع</label>
+        <select id="login-branch" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none">
+          <option value="عماد الدين">فرع عماد الدين (الرئيسي)</option>
+          <option value="الجامعة">فرع الجامعة</option>
+          <option value="الفندق">فرع الفندق</option>
+          <option value="بدران">فرع بدران</option>
+          <option value="العمري">فرع العمري</option>
+          <option value="الفتح">فرع الفتح</option>
+          <option value="العابد">فرع العابد</option>
+          <option value="هناء">فرع هناء</option>
+          <option value="غادة">فرع غادة</option>
+        </select>
+      </div>
+
+      <div id="login-rider-wrap" class="hidden">
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">اختر اسمك (الطيار)</label>
+        <select id="login-rider" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-amber-500 focus:outline-none">
+          <option value="">جاري تحميل الطيارين...</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">رمز المرور (PIN)</label>
+        <input type="password" id="login-pin" inputmode="numeric" placeholder="أدخل الرمز السري" onkeypress="if(event.key==='Enter') submitLogin()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white text-center tracking-widest focus:border-amber-500 focus:outline-none">
+      </div>
+
+      <button onclick="submitLogin()" class="w-full bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-600 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-900/40 transition flex items-center justify-center gap-2 border border-amber-400/30">
+        <i data-lucide="log-in" class="w-5 h-5 text-amber-400"></i> تسجيل الدخول للنظام
+      </button>
     </div>
   </div>
-</nav>
+</div>
 
-<div class="container-fluid px-3">
-
-  <div id="activeAlarmBanner" class="container alarm-banner">
-    <span>🔔 تنبيه عاجل! يوجد أوردر أو تحويلة جديدة في انتظار الاستلام.</span>
-  </div>
-
-  <!-- 1. شاشة تسجيل الدخول -->
-  <div id="loginView" class="row justify-content-center mt-4">
-    <div class="col-md-5 col-lg-4">
-      <div class="card p-4">
-        <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY & CRM v5.1</span>
-          <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
+<!-- التطبيق الرئيسي -->
+<div id="main-app" class="hidden flex-1 flex flex-col">
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 ring-1 ring-amber-400">
+          <img src="https://i.ibb.co/v40cG16c/15171.png" alt="15171" class="w-full h-full object-contain rounded-lg">
         </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">اختر طبيعة العمل (الواجهة)</label>
-          <select class="form-select form-select-lg" id="loginRole" onchange="toggleLoginFields()">
-            <option value="callcenter">📞 صيدلي الكول سنتر (15171)</option>
-            <option value="pharmacist">💊 صيدلي الفرع</option>
-            <option value="driver">🛵 طيار دليفري</option>
-            <option value="supervisor">📋 مشرف الدليفري</option>
-            <option value="crm">🎧 فريق CRM وخدمة العملاء (الشكاوى)</option>
-            <option value="admin">📊 الإدارة العامة (Dashboard & Reports)</option>
-          </select>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight">صيدليات علاء الدين</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-black px-2 py-0.5 rounded-full">
+              <i data-lucide="phone-call" class="w-3 h-3"></i> <span dir="ltr">15171</span>
+            </span>
+          </div>
+          <p id="user-badge-text" class="text-xs text-slate-300 font-medium">...</p>
         </div>
-
-        <div class="mb-3 d-none" id="branchSelectDiv">
-          <label class="form-label fw-bold">اختر الفرع</label>
-          <select class="form-select" id="loginBranch"></select>
-        </div>
-
-        <div class="mb-3 d-none" id="driverNameDiv">
-          <label class="form-label fw-bold">اسم الطيار (اختر أو اكتب اسمك)</label>
-          <input type="text" class="form-control" id="loginDriverName" list="driversDatalist" placeholder="اختر اسمك من القائمة">
-          <datalist id="driversDatalist"></datalist>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label fw-bold" id="pinLabel">الرقم السري (PIN)</label>
-          <input type="password" inputmode="numeric" class="form-control" id="loginPin" placeholder="أدخل الكود" onkeydown="if(event.key==='Enter') handleLogin()">
-        </div>
-
-        <button class="btn btn-aladdin w-100 py-2 fs-5" id="loginBtn" onclick="handleLogin()">دخول للنظام</button>
-        <div id="loginError" class="text-danger text-center fw-bold mt-2 small"></div>
       </div>
-    </div>
-  </div>
 
-  <!-- 2. واجهة الكول سنتر -->
-  <div id="callcenterView" class="d-none container">
-    <ul class="nav nav-pills mb-3">
-      <li class="nav-item">
-        <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#ccOrdersPane">📦 تسجيل ومتابعة الأوردرات</button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#ccComplaintsPane">
-          🎧 شكاوى العملاء <span class="badge bg-danger ms-1" id="ccOpenComplaintsBadge">0</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleSound()" id="sound-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700" title="تفعيل/كتم صوت التنبيهات">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
         </button>
-      </li>
-    </ul>
+        <button onclick="fetchData(true)" id="refresh-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="تحديث فوري">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="logout()" class="px-3 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="log-out" class="w-4 h-4"></i> <span class="hidden sm:inline">خروج</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <div class="tab-content">
-      <div class="tab-pane fade show active" id="ccOrdersPane">
-        <div class="row">
-          <div class="col-lg-5">
-            <div class="card p-3">
-              <h5 class="fw-bold text-info mb-3">➕ تسجيل أوردر دليفري جديد</h5>
-              
-              <div class="info-surface mb-3 cust-search-wrapper">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <label class="form-label fw-bold small text-warning m-0">🔍 بحث سريع عن عميل مسجل</label>
-                  <span class="badge bg-secondary" id="customersLoadedCount">0 عميل</span>
-                </div>
-                <input type="text" class="form-control border-primary" id="ccSmartSearch" placeholder="اكتب كود العميل أو أول 3 حروف من اسمه أو رقمه..." oninput="handleCustomerSearch(this.value)" autocomplete="off">
-                <div id="custSuggestionsBox" class="cust-suggestions"></div>
-              </div>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+    <!-- تنبيهات التأخير -->
+    <div id="urgent-alerts-banner" class="hidden space-y-2"></div>
 
-              <div class="mb-2">
-                <label class="form-label fw-bold small">الفرع المنفذ للأوردر *</label>
-                <select class="form-select" id="ccBranch"></select>
-              </div>
-              <div class="row g-2 mb-2">
-                <div class="col-4">
-                  <label class="form-label fw-bold small">كود العميل</label>
-                  <input type="text" class="form-control" id="ccCustCode" placeholder="اختياري" oninput="handleCustomerSearch(this.value)">
-                </div>
-                <div class="col-8">
-                  <label class="form-label fw-bold small">اسم العميل *</label>
-                  <input type="text" class="form-control" id="ccCustomer" placeholder="اسم العميل" oninput="handleCustomerSearch(this.value)">
-                </div>
-              </div>
-              <div class="mb-2">
-                <label class="form-label fw-bold small">رقم الهاتف *</label>
-                <input type="tel" class="form-control" id="ccPhone" placeholder="01xxxxxxxxx" oninput="handleCustomerSearch(this.value)">
-              </div>
-              <div class="mb-2">
-                <label class="form-label fw-bold small">العنوان بالتفصيل *</label>
-                <textarea class="form-control" id="ccAddress" rows="2" placeholder="الشارع - رقم العقار - الدور - علامة مميزة"></textarea>
-              </div>
+    <!-- شريط الإجراءات السريعة والتبويبات -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <nav id="nav-tabs" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn tab-active px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700/80 whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="package" class="w-4 h-4"></i> طلبات التوصيل <span id="badge-active-orders" class="bg-amber-500 text-slate-950 text-xs font-black px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('new-order')" data-tab="new-order" id="tab-btn-new-order" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80 whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i> طلب دليفري جديد
+        </button>
+        <button onclick="switchTab('complaints')" data-tab="complaints" id="tab-btn-complaints" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80 whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="message-square-warning" class="w-4 h-4 text-red-400"></i> الشكاوى والمتابعة <span id="badge-open-complaints" class="bg-red-500/20 text-red-400 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('riders')" data-tab="riders" id="tab-btn-riders" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80 whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="bike" class="w-4 h-4 text-emerald-400"></i> حالة الطيارين
+        </button>
+        <button onclick="switchTab('analytics')" data-tab="analytics" id="tab-btn-analytics" class="nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80 whitespace-nowrap flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-400"></i> التحليلات والتقارير
+        </button>
+      </nav>
 
-              <div class="mb-2">
-                <label class="form-label fw-bold small text-success">💰 قيمة الأوردر الإجمالية (ج.م) *</label>
-                <input type="number" step="0.5" min="0" class="form-control form-control-lg border-success fw-bold" id="ccOrderTotal" placeholder="اكتب إجمالي الفاتورة بالجنيه">
-              </div>
+      <!-- أزرار سريعة (أهمها تحويل المخزن الفوري وتقارير التحويلات للإدارة) -->
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <button onclick="openTransferModal()" id="quick-transfer-btn" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition">
+          <i data-lucide="warehouse" class="w-4 h-4"></i> + طلب تحويل مخزن
+        </button>
+        <button onclick="openTransfersReportModal()" id="quick-transfers-report-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 font-black text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-400"></i> تقارير تحويلات المخازن
+        </button>
+      </div>
+    </div>
 
-              <div class="mb-3">
-                <label class="form-label fw-bold small">ملاحظات / تفاصيل مختصرة للأوردر</label>
-                <input type="text" class="form-control" id="ccNotes" placeholder="مثال: روشتة واتساب / يحتاج باقي 200 ج">
-              </div>
+    <!-- 1. شاشة متابعة الطلبات -->
+    <section id="view-orders" class="space-y-3">
+      <div class="glass-card p-3 rounded-2xl flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+          <input type="text" id="filter-search" oninput="renderOrders()" placeholder="بحث برقم الطلب، اسم العميل، الهاتف، أو الطيار..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pr-10 pl-3 py-2 text-xs sm:text-sm text-white focus:border-amber-500 focus:outline-none">
+        </div>
+        <select id="filter-status" onchange="renderOrders()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-500 focus:outline-none">
+          <option value="active">الطلبات النشطة حالياً</option>
+          <option value="all">جميع الطلبات (نشطة ومكتملة)</option>
+          <option value="delayed">⚠️ المتأخرة عن الموعد</option>
+          <option value="تم الاستلام">تم الاستلام</option>
+          <option value="قيد التجهيز">قيد التجهيز</option>
+          <option value="جاهز للتوصيل">جاهز للتوصيل</option>
+          <option value="خرج للتوصيل">خرج للتوصيل</option>
+          <option value="تم التوصيل">تم التوصيل</option>
+          <option value="مرتجع / ملغي">مرتجع / ملغي</option>
+        </select>
+        <select id="filter-branch" onchange="renderOrders()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:border-amber-500 focus:outline-none">
+          <option value="all">كل الفروع</option>
+          <option value="عماد الدين">عماد الدين</option>
+          <option value="الجامعة">الجامعة</option>
+          <option value="الفندق">الفندق</option>
+          <option value="بدران">بدران</option>
+          <option value="العمري">العمري</option>
+          <option value="الفتح">الفتح</option>
+          <option value="العابد">العابد</option>
+          <option value="هناء">هناء</option>
+          <option value="غادة">غادة</option>
+        </select>
+      </div>
 
-              <button class="btn btn-aladdin w-100 py-2 fs-5" id="sendOrderBtn" onclick="submitNewOrder()">🚀 إرسال الأوردر للفرع</button>
+      <div id="orders-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- 2. شاشة تسجيل طلب جديد -->
+    <section id="view-new-order" class="hidden">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 max-w-4xl mx-auto border-t-4 border-blue-600">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-5 h-5 text-amber-400"></i> تسجيل طلب دليفري جديد
+          </h2>
+          <div class="flex items-center gap-2">
+            <span id="customer-tier-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+            <span id="customer-history-badge" class="hidden text-xs bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-full font-bold"></span>
+          </div>
+        </div>
+
+        <form id="new-order-form" onsubmit="submitNewOrder(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 relative">
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">اسم العميل * <span class="text-amber-400 text-[11px]">(بحث تلقائي)</span></label>
+              <input type="text" id="ord-name" required autocomplete="off" oninput="handleCustomerSearchInput('name', this.value)" onfocus="handleCustomerSearchInput('name', this.value)" placeholder="اكتب اسم العميل..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              <div id="autocomplete-name" class="hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+            </div>
+
+            <div class="relative">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">رقم هاتف العميل * <span class="text-amber-400 text-[11px]">(بحث تلقائي)</span></label>
+              <input type="tel" id="ord-phone" required autocomplete="off" inputmode="tel" oninput="handleCustomerSearchInput('phone', this.value)" onfocus="handleCustomerSearchInput('phone', this.value)" placeholder="01xxxxxxxxx" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              <div id="autocomplete-phone" class="hidden absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 max-h-56 overflow-y-auto divide-y divide-slate-800"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">المنطقة / الحي *</label>
+              <input type="text" id="ord-area" required placeholder="مثال: الفلل / كفر السرايا / طوخ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">العنوان التفصيلي *</label>
+              <input type="text" id="ord-address" required placeholder="الشارع، رقم العمارة، الدور، الشقة، علامة مميزة" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
             </div>
           </div>
 
-          <div class="col-lg-7">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="fw-bold m-0">📦 متابعة جميع الأوردرات النشطة</h5>
-              <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderOrdersList('ccOrdersContainer', this.value, 'readonly')">
-                <option value="ALL">كل الفروع</option>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">الفرع المنفذ *</label>
+              <select id="ord-branch" required onchange="onNewOrderBranchChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="عماد الدين">عماد الدين</option>
+                <option value="الجامعة">الجامعة</option>
+                <option value="الفندق">الفندق</option>
+                <option value="بدران">بدران</option>
+                <option value="العمري">العمري</option>
+                <option value="الفتح">الفتح</option>
+                <option value="العابد">العابد</option>
+                <option value="هناء">هناء</option>
+                <option value="غادة">غادة</option>
               </select>
             </div>
-            <div id="ccOrdersContainer"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- تبويب تسجيل ومتابعة الشكاوى في الكول سنتر -->
-      <div class="tab-pane fade" id="ccComplaintsPane">
-        <div class="row">
-          <div class="col-lg-5">
-            <div class="card p-3 border-danger">
-              <h5 class="fw-bold text-danger mb-3">📝 تسجيل شكوى عميل جديدة</h5>
-              <div class="mb-2">
-                <label class="form-label fw-bold small">الفرع المختص *</label>
-                <select class="form-select" id="cmpBranch"></select>
-              </div>
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="form-label fw-bold small">اسم العميل *</label>
-                  <input type="text" class="form-control" id="cmpCustomer" placeholder="اسم العميل">
-                </div>
-                <div class="col-6">
-                  <label class="form-label fw-bold small">رقم الهاتف *</label>
-                  <input type="tel" class="form-control" id="cmpPhone" placeholder="01xxxxxxxxx">
-                </div>
-              </div>
-              <div class="row g-2 mb-2">
-                <div class="col-5">
-                  <label class="form-label fw-bold small">رقم الأوردر</label>
-                  <input type="text" class="form-control" id="cmpOrderId" placeholder="ORD-0001">
-                </div>
-                <div class="col-7">
-                  <label class="form-label fw-bold small">نوع الشكوى *</label>
-                  <select class="form-select" id="cmpType">
-                    <option value="تأخير أوردر">تأخير أوردر</option>
-                    <option value="نقص أو خطأ في الأصناف">نقص أو خطأ في الأصناف</option>
-                    <option value="سوء تعامل / خدمة">سوء تعامل / خدمة</option>
-                    <option value="مشكلة حساب / باقي">مشكلة حساب / باقي</option>
-                    <option value="أخرى">أخرى</option>
-                  </select>
-                </div>
-              </div>
-              <div class="mb-3">
-                <label class="form-label fw-bold small">تفاصيل الشكوى *</label>
-                <textarea class="form-control" id="cmpDetails" rows="3" placeholder="اكتب تفاصيل شكوى العميل بوضوح..."></textarea>
-              </div>
-              <button class="btn btn-aladdin-red w-100 py-2 fs-6" id="sendComplaintBtn" onclick="submitNewComplaint('cc')">🚨 تسجيل وإرسال الشكوى</button>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">نوع التوصيل والموعد المتوقع *</label>
+              <select id="ord-type" onchange="toggleCustomEta()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="عادي (45 دقيقة)">عادي (45 دقيقة)</option>
+                <option value="مستعجل (30 دقيقة)">مستعجل (30 دقيقة)</option>
+                <option value="جدولة لموعد محدد">جدولة لموعد محدد</option>
+              </select>
+            </div>
+            <div id="custom-eta-wrap" class="hidden">
+              <label class="block text-xs font-semibold text-amber-400 mb-1">موعد التوصيل المتوقع *</label>
+              <input type="datetime-local" id="ord-custom-eta" class="w-full bg-slate-900 border border-amber-500/60 rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">مصدر الطلب</label>
+              <select id="ord-source" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="الخط الساخن 15171">الخط الساخن 15171</option>
+                <option value="واتساب">واتساب</option>
+                <option value="هاتف الفرع المباشر">هاتف الفرع المباشر</option>
+                <option value="فيسبوك / انستجرام">فيسبوك / انستجرام</option>
+              </select>
             </div>
           </div>
-          <div class="col-lg-7">
-            <h5 class="fw-bold mb-2">📋 سجل الشكاوى وحالة الحل</h5>
-            <div id="ccComplaintsContainer"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">طريقة الدفع</label>
+              <select id="ord-payment" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="كاش عند الاستلام">💵 كاش عند الاستلام</option>
+                <option value="فيزا / ماكينة POS">💳 فيزا / ماكينة POS</option>
+                <option value="انستاباي / تحويل">📱 انستاباي / تحويل</option>
+                <option value="تعاقد / تأمين طبي">🏥 تعاقد / تأمين طبي</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">تعيين الطيار فوراً (اختياري)</label>
+              <select id="ord-rider" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="">-- يحدد لاحقاً من الفرع --</option>
+              </select>
+            </div>
           </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">الأصناف المطلوبة *</label>
+            <textarea id="ord-items" rows="2" required placeholder="اكتب أسماء الأدوية أو المستحضرات والكميات..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">قيمة الأصناف (ج.م)</label>
+              <input type="number" step="0.5" id="ord-amount" oninput="calcOrderTotal()" placeholder="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">خدمة التوصيل (ج.م)</label>
+              <input type="number" step="0.5" id="ord-fee" value="15" oninput="calcOrderTotal()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-slate-900/90 border border-amber-500/40 rounded-xl px-3.5 py-2 flex flex-col justify-center">
+              <span class="text-[11px] text-slate-400">الإجمالي المطلوب تحصيله</span>
+              <span id="ord-total-display" class="text-lg font-black text-amber-400">15.00 ج.م</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">ملاحظات خاصة (توفير من مخزن / فكة / تعاقد)</label>
+            <input type="text" id="ord-notes" placeholder="أي تعليمات إضافية للفرع أو الطيار..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button type="submit" id="btn-submit-order" class="flex-1 bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-600 hover:to-blue-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-blue-900/40 flex items-center justify-center gap-2 transition border border-amber-400/30">
+              <i data-lucide="send" class="w-5 h-5 text-amber-400"></i> حفظ وإرسال الطلب للفرع فوراً
+            </button>
+            <button type="button" onclick="openTransferModalFromOrder()" class="px-4 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="warehouse" class="w-4 h-4"></i> طلب تحويل صنف من مخزن
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. شاشة الشكاوى وخدمة العملاء -->
+    <section id="view-complaints" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 h-fit border-t-4 border-red-600">
+          <h3 class="font-extrabold text-base text-white mb-3.5 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i> تسجيل شكوى / بلاغ متابعة
+          </h3>
+          <form id="complaint-form" onsubmit="submitNewComplaint(event)" class="space-y-3">
+            <input type="text" id="cmp-name" required placeholder="اسم العميل *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none">
+            <input type="tel" id="cmp-phone" required placeholder="رقم الهاتف *" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cmp-branch" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white">
+                <option value="عماد الدين">عماد الدين</option>
+                <option value="الجامعة">الجامعة</option>
+                <option value="الفندق">الفندق</option>
+                <option value="بدران">بدران</option>
+                <option value="العمري">العمري</option>
+                <option value="الفتح">الفتح</option>
+                <option value="العابد">العابد</option>
+                <option value="هناء">هناء</option>
+                <option value="غادة">غادة</option>
+              </select>
+              <select id="cmp-type" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white">
+                <option value="تأخير توصيل">تأخير توصيل</option>
+                <option value="نقص / خطأ صنف">نقص / خطأ صنف</option>
+                <option value="مشكلة حساب / فكة">مشكلة حساب / فكة</option>
+                <option value="سلوك طيار / موظف">سلوك طيار / موظف</option>
+                <option value="استفسار / متابعة خاصة">استفسار / متابعة خاصة</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="cmp-order-id" placeholder="رقم الطلب (إن وجد)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <select id="cmp-priority" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="عالية">🔴 أولوية عالية</option>
+                <option value="متوسطة" selected>🟡 أولوية متوسطة</option>
+                <option value="عادية">🟢 أولوية عادية</option>
+              </select>
+            </div>
+            <textarea id="cmp-details" rows="3" required placeholder="تفاصيل الشكوى وما يطلبه العميل..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none"></textarea>
+            <button type="submit" id="btn-submit-cmp" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-red-900/30 transition">
+              تسجيل الشكوى والمتابعة
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3" id="complaints-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. شاشة الطيارين -->
+    <section id="view-riders" class="hidden space-y-3">
+      <div id="riders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- 5. شاشة التحليلات والتقارير -->
+    <section id="view-analytics" class="hidden space-y-4">
+      <div id="analytics-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="font-extrabold text-sm sm:text-base text-white mb-3 flex items-center gap-2">
+            <i data-lucide="building-2" class="w-4 h-4 text-amber-400"></i> أداء الفروع (عدد الطلبات، التأخير، والمبيعات)
+          </h3>
+          <div id="analytics-branches" class="space-y-3"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="font-extrabold text-sm sm:text-base text-white mb-3 flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i> ترتيب الطيارين ومتوسط زمن التوصيل
+          </h3>
+          <div id="analytics-riders" class="space-y-3"></div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- 3. واجهة صيدلي الفرع -->
-  <div id="pharmacistView" class="d-none container">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-      <ul class="nav nav-pills m-0">
-        <li class="nav-item">
-          <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaOrdersTab">📦 أوردرات الفرع</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaTransfersTab" id="pharmaTransfersTabBtn">🔄 التحويلات بين الفروع</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaDriversTab">🛵 الطيارين</button>
-        </li>
-      </ul>
-      <div class="d-flex gap-2 flex-wrap">
-        <button class="btn btn-warning fw-bold px-3 py-2" onclick="toggleWarehouseTransferForm()">🏭 طلب تحويلة من مخزن</button>
-        <button class="btn btn-aladdin-red fw-bold px-3 py-2" onclick="toggleTransferForm()">➕ طلب تحويلة من فرع</button>
-      </div>
-    </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
+              <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> كبار العملاء (VIP) والعملاء الأوفياء
+            </h3>
+            <button onclick="openCustomersDirectoryModal('vip')" id="btn-all-vip-customers" class="hidden text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg transition">
+              عرض الكل
+            </button>
+          </div>
+          <div id="analytics-top-customers" class="space-y-2.5"></div>
+        </div>
 
-    <!-- فورم طلب تحويلة من فرع -->
-    <div id="newTransferCard" class="card p-3 border-danger d-none mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold text-danger m-0">🔄 طلب تحويلة أصناف من فرع آخر</h6>
-        <button class="btn btn-sm btn-outline-secondary" onclick="toggleTransferForm()">✕ إغلاق</button>
-      </div>
-      <div class="row g-2">
-        <div class="col-md-4">
-          <label class="form-label small fw-bold">الفرع المطلوب منه التحويلة *</label>
-          <select class="form-select" id="trFromBranch"></select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small fw-bold">قيمة التحويلة (ج.م) *</label>
-          <input type="number" step="0.5" min="0" class="form-control fw-bold" id="trAmount" placeholder="القيمة بالجنيه">
-        </div>
-        <div class="col-md-5">
-          <label class="form-label small fw-bold">تفاصيل / الأصناف المطلوبة</label>
-          <input type="text" class="form-control" id="trNotes" placeholder="اكتب اسم الصنف والكمية">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="font-extrabold text-sm sm:text-base text-white mb-3 flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-blue-400"></i> ساعات الذروة (توزيع الطلبات على مدار اليوم)
+          </h3>
+          <div id="analytics-peak-hours" class="space-y-2"></div>
         </div>
       </div>
-      <button class="btn btn-aladdin-red w-100 mt-3 py-2" id="sendTransferBtn" onclick="submitNewTransfer()">🚀 إرسال طلب التحويلة للفرع</button>
-    </div>
+    </section>
+  </main>
+</div>
 
-    <!-- فورم طلب تحويلة من مخزن -->
-    <div id="newWarehouseTransferCard" class="card p-3 border-warning d-none mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold text-warning m-0">🏭 طلب تحويلة أصناف من المخزن</h6>
-        <button class="btn btn-sm btn-outline-secondary" onclick="toggleWarehouseTransferForm()">✕ إغلاق</button>
-      </div>
-      <div class="row g-2">
-        <div class="col-md-4">
-          <label class="form-label small fw-bold">المخزن المطلوب منه *</label>
-          <select class="form-select" id="whNameSelect">
-            <option value="المخزن الرئيسي - بنها">المخزن الرئيسي - بنها</option>
-            <option value="مخزن طوخ">مخزن طوخ</option>
-            <option value="مخزن المستلزمات والتجميل">مخزن المستلزمات والتجميل</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small fw-bold">قيمة التحويلة التقديرية (ج.م) *</label>
-          <input type="number" step="0.5" min="0" class="form-control fw-bold" id="whAmount" placeholder="القيمة بالجنيه">
-        </div>
-        <div class="col-md-5">
-          <label class="form-label small fw-bold">الأصناف المطلوبة من المخزن *</label>
-          <input type="text" class="form-control" id="whItems" placeholder="اكتب الأصناف والكميات المطلوبة">
-        </div>
-      </div>
-      <button class="btn btn-warning w-100 mt-3 py-2 fw-bold" id="sendWhTransferBtn" onclick="submitNewWarehouseTransfer()">🚀 إرسال طلب تحويلة المخزن</button>
+<!-- نافذة تحديث الطلب -->
+<div id="order-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-5 border border-slate-700 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 id="modal-order-title" class="font-extrabold text-base text-white">تحديث حالة الطلب</h3>
+      <button onclick="closeModal('order-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
     </div>
-
-    <div class="tab-content">
-      <div class="tab-pane fade show active" id="pharmaOrdersTab">
-        <div id="pharmaOrdersContainer"></div>
-      </div>
-      <div class="tab-pane fade" id="pharmaTransfersTab">
-        <div id="pharmaTransfersContainer"></div>
-      </div>
-      <div class="tab-pane fade" id="pharmaDriversTab">
-        <div id="pharmaDriversContainer"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. واجهة الطيار (الدليفري) -->
-  <div id="driverView" class="d-none container">
-    <div id="gpsWarningBanner" class="gps-banner">
-      ⚠️ ممنوع الضغط على أي زر قبل تفعيل الموقع الجغرافي (GPS) في هاتفك والسماح للمتصفح بالوصول إليه!
-      <br><button class="btn btn-light btn-sm mt-2 fw-bold" onclick="requestGpsLocation(true)">📍 اضغط هنا لتفعيل الـ GPS الآن</button>
-    </div>
-    <div id="gpsActiveBanner" class="gps-ok d-none">
-      ✅ الـ GPS مفعل وجاهز (<span id="gpsCoordsText"></span>)
-    </div>
-
-    <div class="card p-3 border-primary">
-      <h6 class="fw-bold text-info mb-2">🕒 تسجيل الحضور واستلام الشيفت / تسليم البوكس</h6>
-      <div class="row g-2 align-items-end">
-        <div class="col-7">
-          <label class="form-label small fw-bold">الفرع الحالي</label>
-          <select class="form-select" id="driverShiftBranch"></select>
-        </div>
-        <div class="col-5 d-grid gap-2">
-          <button class="btn btn-success fw-bold gps-required-btn" onclick="submitDriverShift('checkin')">✅ حضور</button>
-          <button class="btn btn-aladdin-red fw-bold gps-required-btn" onclick="submitDriverShift('checkout')">🚪 انصراف</button>
-        </div>
-      </div>
-    </div>
-
-    <h5 class="fw-bold mt-3 mb-2">🔄 التحويلات المطلوب نقلها بين الفروع والمخازن</h5>
-    <div id="driverTransfersContainer"></div>
-
-    <h5 class="fw-bold mt-3 mb-2">🛵 أوردرات العملاء المتاحة والحالية</h5>
-    <div id="driverOrdersContainer"></div>
-  </div>
-
-  <!-- 5. واجهة مشرف الدليفري -->
-  <div id="supervisorView" class="d-none container">
-    <div class="card p-3 mb-3">
-      <h5 class="fw-bold text-info mb-2">🛵 حالة الطيارين اللحظية (Live Fleet)</h5>
-      <div id="supervisorDriversContainer"></div>
-    </div>
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h5 class="fw-bold m-0">📦 جميع الأوردرات الجارية</h5>
-      <select class="form-select form-select-sm w-auto" id="supFilterBranch" onchange="renderOrdersList('supervisorOrdersContainer', this.value, 'readonly')">
-        <option value="ALL">كل الفروع</option>
+    <input type="hidden" id="modal-order-id">
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">حالة الطلب</label>
+      <select id="modal-order-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+        <option value="تم الاستلام">تم الاستلام</option>
+        <option value="قيد التجهيز">قيد التجهيز</option>
+        <option value="جاهز للتوصيل">جاهز للتوصيل</option>
+        <option value="خرج للتوصيل">خرج للتوصيل</option>
+        <option value="تم التوصيل">تم التوصيل</option>
+        <option value="مرتجع / ملغي">مرتجع / ملغي</option>
       </select>
     </div>
-    <div
+    <div id="modal-rider-section">
+      <label class="block text-xs font-semibold text-slate-300 mb-1">الطيار المكلف بالتوصيل</label>
+      <select id="modal-order-rider" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"></select>
+    </div>
+    <div id="modal-cancel-section">
+      <label class="block text-xs font-semibold text-slate-300 mb-1">ملاحظة تحديث / سبب الإلغاء (إن وجد)</label>
+      <input type="text" id="modal-order-cancel" placeholder="اختياري..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+    </div>
+    <button onclick="saveOrderUpdate()" id="btn-save-order-modal" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition">حفظ التحديث</button>
+  </div>
+</div>
+
+<!-- نافذة تحديث الشكوى -->
+<div id="complaint-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-md rounded-2xl p-5 border border-slate-700 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 id="modal-cmp-title" class="font-extrabold text-base text-white">متابعة وإغلاق الشكوى</h3>
+      <button onclick="closeModal('complaint-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <input type="hidden" id="modal-cmp-id">
+    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-300 flex items-center gap-2">
+      <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+      <span>تنبيه: اختيار «تم الحل» يقفل الشكوى نهائياً ويعطّل تعديلها لاحقاً.</span>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">حالة الشكوى</label>
+      <select id="modal-cmp-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+        <option value="مفتوحة">مفتوحة</option>
+        <option value="قيد المتابعة">قيد المتابعة</option>
+        <option value="تم الحل">تم الحل (إغلاق نهائي)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">الإجراء المتخذ والرد على العميل</label>
+      <textarea id="modal-cmp-resolution" rows="3" placeholder="اكتب ما تم لحل مشكلة العميل..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"></textarea>
+    </div>
+    <button onclick="saveComplaintUpdate()" id="btn-save-cmp-modal" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">حفظ المتابعة</button>
+  </div>
+</div>
+
+<!-- نافذة طلب تحويل من مخزن / فرع آخر -->
+<div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="glass-card w-full max-w-lg rounded-2xl p-5 border-t-4 border-amber-500 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+        <i data-lucide="warehouse" class="w-5 h-5 text-amber-400"></i> طلب تحويل صنف من مخزن
+      </h3>
+      <button onclick="closeModal('transfer-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <form id="transfer-form" onsubmit="submitTransferRequest(event)" class="space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">الفرع الطالب للتحويل *</label>
+          <select id="trf-branch" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+            <option value="عماد الدين">عماد الدين</option>
+            <option value="الجامعة">الجامعة</option>
+            <option value="الفندق">الفندق</option>
+            <option value="بدران">بدران</option>
+            <option value="العمري">العمري</option>
+            <option value="الفتح">الفتح</option>
+            <option value="العابد">العابد</option>
+            <option value="هناء">هناء</option>
+            <option value="غادة">غادة</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">المخزن المحوِّل منه *</label>
+          <select id="trf-warehouse" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+            <option value="المخزن الرئيسي (عماد الدين)">المخزن الرئيسي (عماد الدين)</option>
+            <option value="مخزن الجامعة">مخزن الجامعة</option>
+            <option value="مخزن العابد">مخزن العابد</option>
+            <option value="مخزن طوخ">مخزن طوخ</option>
+            <option value="تحويل من فرع آخر">تحويل من فرع آخر</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">اسم الصنف المطلوب *</label>
+        <input type="text" id="trf-item" required placeholder="اكتب اسم الصنف والتركيز بدقة..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">الكمية *</label>
+          <input type="number" min="1" value="1" id="trf-qty" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">إجمالي التكلفة التقديرية (ج.م)</label>
+          <input type="number" step="0.5" min="0" value="0" id="trf-cost" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">ملاحظات / رقم طلب الدليفري المرتبط</label>
+        <input type="text" id="trf-notes" placeholder="مثال: مطلوب لطلب دليفري عميل مستعجل..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="submit" id="btn-submit-trf" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> إرسال وحفظ التحويل
+        </button>
+        <button type="button" onclick="sendTransferWhatsApp()" class="px-4 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 font-bold text-xs flex items-center gap-1.5" title="إرسال نص التحويل واتساب للمخزن">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> واتساب
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- شاشة تقارير تحويلات المخازن (للإدارة admin فقط) -->
+<div id="transfers-report-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="glass-card w-full max-w-6xl max-h-[92vh] rounded-2xl p-4 sm:p-6 border-t-4 border-amber-500 shadow-2xl flex flex-col gap-4 overflow-hidden">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+      <div>
+        <h3 class="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+          <i data-lucide="warehouse" class="w-5 h-5 text-amber-400"></i> تقارير تحويلات المخازن التفصيلية
+        </h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">متابعة إجمالي عدد وقيمة التحويلات، ترتيب الفروع والمخازن، وسجل الحركات الكامل</p>
+      </div>
+      <button onclick="closeModal('transfers-report-modal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <!-- الفلاتر -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800 shrink-0">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">الفرع الطالب</label>
+        <select id="trf-rep-branch" onchange="renderTransfersReport()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+          <option value="all">كل الفروع</option>
+          <option value="عماد الدين">عماد الدين</option>
+          <option value="الجامعة">الجامعة</option>
+          <option value="الفندق">الفندق</option>
+          <option value="بدران">بدران</option>
+          <option value="العمري">العمري</option>
+          <option value="الفتح">الفتح</option>
+          <option value="العابد">العابد</option>
+          <option value="هناء">هناء</option>
+          <option value="غادة">غادة</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">المخزن المحوِّل منه</label>
+        <select id="trf-rep-warehouse" onchange="renderTransfersReport()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+          <option value="all">كل المخازن</option>
+          <option value="المخزن الرئيسي (عماد الدين)">المخزن الرئيسي (عماد الدين)</option>
+          <option value="مخزن الجامعة">مخزن الجامعة</option>
+          <option value="مخزن العابد">مخزن العابد</option>
+          <option value="مخزن طوخ">مخزن طوخ</option>
+          <option value="تحويل من فرع آخر">تحويل من فرع آخر</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">من تاريخ</label>
+        <input type="date" id="trf-rep-from" onchange="renderTransfersReport()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">إلى تاريخ</label>
+        <input type="date" id="trf-rep-to" onchange="renderTransfersReport()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+      </div>
+      <div class="flex items-end">
+        <button onclick="resetTransfersReportFilters()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> مسح الفلاتر
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+      <!-- بطاقات الإجمالي -->
+      <div id="trf-rep-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+      <!-- ترتيب الفروع والمخازن -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+          <h4 class="font-extrabold text-xs sm:text-sm text-white mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-4 h-4 text-blue-400"></i> ترتيب أكثر الفروع طلباً للتحويلات
+          </h4>
+          <div id="trf-rep-branches-rank" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+          <h4 class="font-extrabold text-xs sm:text-sm text-white mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="boxes" class="w-4 h-4 text-amber-400"></i> ترتيب أكثر المخازن سحباً منها
+          </h4>
+          <div id="trf-rep-warehouses-rank" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- الجدول التفصيلي الكامل -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
+          <h4 class="font-extrabold text-xs sm:text-sm text-white">السجل التفصيلي الكامل للتحويلات</h4>
+          <span id="trf-rep-table-count" class="text-[11px] text-amber-400 font-bold">0 سجل</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">التاريخ والوقت</th>
+                <th class="py-2.5 px-3 font-bold">الفرع الطالب</th>
+                <th class="py-2.5 px-3 font-bold">المخزن المحوِّل</th>
+                <th class="py-2.5 px-3 font-bold">الصنف</th>
+                <th class="py-2.5 px-3 font-bold">الكمية</th>
+                <th class="py-2.5 px-3 font-bold">التكلفة</th>
+                <th class="py-2.5 px-3 font-bold">ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="trf-rep-table-body" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة تصنيفة العملاء الكاملة (للإدارة admin فقط) -->
+<div id="customers-directory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="glass-card w-full max-w-5xl max-h-[90vh] rounded-2xl p-4 sm:p-6 border-t-4 border-blue-500 shadow-2xl flex flex-col gap-3.5 overflow-hidden">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+      <div>
+        <h3 id="cust-dir-title" class="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+          <i data-lucide="users" class="w-5 h-5 text-amber-400"></i> قائمة العملاء الكاملة
+        </h3>
+        <p id="cust-dir-subtitle" class="text-[11px] text-slate-400 mt-0.5">عرض تفصيلي لجميع العملاء المسجلين بالنظام</p>
+      </div>
+      <button onclick="closeModal('customers-directory-modal')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <!-- أزرار التبديل والبحث -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="switchCustomersDirectoryFilter('all')" data-cfilter="all" class="cdir-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold border transition">
+          كل العملاء (<span id="cdir-count-all">0</span>)
+        </button>
+        <button onclick="switchCustomersDirectoryFilter('vip')" data-cfilter="vip" class="cdir-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold border transition">
+          👑 المميزين VIP (<span id="cdir-count-vip">0</span>)
+        </button>
+        <button onclick="switchCustomersDirectoryFilter('loyal')" data-cfilter="loyal" class="cdir-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold border transition">
+          ⭐ الأوفياء Loyal (<span id="cdir-count-loyal">0</span>)
+        </button>
+      </div>
+
+      <div class="relative sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-2.5"></i>
+        <input type="text" id="cust-dir-search" oninput="renderCustomersDirectory()" placeholder="بحث بالاسم، الهاتف، أو الفرع..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto bg-slate-900/60 border border-slate-800 rounded-xl">
+      <table class="w-full text-right text-xs">
+        <thead class="bg-slate-950/90 text-slate-400 border-b border-slate-800 sticky top-0">
+          <tr>
+            <th class="py-2.5 px-3 font-bold">#</th>
+            <th class="py-2.5 px-3 font-bold">العميل</th>
+            <th class="py-2.5 px-3 font-bold">التصنيف</th>
+            <th class="py-2.5 px-3 font-bold">المنطقة / العنوان</th>
+            <th class="py-2.5 px-3 font-bold">الفرع المفضل</th>
+            <th class="py-2.5 px-3 font-bold">عدد الطلبات</th>
+            <th class="py-2.5 px-3 font-bold">إجمالي الإنفاق</th>
+          </tr>
+        </thead>
+        <tbody id="cust-dir-table-body" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- إشعار عائم (Toast) -->
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-amber-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2"></div>
+
+<script>
+  // =========================================================================
+  // 1. الإعدادات والمصادقة
+  // =========================================================================
+  const API_URL = "https://script.google.com/macros/s/AKfycbwsF76g_N98W672Y9W5hG0tF_D517zZ6k-hU24z57F7w_wP3i25_mZ0b2Q/exec"; 
+
+  const PINS = {
+    callcenter: "1517",
+    admin: "9999",
+    rider: "1111",
+    branch: {
+      "عماد الدين": "1001", "الجامعة": "1002", "الفندق": "1003",
+      "بدران": "1004", "العمري": "1005", "الفتح": "1006",
+      "العابد": "1007", "هناء": "1008", "غادة": "1009"
+    }
+  };
+
+  let currentUser = JSON.parse(localStorage.getItem('aladdin_user') || 'null');
+  let appData = { orders: [], riders: [], complaints: [], customers: [], transfers: [] };
+  let soundEnabled = true;
+  let knownOrderIds = new Set();
+  let isFirstLoad = true;
+  let customerDirFilter = 'all';
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  function normalizeArabic(text) {
+    if (!text) return '';
+    return String(text).toLowerCase()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function playAlertTone(type = 'new') {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = type === 'delay' ? 'sawtooth' : 'sine';
+      osc.frequency.setValueAtTime(type === 'delay' ? 520 : 880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(type === 'delay' ? 380 : 1100, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('sound-btn');
+    btn.className = `p-2 rounded-xl border border-slate-700 ${soundEnabled ? 'bg-slate-800 text-emerald-400' : 'bg-slate-900 text-slate-500'}`;
+    btn.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+    lucide.createIcons();
+    showToast(soundEnabled ? '🔊 تم تفعيل صوت التنبيهات' : '🔇 تم كتم الصوت');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+
+  function handleRoleSelectChange() {
+    const role = document.getElementById('login-role').value;
+    document.getElementById('login-branch-wrap').classList.toggle('hidden', role !== 'branch');
+    document.getElementById('login-rider-wrap').classList.toggle('hidden', role !== 'rider');
+    if (role === 'rider' && appData.riders.length === 0) preloadRidersForLogin();
+  }
+
+  async function preloadRidersForLogin() {
+    try {
+      const res = await fetch(`${API_URL}?action=getDashboardData`);
+      const json = await res.json();
+      if (json.status === 'success' && json.data.riders) {
+        const sel = document.getElementById('login-rider');
+        sel.innerHTML = json.data.riders.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (${escapeHtml(r.branch)})</option>`).join('');
+      }
+    } catch (e) {}
+  }
+
+  function submitLogin() {
+    const role = document.getElementById('login-role').value;
+    const branch = document.getElementById('login-branch').value;
+    const riderName = document.getElementById('login-rider').value;
+    const pin = document.getElementById('login-pin').value.trim();
+
+    let expectedPin = PINS[role];
+    if (role === 'branch') expectedPin = PINS.branch[branch];
+
+    if (pin !== expectedPin) {
+      showToast('❌ رمز المرور غير صحيح!');
+      return;
+    }
+
+    currentUser = {
+      role,
+      branch: role === 'branch' ? branch : 'all',
+      riderName: role === 'rider' ? riderName : '',
+      label: role === 'callcenter' ? '🎧 الكول سنتر' :
+             role === 'admin' ? '👑 الإدارة العامة' :
+             role === 'branch' ? `🏥 فرع ${branch}` : `🛵 الطيار: ${riderName}`
+    };
+
+    localStorage.setItem('aladdin_user', JSON.stringify(currentUser));
+    initAppAfterLogin();
+  }
+
+  function logout() {
+    localStorage.removeItem('aladdin_user');
+    location.reload();
+  }
+
+  function initAppAfterLogin() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    document.getElementById('user-badge-text').textContent = currentUser.label;
+
+    const isRider = currentUser.role === 'rider';
+    const isAdmin = currentUser.role === 'admin';
+
+    document.getElementById('tab-btn-new-order').classList.toggle('hidden', isRider);
+    document.getElementById('tab-btn-complaints').classList.toggle('hidden', isRider);
+    document.getElementById('tab-btn-riders').classList.toggle('hidden', isRider);
+    document.getElementById('tab-btn-analytics').classList.toggle('hidden', isRider);
+    document.getElementById('quick-transfer-btn').classList.toggle('hidden', isRider);
+    document.getElementById('quick-transfers-report-btn').classList.toggle('hidden', !isAdmin);
+
+    if (currentUser.role === 'branch') {
+      document.getElementById('filter-branch').value = currentUser.branch;
+      document.getElementById('ord-branch').value = currentUser.branch;
+      document.getElementById('cmp-branch').value = currentUser.branch;
+      document.getElementById('trf-branch').value = currentUser.branch;
+    }
+
+    lucide.createIcons();
+    fetchData();
+    setInterval(() => fetchData(false), 15000);
+  }
+
+  // =========================================================================
+  // 2. جلب البيانات وتحديث الواجهات
+  // =========================================================================
+  async function fetchData(manual = false) {
+    const btn = document.getElementById('refresh-btn');
+    if (manual && btn) btn.classList.add('animate-spin');
+    try {
+      const res = await fetch(`${API_URL}?action=getDashboardData`);
+      const json = await res.json();
+      if (json.status === 'success') {
+        const newOrders = json.data.orders || [];
+        
+        if (!isFirstLoad) {
+          const added = newOrders.filter(o => !knownOrderIds.has(o.orderId) && o.status !== 'تم التوصيل');
+          if (added.length > 0) {
+            const relevant = currentUser.role === 'branch'
+              ? added.filter(o => o.branch === currentUser.branch)
+              : added;
+            if (relevant.length > 0) {
+              playAlertTone('new');
+              showToast(`🔔 طلب دليفري جديد (${relevant[0].orderId}) لفرع ${relevant[0].branch}!`);
+            }
+          }
+        }
+        newOrders.forEach(o => knownOrderIds.add(o.orderId));
+        isFirstLoad = false;
+
+        appData = {
+          orders: newOrders,
+          riders: json.data.riders || [],
+          complaints: json.data.complaints || [],
+          customers: json.data.customers || [],
+          transfers: json.data.transfers || []
+        };
+
+        populateRidersDropdowns();
+        renderAll();
+        if (manual) showToast('✅ تم تحديث البيانات بنجاح');
+      }
+    } catch (e) {
+      if (manual) showToast('⚠️ تعذر الاتصال بالسيرفر، تأكد من الإنترنت');
+    } finally {
+      if (btn) btn.classList.remove('animate-spin');
+    }
+  }
+
+  function renderAll() {
+    renderOrders();
+    renderComplaints();
+    renderRiders();
+    renderAnalytics();
+    checkDelayedAlerts();
+    if (!document.getElementById('transfers-report-modal').classList.contains('hidden')) {
+      renderTransfersReport();
+    }
+    if (!document.getElementById('customers-directory-modal').classList.contains('hidden')) {
+      renderCustomersDirectory();
+    }
+    lucide.createIcons();
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const active = b.dataset.tab === tabName;
+      b.className = `nav-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'tab-active' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 border-slate-700/80'}`;
+    });
+    ['orders', 'new-order', 'complaints', 'riders', 'analytics'].forEach(id => {
+      document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabName);
+    });
+    lucide.createIcons();
+  }
+
+  // =========================================================================
+  // 3. إدارة الطلبات وحساب التأخير الذكي
+  // =========================================================================
+  function getOrderDelayInfo(order) {
+    const activeStatuses = ['تم الاستلام', 'قيد التجهيز', 'جاهز للتوصيل', 'خرج للتوصيل'];
+    if (!activeStatuses.includes(order.status)) return { state: 'none', text: '' };
+
+    const now = new Date();
+    let expectedDate = null;
+
+    if (order.expectedTime && String(order.expectedTime).includes('-')) {
+      expectedDate = new Date(order.expectedTime);
+    } else if (order.timestamp) {
+      const created = new Date(order.timestamp);
+      const mins = String(order.deliveryType || '').includes('30') ? 30 : 45;
+      expectedDate = new Date(created.getTime() + mins * 60000);
+    }
+
+    if (!expectedDate || isNaN(expectedDate.getTime())) return { state: 'none', text: '' };
+
+    const diffMins = Math.round((expectedDate - now) / 60000);
+    if (diffMins < 0) {
+      return { state: 'overdue', mins: Math.abs(diffMins), text: `متأخر ${Math.abs(diffMins)} دقيقة!` };
+    } else if (diffMins <= 10) {
+      return { state: 'warning', mins: diffMins, text: `متبقي ${diffMins} د على الموعد` };
+    }
+    return { state: 'ok', mins: diffMins, text: `متبقي ${diffMins} د` };
+  }
+
+  function checkDelayedAlerts() {
+    const banner = document.getElementById('urgent-alerts-banner');
+    let list = appData.orders.filter(o => getOrderDelayInfo(o).state === 'overdue');
+    if (currentUser.role === 'branch') list = list.filter(o => o.branch === currentUser.branch);
+    if (currentUser.role === 'rider') list = list.filter(o => o.riderName === currentUser.riderName);
+
+    if (list.length === 0) {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+      return;
+    }
+
+    banner.classList.remove('hidden');
+    banner.innerHTML = `
+      <div class="bg-red-950/90 border border-red-500/70 rounded-2xl p-3 flex items-center justify-between gap-3 pulse-urgent">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-600/30 flex items-center justify-center text-red-400 shrink-0">
+            <i data-lucide="alarm-clock-off" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-black text-red-200">تنبيه عاجل: يوجد ${list.length} طلب متجاوز لوقت التوصيل المتوقع!</p>
+            <p class="text-[11px] text-red-300/90">أرقام الطلبات: ${list.map(o => `${escapeHtml(o.orderId)} (${escapeHtml(o.branch)})`).join(' • ')}</p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('filter-status').value='delayed'; switchTab('orders'); renderOrders();" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shrink-0">
+          عرض المتأخر
+        </button>
+      </div>
+    `;
+  }
+
+  function renderOrders() {
+    const container = document.getElementById('orders-container');
+    const search = normalizeArabic(document.getElementById('filter-search').value);
+    const statusFilter = document.getElementById('filter-status').value;
+    const branchFilter = document.getElementById('filter-branch').value;
+
+    const activeStatuses = ['تم الاستلام', 'قيد التجهيز', 'جاهز للتوصيل', 'خرج للتوصيل'];
+    let filtered = [...appData.orders].reverse();
+
+    if (currentUser.role === 'rider') {
+      filtered = filtered.filter(o => o.riderName === currentUser.riderName);
+    } else if (currentUser.role === 'branch') {
+      filtered = filtered.filter(o => o.branch === currentUser.branch);
+    } else if (branchFilter !== 'all') {
+      filtered = filtered.filter(o => o.branch === branchFilter);
+    }
+
+    const activeCount = filtered.filter(o => activeStatuses.includes(o.status)).length;
+    document.getElementById('badge-active-orders').textContent = activeCount;
+
+    if (statusFilter === 'active') {
+      filtered = filtered.filter(o => activeStatuses.includes(o.status));
+    } else if (statusFilter === 'delayed') {
+      filtered = filtered.filter(o => getOrderDelayInfo(o).state === 'overdue');
+    } else if (statusFilter !== 'all') {
+      filtered = filtered.filter(o => o.status === statusFilter);
+    }
+
+    if (search) {
+      filtered = filtered.filter(o =>
+        normalizeArabic(o.orderId).includes(search) ||
+        normalizeArabic(o.customerName).includes(search) ||
+        String(o.customerPhone || '').includes(search) ||
+        normalizeArabic(o.riderName).includes(search) ||
+        normalizeArabic(o.items).includes(search)
+      );
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">لا توجد طلبات مطابقة للفلتر الحالي</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(o => {
+      const delay = getOrderDelayInfo(o);
+      const borderClass = delay.state === 'overdue' ? 'pulse-urgent border-red-500' :
+                          delay.state === 'warning' ? 'pulse-warn border-amber-500' : 'border-slate-800';
+      const statusColors = {
+        'تم الاستلام': 'bg-slate-700 text-slate-200',
+        'قيد التجهيز': 'bg-blue-600/30 text-blue-300 border border-blue-500/40',
+        'جاهز للتوصيل': 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+        'خرج للتوصيل': 'bg-purple-600/30 text-purple-300 border border-purple-500/40',
+        'تم التوصيل': 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40',
+        'مرتجع / ملغي': 'bg-red-600/30 text-red-300 border border-red-500/40'
+      };
+
+      const timeStr = o.timestamp ? new Date(o.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+
+      return `
+        <div class="glass-card rounded-2xl p-4 border ${borderClass} flex flex-col justify-between gap-3 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-xs bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg border border-slate-700">${escapeHtml(o.orderId)}</span>
+                <span class="text-xs font-bold text-blue-300 bg-blue-950/80 px-2 py-0.5 rounded-lg">${escapeHtml(o.branch)}</span>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${statusColors[o.status] || 'bg-slate-800 text-white'}">${escapeHtml(o.status)}</span>
+            </div>
+
+            ${delay.state !== 'none' ? `
+              <div class="mb-2 text-[11px] font-extrabold px-2.5 py-1 rounded-lg flex items-center justify-between ${
+                delay.state === 'overdue' ? 'bg-red-600/25 text-red-300' :
+                delay.state === 'warning' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-900/80 text-slate-400'
+              }">
+                <span>⏱️ ${delay.text}</span>
+                <span>الطلب: ${timeStr}</span>
+              </div>
+            ` : ''}
+
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white text-sm">${escapeHtml(o.customerName)}</span>
+                <a href="tel:${escapeHtml(o.customerPhone)}" class="text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-lg" dir="ltr">
+                  <i data-lucide="phone" class="w-3 h-3"></i> ${escapeHtml(o.customerPhone)}
+                </a>
+              </div>
+              <p class="text-slate-300"><span class="text-slate-400">📍 العنوان:</span> ${escapeHtml(o.area)} - ${escapeHtml(o.address)}</p>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-slate-200 mt-1.5">
+                <span class="text-[11px] text-amber-400 font-bold block mb-0.5">الأصناف المطلوبة:</span>
+                ${escapeHtml(o.items)}
+              </div>
+              ${o.notes ? `<p class="text-[11px] text-amber-300 bg-amber-500/10 px-2 py-1 rounded-lg">📝 ${escapeHtml(o.notes)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-800/90 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">🛵 الطيار: <strong class="text-white">${escapeHtml(o.riderName || 'غير معين')}</strong></span>
+              <span class="font-black text-amber-400 text-sm">${Number(o.totalAmount || 0).toFixed(2)} ج.م</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>💳 ${escapeHtml(o.paymentMethod || 'كاش')}</span>
+              <span>🚀 ${escapeHtml(o.deliveryType || 'عادي')}</span>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              ${currentUser.role === 'rider' ? `
+                ${o.status === 'جاهز للتوصيل' ? `<button onclick="quickRiderStatus('${escapeHtml(o.orderId)}', 'خرج للتوصيل')" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl text-xs">🛵 استلام وبدء التوصيل</button>` : ''}
+                ${o.status === 'خرج للتوصيل' ? `<button onclick="quickRiderStatus('${escapeHtml(o.orderId)}', 'تم التوصيل')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs">✅ تأكيد التسليم للعميل</button>` : ''}
+              ` : `
+                <button onclick="openOrderModal('${escapeHtml(o.orderId)}')" class="flex-1 bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> تحديث الحالة / الطيار
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openOrderModal(orderId) {
+    const order = appData.orders.find(o => o.orderId === orderId);
+    if (!order) return;
+    document.getElementById('modal-order-id').value = order.orderId;
+    document.getElementById('modal-order-title').textContent = `تحديث الطلب #${order.orderId} (${order.customerName})`;
+    document.getElementById('modal-order-status').value = order.status;
+    document.getElementById('modal-order-rider').value = order.riderName || '';
+    document.getElementById('modal-order-cancel').value = order.cancelReason || '';
+    document.getElementById('order-modal').classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  async function saveOrderUpdate() {
+    const btn = document.getElementById('btn-save-order-modal');
+    btn.disabled = true;
+    btn.textContent = 'جاري الحفظ...';
+    const payload = {
+      action: 'updateOrder',
+      orderId: document.getElementById('modal-order-id').value,
+      status: document.getElementById('modal-order-status').value,
+      riderName: document.getElementById('modal-order-rider').value,
+      cancelReason: document.getElementById('modal-order-cancel').value
+    };
+    try {
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      closeModal('order-modal');
+      showToast('✅ تم تحديث الطلب بنجاح');
+      fetchData();
+    } catch (e) {
+      showToast('❌ حدث خطأ أثناء التحديث');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ التحديث';
+    }
+  }
+
+  async function quickRiderStatus(orderId, newStatus) {
+    const order = appData.orders.find(o => o.orderId === orderId);
+    if (!order) return;
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'updateOrder',
+          orderId,
+          status: newStatus,
+          riderName: order.riderName
+        })
+      });
+      showToast(`✅ تم تحديث حالة الطلب إلى: ${newStatus}`);
+      fetchData();
+    } catch (e) {
+      showToast('❌ تعذر التحديث');
+    }
+  }
+
+  // =========================================================================
+  // 4. البحث التلقائي عن العملاء وتسجيل الطلب الجديد
+  // =========================================================================
+  function getCustomerTier(customer) {
+    const spent = Number(customer.totalSpent || 0);
+    const count = Number(customer.orderCount || 0);
+    if (spent >= 1500 || count >= 8) {
+      return {
+        key: 'vip',
+        label: '👑 عميل VIP مميز',
+        shortLabel: '👑 VIP مميز',
+        cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
+      };
+    }
+    if (count >= 3 || spent >= 500) {
+      return {
+        key: 'loyal',
+        label: '⭐ عميل وفي (Loyal)',
+        shortLabel: '⭐ وفي Loyal',
+        cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+      };
+    }
+    return {
+      key: 'regular',
+      label: '👤 عميل عادي',
+      shortLabel: '👤 عادي',
+      cls: 'bg-slate-700/70 text-slate-300 border border-slate-600'
+    };
+  }
+
+  function handleCustomerSearchInput(field, rawValue) {
+    const boxName = document.getElementById('autocomplete-name');
+    const boxPhone = document.getElementById('autocomplete-phone');
+    const activeBox = field === 'name' ? boxName : boxPhone;
+    const otherBox = field === 'name' ? boxPhone : boxName;
+    otherBox.classList.add('hidden');
+
+    const q = normalizeArabic(rawValue);
+    if (q.length < 2) {
+      activeBox.classList.add('hidden');
+      return;
+    }
+
+    const matches = appData.customers.filter(c => {
+      const nName = normalizeArabic(c.name);
+      const nPhone = String(c.phone || '').replace(/\s+/g, '');
+      return nName.includes(q) || nPhone.includes(q);
+    }).slice(0, 8);
+
+    if (matches.length === 0) {
+      activeBox.classList.add('hidden');
+      return;
+    }
+
+    activeBox.innerHTML = matches.map((c, idx) => {
+      const tier = getCustomerTier(c);
+      return `
+        <button type="button" onclick="selectAutocompleteCustomer(${idx}, '${field}')" class="w-full text-right px-3.5 py-2.5 hover:bg-slate-800 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${tier.cls}">${tier.label}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.phone)} • ${escapeHtml(c.area || '')} - ${escapeHtml(c.address || '')}</div>
+          </div>
+          <div class="text-left shrink-0 text-[11px] text-amber-400 font-bold">
+            ${c.orderCount || 1} طلبات<br><span class="text-slate-400 font-normal">${c.preferredBranch || ''}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    activeBox._matches = matches;
+    activeBox.classList.remove('hidden');
+  }
+
+  function selectAutocompleteCustomer(index, field) {
+    const box = document.getElementById(`autocomplete-${field}`);
+    const c = box._matches && box._matches[index];
+    if (!c) return;
+
+    document.getElementById('ord-name').value = c.name || '';
+    document.getElementById('ord-phone').value = c.phone || '';
+    document.getElementById('ord-area').value = c.area || '';
+    document.getElementById('ord-address').value = c.address || '';
+    if (c.preferredBranch && currentUser.role !== 'branch') {
+      document.getElementById('ord-branch').value = c.preferredBranch;
+      onNewOrderBranchChange();
+    }
+
+    const tier = getCustomerTier(c);
+    const tierBadge = document.getElementById('customer-tier-badge');
+    tierBadge.textContent = tier.label;
+    tierBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-full ${tier.cls}`;
+    tierBadge.classList.remove('hidden');
+
+    const histBadge = document.getElementById('customer-history-badge');
+    histBadge.textContent = `سجل العميل: ${c.orderCount || 1} طلب | إجمالي ${Number(c.totalSpent || 0).toFixed(0)} ج.م`;
+    histBadge.classList.remove('hidden');
+
+    box.classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#ord-name') && !e.target.closest('#autocomplete-name')) {
+      document.getElementById('autocomplete-name')?.classList.add('hidden');
+    }
+    if (!e.target.closest('#ord-phone') && !e.target.closest('#autocomplete-phone')) {
+      document.getElementById('autocomplete-phone')?.classList.add('hidden');
+    }
+  });
+
+  function toggleCustomEta() {
+    const type = document.getElementById('ord-type').value;
+    document.getElementById('custom-eta-wrap').classList.toggle('hidden', type !== 'جدولة لموعد محدد');
+  }
+
+  function calcOrderTotal() {
+    const amt = parseFloat(document.getElementById('ord-amount').value || 0);
+    const fee = parseFloat(document.getElementById('ord-fee').value || 0);
+    document.getElementById('ord-total-display').textContent = `${(amt + fee).toFixed(2)} ج.م`;
+  }
+
+  function populateRidersDropdowns() {
+    const activeRiders = appData.riders.filter(r => r.status !== 'إجازة');
+    const modalSel = document.getElementById('modal-order-rider');
+    modalSel.innerHTML = `<option value="">-- بدون طيار --</option>` +
+      activeRiders.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (${escapeHtml(r.branch)} - ${escapeHtml(r.status)})</option>`).join('');
+    onNewOrderBranchChange();
+  }
+
+  function onNewOrderBranchChange() {
+    const branch = document.getElementById('ord-branch').value;
+    const sel = document.getElementById('ord-rider');
+    const branchRiders = appData.riders.filter(r => r.branch === branch && r.status !== 'إجازة');
+    const otherRiders = appData.riders.filter(r => r.branch !== branch && r.status !== 'إجازة');
+    sel.innerHTML = `<option value="">-- يحدد لاحقاً من الفرع --</option>` +
+      (branchRiders.length ? `<optgroup label="طيارو فرع ${escapeHtml(branch)}">` + branchRiders.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (${escapeHtml(r.status)})</option>`).join('') + `</optgroup>` : '') +
+      (otherRiders.length ? `<optgroup label="طيارو الفروع الأخرى">` + otherRiders.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)} (${escapeHtml(r.branch)})</option>`).join('') + `</optgroup>` : '');
+  }
+
+  async function submitNewOrder(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit-order');
+    btn.disabled = true;
+    btn.innerHTML = `جاري الحفظ والإرسال...`;
+
+    const deliveryType = document.getElementById('ord-type').value;
+    const customEta = document.getElementById('ord-custom-eta').value;
+
+    const payload = {
+      action: 'createOrder',
+      customerName: document.getElementById('ord-name').value.trim(),
+      customerPhone: document.getElementById('ord-phone').value.trim(),
+      area: document.getElementById('ord-area').value.trim(),
+      address: document.getElementById('ord-address').value.trim(),
+      branch: document.getElementById('ord-branch').value,
+      deliveryType,
+      expectedTime: deliveryType === 'جدولة لموعد محدد' ? customEta : '',
+      source: document.getElementById('ord-source').value,
+      paymentMethod: document.getElementById('ord-payment').value,
+      riderName: document.getElementById('ord-rider').value,
+      items: document.getElementById('ord-items').value.trim(),
+      orderAmount: document.getElementById('ord-amount').value || 0,
+      deliveryFee: document.getElementById('ord-fee').value || 0,
+      notes: document.getElementById('ord-notes').value.trim(),
+      createdBy: currentUser.label
+    };
+
+    try {
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(`✅ تم تسجيل الطلب بنجاح برقم ${json.orderId || ''}`);
+        document.getElementById('new-order-form').reset();
+        document.getElementById('ord-fee').value = 15;
+        calcOrderTotal();
+        document.getElementById('customer-tier-badge').classList.add('hidden');
+        document.getElementById('customer-history-badge').classList.add('hidden');
+        switchTab('orders');
+        fetchData();
+      } else {
+        showToast('❌ ' + (json.message || 'حدث خطأ'));
+      }
+    } catch (err) {
+      showToast('❌ تعذر الاتصال بالسيرفر');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="send" class="w-5 h-5 text-amber-400"></i> حفظ وإرسال الطلب للفرع فوراً`;
+      lucide.createIcons();
+    }
+  }
+
+  // =========================================================================
+  // 5. الشكاوى وخدمة العملاء (مع قفل الشكاوى بعد الحل)
+  // =========================================================================
+  function renderComplaints() {
+    const list = document.getElementById('complaints-list');
+    let items = [...appData.complaints].reverse();
+    if (currentUser.role === 'branch') {
+      items = items.filter(c => c.branch === currentUser.branch);
+    }
+
+    const openCount = items.filter(c => c.status !== 'تم الحل').length;
+    document.getElementById('badge-open-complaints').textContent = openCount;
+
+    if (items.length === 0) {
+      list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">لا توجد شكاوى مسجلة حالياً</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(c => {
+      const isSolved = c.status === 'تم الحل';
+      return `
+        <div class="glass-card rounded-2xl p-4 border ${isSolved ? 'border-emerald-500/30 opacity-90' : 'border-red-500/40'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-xs bg-slate-900 text-red-400 px-2.5 py-1 rounded-lg">${escapeHtml(c.complaintId)}</span>
+              <span class="text-xs font-bold text-white">${escapeHtml(c.customerName)}</span>
+              <span class="text-xs text-slate-400" dir="ltr">(${escapeHtml(c.customerPhone)})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${isSolved ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i> مقفلة نهائياً</span>` : ''}
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isSolved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${escapeHtml(c.status)}</span>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300 flex flex-wrap gap-3">
+            <span>🏥 الفرع: <strong>${escapeHtml(c.branch)}</strong></span>
+            <span>📌 النوع: <strong>${escapeHtml(c.type)}</strong></span>
+            <span>⚡ الأولوية: <strong>${escapeHtml(c.priority)}</strong></span>
+            ${c.orderId ? `<span>📦 طلب: <strong>${escapeHtml(c.orderId)}</strong></span>` : ''}
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 p-3 rounded-xl border border-slate-800">${escapeHtml(c.details)}</p>
+          ${c.resolution ? `<p class="text-xs text-emerald-300 bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-500/30">✅ الإجراء المتخذ: ${escapeHtml(c.resolution)}</p>` : ''}
+          
+          ${isSolved ? `
+            <div class="pt-1 flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>تم حل الشكوى وإغلاقها نهائياً — أزرار التعديل معطّلة</span>
+            </div>
+          ` : `
+            <button onclick="openComplaintModal('${escapeHtml(c.complaintId)}')" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-1.5 rounded-xl border border-slate-700">
+              تحديث حالة الشكوى / إضافة حل
+            </button>
+          `}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function submitNewComplaint(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit-cmp');
+    btn.disabled = true;
+    btn.textContent = 'جاري التسجيل...';
+    const payload = {
+      action: 'createComplaint',
+      customerName: document.getElementById('cmp-name').value.trim(),
+      customerPhone: document.getElementById('cmp-phone').value.trim(),
+      branch: document.getElementById('cmp-branch').value,
+      type: document.getElementById('cmp-type').value,
+      orderId: document.getElementById('cmp-order-id').value.trim(),
+      priority: document.getElementById('cmp-priority').value,
+      details: document.getElementById('cmp-details').value.trim()
+    };
+    try {
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      document.getElementById('complaint-form').reset();
+      showToast('✅ تم تسجيل الشكوى بنجاح');
+      fetchData();
+    } catch (err) {
+      showToast('❌ تعذر تسجيل الشكوى');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تسجيل الشكوى والمتابعة';
+    }
+  }
+
+  function openComplaintModal(id) {
+    const c = appData.complaints.find(x => x.complaintId === id);
+    if (!c) return;
+    if (c.status === 'تم الحل') {
+      showToast('🔒 هذه الشكوى تم حلها ومقفلة نهائياً ولا يمكن تعديلها');
+      return;
+    }
+    document.getElementById('modal-cmp-id').value = c.complaintId;
+    document.getElementById('modal-cmp-title').textContent = `متابعة الشكوى ${c.complaintId} - ${c.customerName}`;
+    document.getElementById('modal-cmp-status').value = c.status;
+    document.getElementById('modal-cmp-resolution').value = c.resolution || '';
+    document.getElementById('complaint-modal').classList.remove('hidden');
+  }
+
+  async function saveComplaintUpdate() {
+    const id = document.getElementById('modal-cmp-id').value;
+    const existing = appData.complaints.find(x => x.complaintId === id);
+    if (existing && existing.status === 'تم الحل') {
+      closeModal('complaint-modal');
+      showToast('🔒 الشكوى مقفلة نهائياً ولا يمكن تعديلها');
+      return;
+    }
+
+    const newStatus = document.getElementById('modal-cmp-status').value;
+    const resolution = document.getElementById('modal-cmp-resolution').value.trim();
+
+    if (newStatus === 'تم الحل' && !resolution) {
+      showToast('⚠️ يرجى كتابة الإجراء المتخذ قبل إغلاق الشكوى نهائياً');
+      return;
+    }
+
+    const btn = document.getElementById('btn-save-cmp-modal');
+    btn.disabled = true;
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'updateComplaint',
+          complaintId: id,
+          status: newStatus,
+          resolution: resolution
+        })
+      });
+      closeModal('complaint-modal');
+      showToast(newStatus === 'تم الحل' ? '🔒 تم حل الشكوى وقفلها نهائياً' : '✅ تم تحديث الشكوى');
+      fetchData();
+    } catch (e) {
+      showToast('❌ خطأ أثناء الحفظ');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // =========================================================================
+  // 6. حالة الطيارين والتحليلات الذكية
+  // =========================================================================
+  function renderRiders() {
+    const grid = document.getElementById('riders-grid');
+    let riders = appData.riders;
+    if (currentUser.role === 'branch') riders = riders.filter(r => r.branch === currentUser.branch);
+
+    grid.innerHTML = riders.map(r => {
+      const activeOrders = appData.orders.filter(o => o.riderName === r.name && ['جاهز للتوصيل', 'خرج للتوصيل'].includes(o.status));
+      const deliveredToday = appData.orders.filter(o => o.riderName === r.name && o.status === 'تم التوصيل');
+      const isBusy = activeOrders.length > 0 || r.status === 'في مهمة توصيل';
+
+      return `
+        <div class="glass-card rounded-2xl p-4 border ${isBusy ? 'border-amber-500/40' : 'border-emerald-500/30'} space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-white">${escapeHtml(r.name)}</h4>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isBusy ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
+              ${isBusy ? `في توصيل (${activeOrders.length})` : escapeHtml(r.status || 'متاح')}
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">🏥 الفرع: <strong class="text-slate-200">${escapeHtml(r.branch)}</strong></p>
+          <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800">
+            <span class="text-slate-400">توصيلات منجزة: <strong class="text-emerald-400">${deliveredToday.length}</strong></span>
+            ${r.phone ? `<a href="tel:${escapeHtml(r.phone)}" class="text-blue-400 font-bold" dir="ltr">${escapeHtml(r.phone)}</a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAnalytics() {
+    const orders = appData.orders;
+    const isAdmin = currentUser.role === 'admin';
+    const delivered = orders.filter(o => o.status === 'تم التوصيل');
+    const delayed = orders.filter(o => getOrderDelayInfo(o).state === 'overdue');
+    const totalSales = delivered.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+    const vipCustomers = appData.customers.filter(c => getCustomerTier(c).key === 'vip');
+    const loyalCustomers = appData.customers.filter(c => getCustomerTier(c).key === 'loyal');
+
+    // إظهار زر "عرض الكل" بجانب كبار العملاء للإدارة فقط
+    const btnAllVip = document.getElementById('btn-all-vip-customers');
+    if (btnAllVip) btnAllVip.classList.toggle('hidden', !isAdmin);
+
+    const adminCardHint = isAdmin
+      ? `<span class="text-[10px] text-amber-300 font-bold block mt-1 flex items-center gap-1"><i data-lucide="external-link" class="w-3 h-3"></i> اضغط لعرض القائمة الكاملة</span>`
+      : '';
+
+    document.getElementById('analytics-kpis').innerHTML = `
+      <div class="glass-card p-3.5 rounded-2xl border-r-4 border-blue-500">
+        <span class="text-xs text-slate-400 block">إجمالي الطلبات</span>
+        <span class="text-2xl font-black text-white">${orders.length}</span>
+      </div>
+      <div class="glass-card p-3.5 rounded-2xl border-r-4 border-emerald-500">
+        <span class="text-xs text-slate-400 block">تم التوصيل بنجاح</span>
+        <span class="text-2xl font-black text-emerald-400">${delivered.length}</span>
+      </div>
+      <div class="glass-card p-3.5 rounded-2xl border-r-4 border-amber-500">
+        <span class="text-xs text-slate-400 block">مبيعات الدليفري</span>
+        <span class="text-xl font-black text-amber-400">${totalSales.toFixed(0)} <small class="text-xs">ج.م</small></span>
+      </div>
+      <div class="glass-card p-3.5 rounded-2xl border-r-4 border-red-500">
+        <span class="text-xs text-slate-400 block">طلبات متأخرة حالياً</span>
+        <span class="text-2xl font-black text-red-400">${delayed.length}</span>
+      </div>
+      <div ${isAdmin ? `onclick="openCustomersDirectoryModal('vip')"` : ''} class="glass-card p-3.5 rounded-2xl border-r-4 border-purple-500 ${isAdmin ? 'cursor-pointer hover:bg-slate-800/90 hover:border-amber-400 transition' : ''}">
+        <span class="text-xs text-slate-400 block">العملاء المميزون VIP</span>
+        <span class="text-2xl font-black text-purple-300">${vipCustomers.length}</span>
+        ${adminCardHint}
+      </div>
+      <div ${isAdmin ? `onclick="openCustomersDirectoryModal('all')"` : ''} class="glass-card p-3.5 rounded-2xl border-r-4 border-cyan-500 ${isAdmin ? 'cursor-pointer hover:bg-slate-800/90 hover:border-amber-400 transition' : ''}">
+        <span class="text-xs text-slate-400 block">إجمالي قاعدة العملاء</span>
+        <span class="text-2xl font-black text-cyan-300">${appData.customers.length}</span>
+        ${isAdmin ? `<span class="text-[10px] text-emerald-300 font-bold block mt-1">الأوفياء: ${loyalCustomers.length} • عرض الكل ↗</span>` : ''}
+      </div>
+    `;
+
+    // أداء الفروع
+    const branches = ["عماد الدين", "الجامعة", "الفندق", "بدران", "العمري", "الفتح", "العابد", "هناء", "غادة"];
+    const maxOrders = Math.max(1, ...branches.map(b => orders.filter(o => o.branch === b).length));
+    document.getElementById('analytics-branches').innerHTML = branches.map(b => {
+      const bOrders = orders.filter(o => o.branch === b);
+      const bSales = bOrders.filter(o => o.status === 'تم التوصيل').reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+      const pct = Math.round((bOrders.length / maxOrders) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-bold text-white">${b}</span>
+            <span class="text-slate-300">${bOrders.length} طلب • <strong class="text-amber-400">${bSales.toFixed(0)} ج.م</strong></span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-l from-amber-500 to-blue-600 rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // أداء الطيارين
+    const riderStats = appData.riders.map(r => {
+      const rOrders = delivered.filter(o => o.riderName === r.name);
+      return { name: r.name, branch: r.branch, count: rOrders.length };
+    }).sort((a, b) => b.count - a.count);
+
+    document.getElementById('analytics-riders').innerHTML = riderStats.map((r, i) => `
+      <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-slate-800 text-amber-400 font-black flex items-center justify-center">${i + 1}</span>
+          <div>
+            <p class="font-bold text-white">${escapeHtml(r.name)}</p>
+            <p class="text-[11px] text-slate-400">${escapeHtml(r.branch)}</p>
+          </div>
+        </div>
+        <span class="font-black text-emerald-400">${r.count} توصيلة</span>
+      </div>
+    `).join('');
+
+    // كبار العملاء (مع أزرار عرض الكل لـ VIP والأوفياء للإدارة)
+    const topCust = [...appData.customers].sort((a, b) => Number(b.totalSpent || 0) - Number(a.totalSpent || 0)).slice(0, 5);
+    const loyaltyShortcutsHtml = isAdmin ? `
+      <div class="grid grid-cols-3 gap-2 mb-2.5">
+        <button onclick="openCustomersDirectoryModal('all')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl p-2 text-center transition">
+          <span class="text-[11px] text-slate-400 block">كل العملاء</span>
+          <span class="text-sm font-black text-cyan-300">${appData.customers.length}</span>
+        </button>
+        <button onclick="openCustomersDirectoryModal('vip')" class="bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl p-2 text-center transition">
+          <span class="text-[11px] text-amber-300 block">👑 المميزون VIP</span>
+          <span class="text-sm font-black text-amber-400">${vipCustomers.length}</span>
+        </button>
+        <button onclick="openCustomersDirectoryModal('loyal')" class="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-2 text-center transition">
+          <span class="text-[11px] text-emerald-300 block">⭐ الأوفياء</span>
+          <span class="text-sm font-black text-emerald-400">${loyalCustomers.length}</span>
+        </button>
+      </div>
+    ` : '';
+
+    document.getElementById('analytics-top-customers').innerHTML = loyaltyShortcutsHtml + (topCust.length ? topCust.map(c => {
+      const tier = getCustomerTier(c);
+      return `
+        <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800 text-xs">
+          <div>
+            <p class="font-bold text-white flex items-center gap-1.5">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${tier.cls}">${tier.shortLabel}</span>
+            </p>
+            <p class="text-[11px] text-slate-400">${escapeHtml(c.phone)} • ${escapeHtml(c.preferredBranch || '')}</p>
+          </div>
+          <div class="text-left">
+            <span class="font-black text-amber-400 block">${Number(c.totalSpent || 0).toFixed(0)} ج.م</span>
+            <span class="text-[11px] text-slate-400">${c.orderCount || 1} طلبات</span>
+          </div>
+        </div>
+      `;
+    }).join('') : `<p class="text-xs text-slate-400">سيظهر كبار العملاء تلقائياً مع تسجيل الطلبات</p>`);
+
+    // ساعات الذروة
+    const hourCounts = {};
+    orders.forEach(o => {
+      if (!o.timestamp) return;
+      const h = new Date(o.timestamp).getHours();
+      hourCounts[h] = (hourCounts[h] || 0) + 1;
+    });
+    const sortedHours = Object.entries(hourCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const maxH = Math.max(1, ...sortedHours.map(x => x[1]));
+    document.getElementById('analytics-peak-hours').innerHTML = sortedHours.length ? sortedHours.map(([h, cnt]) => {
+      const hourNum = Number(h);
+      const label = hourNum === 0 ? '12 ص' : hourNum < 12 ? `${hourNum} ص` : hourNum === 12 ? '12 م' : `${hourNum - 12} م`;
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-bold text-slate-200">الساعة ${label}</span>
+            <span class="text-blue-300 font-bold">${cnt} طلب</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-500 rounded-full" style="width:${Math.round((cnt / maxH) * 100)}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('') : `<p class="text-xs text-slate-400">لا توجد بيانات كافية بعد</p>`;
+  }
+
+  // =========================================================================
+  // 7. تصنيفة العملاء الكاملة (للإدارة admin فقط)
+  // =========================================================================
+  function openCustomersDirectoryModal(filterType = 'all') {
+    if (currentUser.role !== 'admin') {
+      showToast('⛔ هذه الصلاحية متاحة للإدارة فقط');
+      return;
+    }
+    customerDirFilter = filterType;
+    document.getElementById('cust-dir-search').value = '';
+    renderCustomersDirectory();
+    document.getElementById('customers-directory-modal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function switchCustomersDirectoryFilter(filterType) {
+    customerDirFilter = filterType;
+    renderCustomersDirectory();
+  }
+
+  function renderCustomersDirectory() {
+    if (currentUser.role !== 'admin') return;
+
+    const allCustomers = [...appData.customers].sort((a, b) => Number(b.totalSpent || 0) - Number(a.totalSpent || 0));
+    const vipList = allCustomers.filter(c => getCustomerTier(c).key === 'vip');
+    const loyalList = allCustomers.filter(c => getCustomerTier(c).key === 'loyal');
+
+    document.getElementById('cdir-count-all').textContent = allCustomers.length;
+    document.getElementById('cdir-count-vip').textContent = vipList.length;
+    document.getElementById('cdir-count-loyal').textContent = loyalList.length;
+
+    document.querySelectorAll('.cdir-filter-btn').forEach(btn => {
+      const active = btn.dataset.cfilter === customerDirFilter;
+      btn.className = `cdir-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold border transition ${
+        active
+          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
+          : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+      }`;
+    });
+
+    const titlesMap = {
+      all: 'قائمة كل العملاء المسجلين بالنظام',
+      vip: 'قائمة العملاء المميزين (VIP) بالكامل',
+      loyal: 'قائمة العملاء الأوفياء (Loyal) بالكامل'
+    };
+    document.getElementById('cust-dir-title').innerHTML = `<i data-lucide="users" class="w-5 h-5 text-amber-400"></i> ${titlesMap[customerDirFilter] || titlesMap.all}`;
+
+    let list = customerDirFilter === 'vip' ? vipList :
+               customerDirFilter === 'loyal' ? loyalList : allCustomers;
+
+    const q = normalizeArabic(document.getElementById('cust-dir-search').value);
+    if (q) {
+      list = list.filter(c =>
+        normalizeArabic(c.name).includes(q) ||
+        String(c.phone || '').includes(q) ||
+        normalizeArabic(c.area).includes(q) ||
+        normalizeArabic(c.preferredBranch).includes(q)
+      );
+    }
+
+    const tbody = document.getElementById('cust-dir-table-body');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">لا يوجد عملاء مطابقون للتصنيف أو البحث الحالي</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((c, idx) => {
+      const tier = getCustomerTier(c);
+      return `
+        <tr class="hover:bg-slate-800/60 transition">
+          <td class="py-2.5 px-3 font-black text-slate-400">${idx + 1}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-white">${escapeHtml(c.name)}</div>
+            <a href="tel:${escapeHtml(c.phone)}" class="text-[11px] text-emerald-400 font-semibold" dir="ltr">${escapeHtml(c.phone)}</a>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${tier.cls}">${tier.shortLabel}</span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-300">
+            ${escapeHtml(c.area || '-')} ${c.address ? `<span class="text-slate-400 block text-[11px]">${escapeHtml(c.address)}</span>` : ''}
+          </td>
+          <td class="py-2.5 px-3 font-bold text-blue-300">${escapeHtml(c.preferredBranch || '-')}</td>
+          <td class="py-2.5 px-3 font-extrabold text-white">${Number(c.orderCount || 1)}</td>
+          <td class="py-2.5 px-3 font-black text-amber-400">${Number(c.totalSpent || 0).toFixed(2)} ج.م</td>
+        </tr>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  // =========================================================================
+  // 8. طلبات التحويل من المخزن وتقارير تحويلات المخازن (admin فقط)
+  // =========================================================================
+  function openTransferModal() {
+    document.getElementById('transfer-modal').classList.remove('hidden');
+  }
+
+  function openTransferModalFromOrder() {
+    document.getElementById('trf-branch').value = document.getElementById('ord-branch').value;
+    document.getElementById('trf-item').value = document.getElementById('ord-items').value;
+    const cName = document.getElementById('ord-name').value;
+    if (cName) document.getElementById('trf-notes').value = `مطلوب لطلب دليفري العميل: ${cName}`;
+    openTransferModal();
+  }
+
+  async function submitTransferRequest(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit-trf');
+    btn.disabled = true;
+    btn.textContent = 'جاري الإرسال...';
+
+    const payload = {
+      action: 'createWarehouseTransfer',
+      branch: document.getElementById('trf-branch').value,
+      warehouse: document.getElementById('trf-warehouse').value,
+      itemName: document.getElementById('trf-item').value.trim(),
+      quantity: document.getElementById('trf-qty').value,
+      cost: document.getElementById('trf-cost').value || 0,
+      notes: document.getElementById('trf-notes').value.trim(),
+      requestedBy: currentUser.label
+    };
+
+    try {
+      await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      showToast('✅ تم تسجيل طلب التحويل في سجل التحويلات بنجاح');
+      document.getElementById('transfer-form').reset();
+      document.getElementById('trf-qty').value = 1;
+      closeModal('transfer-modal');
+      fetchData();
+    } catch (err) {
+      showToast('❌ تعذر حفظ طلب التحويل');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> إرسال وحفظ التحويل`;
+      lucide.createIcons();
+    }
+  }
+
+  function sendTransferWhatsApp() {
+    const branch = document.getElementById('trf-branch').value;
+    const wh = document.getElementById('trf-warehouse').value;
+    const item = document.getElementById('trf-item').value.trim();
+    const qty = document.getElementById('trf-qty').value;
+    const notes = document.getElementById('trf-notes').value.trim();
+    if (!item) { showToast('⚠️ اكتب اسم الصنف أولاً'); return; }
+
+    const msg = `🏥 *طلب تحويل مخزن - صيدليات علاء الدين*\n• *الفرع الطالب:* ${branch}\n• *المخزن المحوِّل:* ${wh}\n• *الصنف:* ${item}\n• *الكمية:* ${qty}\n${notes ? `• *ملاحظات:* ${notes}` : ''}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function openTransfersReportModal() {
+    if (currentUser.role !== 'admin') {
+      showToast('⛔ تقارير تحويلات المخازن متاحة للإدارة فقط');
+      return;
+    }
+    renderTransfersReport();
+    document.getElementById('transfers-report-modal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function resetTransfersReportFilters() {
+    document.getElementById('trf-rep-branch').value = 'all';
+    document.getElementById('trf-rep-warehouse').value = 'all';
+    document.getElementById('trf-rep-from').value = '';
+    document.getElementById('trf-rep-to').value = '';
+    renderTransfersReport();
+  }
+
+  function parseTransferDate(trf) {
+    const raw = trf.timestamp || trf.date || trf.createdAt;
+    if (!raw) return null;
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function renderTransfersReport() {
+    if (currentUser.role !== 'admin') return;
+
+    const branchFilter = document.getElementById('trf-rep-branch').value;
+    const warehouseFilter = document.getElementById('trf-rep-warehouse').value;
+    const fromVal = document.getElementById('trf-rep-from').value;
+    const toVal = document.getElementById('trf-rep-to').value;
+
+    const fromDate = fromVal ? new Date(`${fromVal}T00:00:00`) : null;
+    const toDate = toVal ? new Date(`${toVal}T23:59:59`) : null;
+
+    let transfers = [...(appData.transfers || [])].reverse();
+
+    if (branchFilter !== 'all') {
+      transfers = transfers.filter(t => String(t.branch || '').trim() === branchFilter);
+    }
+    if (warehouseFilter !== 'all') {
+      transfers = transfers.filter(t => String(t.warehouse || '').trim() === warehouseFilter);
+    }
+    if (fromDate || toDate) {
+      transfers = transfers.filter(t => {
+        const d = parseTransferDate(t);
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
+        return true;
+      });
+    }
+
+    const totalCount = transfers.length;
+    const totalValue = transfers.reduce((sum, t) => sum + Number(t.cost || t.totalCost || 0), 0);
+    const totalQty = transfers.reduce((sum, t) => sum + Number(t.quantity || 1), 0);
+
+    document.getElementById('trf-rep-kpis').innerHTML = `
+      <div class="bg-slate-900/90 border border-slate-800 border-r-4 border-r-blue-500 rounded-xl p-3.5">
+        <span class="text-xs text-slate-400 block">إجمالي عدد التحويلات</span>
+        <span class="text-2xl font-black text-white">${totalCount}</span>
+        <span class="text-[11px] text-blue-300 block mt-0.5">إجمالي القطع المحوّلة: ${totalQty}</span>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 border-r-4 border-r-amber-500 rounded-xl p-3.5">
+        <span class="text-xs text-slate-400 block">إجمالي قيمة التحويلات</span>
+        <span class="text-2xl font-black text-amber-400">${totalValue.toFixed(2)} <small class="text-xs">ج.م</small></span>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 border-r-4 border-r-emerald-500 rounded-xl p-3.5">
+        <span class="text-xs text-slate-400 block">متوسط قيمة التحويل</span>
+        <span class="text-2xl font-black text-emerald-400">${(totalCount ? totalValue / totalCount : 0).toFixed(2)} <small class="text-xs">ج.م</small></span>
+      </div>
+    `;
+
+    // ترتيب أكثر الفروع طلباً
+    const branchAgg = {};
+    transfers.forEach(t => {
+      const b = t.branch || 'غير محدد';
+      if (!branchAgg[b]) branchAgg[b] = { count: 0, value: 0 };
+      branchAgg[b].count += 1;
+      branchAgg[b].value += Number(t.cost || t.totalCost || 0);
+    });
+    const sortedBranches = Object.entries(branchAgg).sort((a, b) => b[1].count - a[1].count || b[1].value - a[1].value);
+    const maxBCount = Math.max(1, ...sortedBranches.map(x => x[1].count));
+
+    document.getElementById('trf-rep-branches-rank').innerHTML = sortedBranches.length ? sortedBranches.map(([bName, stat], idx) => `
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="font-bold text-white">${idx + 1}. ${escapeHtml(bName)}</span>
+          <span class="text-slate-300">${stat.count} تحويل • <strong class="text-amber-400">${stat.value.toFixed(0)} ج.م</strong></span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-blue-500 rounded-full" style="width:${Math.round((stat.count / maxBCount) * 100)}%"></div>
+        </div>
+      </div>
+    `).join('') : `<p class="text-xs text-slate-400">لا توجد بيانات للفروع ضمن الفلتر المحدد</p>`;
+
+    // ترتيب أكثر المخازن سحباً منها
+    const whAgg = {};
+    transfers.forEach(t => {
+      const w = t.warehouse || 'غير محدد';
+      if (!whAgg[w]) whAgg[w] = { count: 0, value: 0 };
+      whAgg[w].count += 1;
+      whAgg[w].value += Number(t.cost || t.totalCost || 0);
+    });
+    const sortedWarehouses = Object.entries(whAgg).sort((a, b) => b[1].count - a[1].count || b[1].value - a[1].value);
+    const maxWCount = Math.max(1, ...sortedWarehouses.map(x => x[1].count));
+
+    document.getElementById('trf-rep-warehouses-rank').innerHTML = sortedWarehouses.length ? sortedWarehouses.map(([wName, stat], idx) => `
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="font-bold text-white">${idx + 1}. ${escapeHtml(wName)}</span>
+          <span class="text-slate-300">${stat.count} تحويل • <strong class="text-emerald-400">${stat.value.toFixed(0)} ج.م</strong></span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-amber-500 rounded-full" style="width:${Math.round((stat.count / maxWCount) * 100)}%"></div>
+        </div>
+      </div>
+    `).join('') : `<p class="text-xs text-slate-400">لا توجد بيانات للمخازن ضمن الفلتر المحدد</p>`;
+
+    // الجدول التفصيلي الكامل
+    document.getElementById('trf-rep-table-count').textContent = `${totalCount} سجل`;
+    const tbody = document.getElementById('trf-rep-table-body');
+    if (transfers.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">لا توجد تحويلات مطابقة للفلاتر المحددة</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = transfers.map(t => {
+      const d = parseTransferDate(t);
+      const dateStr = d ? d.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      return `
+        <tr class="hover:bg-slate-800/60 transition">
+          <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(dateStr)}</td>
+          <td class="py-2.5 px-3 font-bold text-blue-300 whitespace-nowrap">${escapeHtml(t.branch || '-')}</td>
+          <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${escapeHtml(t.warehouse || '-')}</td>
+          <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(t.itemName || '-')}</td>
+          <td class="py-2.5 px-3 font-extrabold text-center text-white">${Number(t.quantity || 1)}</td>
+          <td class="py-2.5 px-3 font-black text-amber-400 whitespace-nowrap">${Number(t.cost || t.totalCost || 0).toFixed(2)} ج.م</td>
+          <td class="py-2.5 px-3 text-slate-400">${escapeHtml(t.notes || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // بدء التشغيل
+  if (currentUser) {
+    initAppAfterLogin();
+  } else {
+    lucide.createIcons();
+  }
+</script>
+</body>
+</html>
