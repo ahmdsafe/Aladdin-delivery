@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0d47a1">
   <link rel="manifest" href="manifest.json">
-  <title>دليفري صيدليات علاء الدين | 15171</title>
+  <title>دليفري و CRM صيدليات علاء الدين | 15171</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -131,7 +131,9 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       margin-left: 6px;
-      padding: 8px 14px;
+      margin-bottom: 6px;
+      padding: 7px 13px;
+      font-size: 0.88rem;
     }
     .nav-pills .nav-link.active {
       background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
@@ -160,10 +162,21 @@
     }
 
     .delay-alert { background: rgba(211, 47, 47, 0.2); color: #fca5a5; border: 1px solid var(--aladdin-red); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.85rem; margin-top: 6px; }
-    .kpi-card { border-top: 4px solid var(--aladdin-blue-light); text-align: center; padding: 14px; }
-    .kpi-val { font-size: 1.5rem; font-weight: 800; color: #60a5fa; }
+    .kpi-card { border-top: 4px solid var(--aladdin-blue-light); text-align: center; padding: 12px; height: 100%; }
+    .kpi-val { font-size: 1.4rem; font-weight: 800; color: #60a5fa; }
     [data-theme="light"] .kpi-val { color: var(--aladdin-blue); }
-    .kpi-lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; }
+    .kpi-lbl { font-size: 0.78rem; color: var(--text-muted); font-weight: bold; }
+
+    .mini-stat-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .mini-stat-box:hover { transform: translateY(-2px); border-color: var(--aladdin-blue-light); }
 
     .admin-table { color: var(--text-main); }
     .admin-table th { background-color: #0d47a1 !important; color: #fff !important; font-size: 0.8rem; white-space: nowrap; }
@@ -205,13 +218,50 @@
       animation: pulseAlarm 1s infinite;
     }
     @keyframes pulseAlarm { 0% { opacity: 1; } 50% { opacity: 0.72; } 100% { opacity: 1; } }
+
+    /* الإشعارات الجانبية المنبثقة (Toast Notifications) */
+    .side-toast-stack {
+      position: fixed;
+      top: 72px;
+      left: 16px;
+      z-index: 2050;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .side-toast-card {
+      pointer-events: auto;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-right: 5px solid var(--aladdin-blue-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      animation: slideInToast 0.3s ease-out;
+    }
+    .side-toast-card.toast-danger { border-right-color: #ef4444; }
+    .side-toast-card.toast-warning { border-right-color: #f59e0b; }
+    .side-toast-card.toast-success { border-right-color: #10b981; }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateX(-25px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .late-order-card {
+      border: 2px solid #f59e0b !important;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v3.0</span></span>
+    <span class="navbar-brand">🚀 صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v4.0</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -222,6 +272,9 @@
     </div>
   </div>
 </nav>
+
+<!-- حاوية الإشعارات الجانبية المنبثقة -->
+<div id="sideToastStack" class="side-toast-stack"></div>
 
 <div class="container-fluid px-3">
 
@@ -234,7 +287,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY SYSTEM v3.0</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY & CRM v4.0</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -244,6 +297,7 @@
             <option value="pharmacist">💊 صيدلي الفرع</option>
             <option value="driver">🛵 طيار دليفري</option>
             <option value="supervisor">📋 مشرف الدليفري</option>
+            <option value="crm">🎧 فريق CRM وخدمة العملاء</option>
             <option value="admin">📊 الإدارة (Dashboard & Excel)</option>
           </select>
         </div>
@@ -271,12 +325,59 @@
     </div>
   </div>
 
-  <!-- 2. واجهة الكول سنتر -->
-  <div id="callcenterView" class="d-none container">
-    <div class="row">
-      <div class="col-lg-5">
+  <!-- 2. واجهة الكول سنتر المتطورة -->
+  <div id="callcenterView" class="d-none">
+    <div class="row g-3">
+      <!-- العمود الأيمن: تسجيل أوردر + تسجيل شكوى -->
+      <div class="col-lg-4">
         <div class="card p-3">
-          <h5 class="fw-bold text-info mb-3">➕ تسجيل أوردر دليفري جديد</h5>
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold text-info m-0">➕ تسجيل أوردر دليفري</h5>
+            <button class="btn btn-aladdin-red btn-sm fw-bold" onclick="toggleComplaintModalCard('cc')">⚠️ تسجيل شكوى عميل</button>
+          </div>
+
+          <!-- نموذج تسجيل شكوى سريعة في الكول سنتر -->
+          <div id="ccComplaintCard" class="info-surface border border-danger mb-3 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="text-danger">⚠️ تسجيل شكوى عميل جديدة</strong>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="toggleComplaintModalCard('cc')">✕</button>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">رقم هاتف العميل (للبحث التلقائي) *</label>
+              <input type="tel" class="form-control form-control-sm" id="ccCmpPhone" placeholder="01xxxxxxxxx" oninput="autoFillComplaintCustomer('cc', this.value)">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">اسم العميل *</label>
+                <input type="text" class="form-control form-control-sm" id="ccCmpName" placeholder="اسم العميل">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">الفرع المعني *</label>
+                <select class="form-select form-select-sm" id="ccCmpBranch"></select>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">رقم الأوردر (إن وجد)</label>
+                <input type="text" class="form-control form-control-sm" id="ccCmpOrderId" placeholder="ORD-0001">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">تصنيف الشكوى *</label>
+                <select class="form-select form-select-sm" id="ccCmpType">
+                  <option value="تأخير توصيل الأوردر">⏱️ تأخير توصيل الأوردر</option>
+                  <option value="نقص أو خطأ في الأصناف">📦 نقص أو خطأ في الأصناف</option>
+                  <option value="مشكلة في الحساب / الفاتورة">💰 مشكلة في الحساب / الفاتورة</option>
+                  <option value="سلوك الطيار / الفرع">🛵 سلوك الطيار / الفرع</option>
+                  <option value="أخرى">📝 أخرى</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">تفاصيل الشكوى *</label>
+              <textarea class="form-control form-control-sm" id="ccCmpDetails" rows="2" placeholder="اكتب تفاصيل شكوى العميل بوضوح..."></textarea>
+            </div>
+            <button class="btn btn-aladdin-red w-100 btn-sm py-2" id="ccSubmitCmpBtn" onclick="submitNewComplaint('cc')">💾 حفظ وإرسال الشكوى</button>
+          </div>
           
           <div class="info-surface mb-3 cust-search-wrapper">
             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -324,14 +425,121 @@
         </div>
       </div>
 
-      <div class="col-lg-7">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="fw-bold m-0">📦 متابعة جميع الأوردرات النشطة</h5>
-          <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderOrdersList('ccOrdersContainer', this.value, 'readonly')">
-            <option value="ALL">كل الفروع</option>
-          </select>
+      <!-- العمود الأيسر: شاشة متابعة الأوردرات الشاملة + لوحة المؤشرات -->
+      <div class="col-lg-8">
+        <!-- شريط ملخص الأرقام العلوي -->
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold m-0 text-info">📦 شاشة متابعة الأوردرات الشاملة</h5>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <select class="form-select form-select-sm w-auto fw-bold border-info" id="ccPeriodFilter" onchange="renderCallcenterTrackingBoard()">
+                <option value="ALL">📅 كل الفترات (من البداية)</option>
+                <option value="TODAY">📆 اليوم فقط</option>
+                <option value="WEEK">🗓️ هذا الأسبوع (آخر 7 أيام)</option>
+                <option value="MONTH">📊 هذا الشهر</option>
+              </select>
+              <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderCallcenterTrackingBoard()">
+                <option value="ALL">كل الفروع</option>
+              </select>
+              <button class="btn btn-warning btn-sm fw-bold" onclick="openCallcenterKpiTab()">📈 لوحة المؤشرات</button>
+            </div>
+          </div>
+
+          <!-- ملخص الأرقام السريعة -->
+          <div class="row g-2">
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box" onclick="activateCcSubTab('ccTabOpenBtn')">
+                <div class="fw-bold fs-5 text-primary" id="ccStatTotal">0</div>
+                <div class="small text-muted fw-bold">الإجمالي</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box" onclick="activateCcSubTab('ccTabOpenBtn')">
+                <div class="fw-bold fs-5 text-info" id="ccStatOpen">0</div>
+                <div class="small text-muted fw-bold">المفتوحة</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box border-warning" onclick="activateCcSubTab('ccTabLateBtn')">
+                <div class="fw-bold fs-5 text-warning" id="ccStatLate">0</div>
+                <div class="small text-warning fw-bold">متأخرة (+30د)</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box" onclick="activateCcSubTab('ccTabCompletedBtn')">
+                <div class="fw-bold fs-5 text-success" id="ccStatCompleted">0</div>
+                <div class="small text-muted fw-bold">المكتملة</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box" onclick="activateCcSubTab('ccTabCanceledBtn')">
+                <div class="fw-bold fs-5 text-danger" id="ccStatCanceled">0</div>
+                <div class="small text-muted fw-bold">الملغية</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="mini-stat-box border-danger" onclick="activateCcSubTab('ccTabComplaintsBtn')">
+                <div class="fw-bold fs-5 text-danger" id="ccStatComplaints">0</div>
+                <div class="small text-muted fw-bold">الشكاوى</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="ccOrdersContainer"></div>
+
+        <!-- تبويبات الأوردرات ولوحة المؤشرات -->
+        <ul class="nav nav-pills mb-2">
+          <li class="nav-item">
+            <button class="nav-link active fw-bold" id="ccTabOpenBtn" data-bs-toggle="pill" data-bs-target="#ccOpenOrdersPane">
+              🟢 المفتوحة (<span id="ccBadgeOpen">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold" id="ccTabLateBtn" data-bs-toggle="pill" data-bs-target="#ccLateOrdersPane">
+              ⏰ المتأخرة +30د (<span id="ccBadgeLate">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold" id="ccTabCompletedBtn" data-bs-toggle="pill" data-bs-target="#ccCompletedOrdersPane">
+              ✅ المكتملة (<span id="ccBadgeCompleted">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold" id="ccTabCanceledBtn" data-bs-toggle="pill" data-bs-target="#ccCanceledOrdersPane">
+              ❌ الملغية (<span id="ccBadgeCanceled">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold" id="ccTabComplaintsBtn" data-bs-toggle="pill" data-bs-target="#ccComplaintsPane">
+              ⚠️ الشكاوى (<span id="ccBadgeComplaints">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold text-warning" id="ccTabKpiBtn" data-bs-toggle="pill" data-bs-target="#ccKpiDetailPane" onclick="renderCrmInsights('ccKpiMount', document.getElementById('ccPeriodFilter').value, document.getElementById('ccFilterBranch').value)">
+              📈 لوحة المؤشرات
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="ccOpenOrdersPane">
+            <div id="ccOpenOrdersContainer"></div>
+          </div>
+          <div class="tab-pane fade" id="ccLateOrdersPane">
+            <div id="ccLateOrdersContainer"></div>
+          </div>
+          <div class="tab-pane fade" id="ccCompletedOrdersPane">
+            <div id="ccCompletedOrdersContainer"></div>
+          </div>
+          <div class="tab-pane fade" id="ccCanceledOrdersPane">
+            <div id="ccCanceledOrdersContainer"></div>
+          </div>
+          <div class="tab-pane fade" id="ccComplaintsPane">
+            <div id="ccComplaintsContainer"></div>
+          </div>
+          <div class="tab-pane fade" id="ccKpiDetailPane">
+            <div id="ccKpiMount"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -411,13 +619,11 @@
         </div>
       </div>
       
-      <!-- صندوق حالة الحضور النشط -->
       <div id="driverShiftStatusBox" class="info-surface border border-success mt-3 d-none">
         <div class="small fw-bold text-success mb-1">✅ وقت تسجيل الحضور: <span id="drvCheckInTimeText" class="text-light">-</span> في فرع <span id="drvCheckInBranchText" class="text-warning">-</span></div>
         <div class="small fw-bold text-info">📍 الفرع الحالي: <span id="drvCurrentBranchText" class="text-warning">-</span></div>
       </div>
 
-      <!-- صندوق حالة الانصراف بعد تسليم البوكس -->
       <div id="driverCheckOutStatusBox" class="info-surface border border-danger mt-3 d-none">
         <div class="small fw-bold text-danger mb-1">🚪 وقت تسجيل الانصراف: <span id="drvCheckOutTimeText" class="text-light">-</span> في فرع <span id="drvCheckOutBranchText" class="text-warning">-</span></div>
         <div class="small opacity-75">الحالة الحالية: خارج الخدمة (لن تصلك تنبيهات صوتية حتى تسجيل الحضور القادم)</div>
@@ -449,7 +655,6 @@
     </div>
 
     <div class="tab-content">
-      <!-- التبويب الأول: المتابعة اللحظية -->
       <div class="tab-pane fade show active container" id="supLiveOperationsPane">
         <div class="card p-3 mb-3">
           <h5 class="fw-bold text-info mb-2">🛵 حالة الطيارين اللحظية (Live Fleet)</h5>
@@ -471,19 +676,119 @@
         <div id="supervisorOrdersContainer"></div>
       </div>
 
-      <!-- التبويب الثاني: التقرير الشهري للطيارين -->
       <div class="tab-pane fade px-2" id="supMonthlyReportPane">
         <div id="supMonthlyReportMount"></div>
       </div>
     </div>
   </div>
 
-  <!-- 6. واجهة الإدارة -->
+  <!-- 6. واجهة CRM وخدمة العملاء المستقلة -->
+  <div id="crmView" class="d-none">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h5 class="fw-bold text-info m-0">🎧 لوحة تحكم CRM وتحليل العملاء والشكاوى</h5>
+          <small class="text-muted">متابعة شاملة لجميع الأوردرات، تصنيف العملاء (VIP / أوفياء / جدد)، وإدارة الشكاوى</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select form-select-sm w-auto fw-bold border-info" id="crmPeriodFilter" onchange="renderCrmStandaloneView()">
+            <option value="ALL">📅 كل الفترات (من البداية)</option>
+            <option value="TODAY">📆 اليوم</option>
+            <option value="WEEK">🗓️ هذا الأسبوع</option>
+            <option value="MONTH">📊 هذا الشهر</option>
+          </select>
+          <select class="form-select form-select-sm w-auto" id="crmBranchFilter" onchange="renderCrmStandaloneView()">
+            <option value="ALL">كل الفروع</option>
+          </select>
+          <button class="btn btn-aladdin-red btn-sm fw-bold" onclick="toggleComplaintModalCard('crm')">⚠️ تسجيل شكوى جديدة</button>
+        </div>
+      </div>
+
+      <!-- نموذج تسجيل شكوى في شاشة CRM -->
+      <div id="crmComplaintCard" class="info-surface border border-danger mt-3 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong class="text-danger">⚠️ تسجيل شكوى عميل جديدة</strong>
+          <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="toggleComplaintModalCard('crm')">✕</button>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">رقم الهاتف *</label>
+            <input type="tel" class="form-control form-control-sm" id="crmCmpPhone" placeholder="01xxxxxxxxx" oninput="autoFillComplaintCustomer('crm', this.value)">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">اسم العميل *</label>
+            <input type="text" class="form-control form-control-sm" id="crmCmpName" placeholder="اسم العميل">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">الفرع *</label>
+            <select class="form-select form-select-sm" id="crmCmpBranch"></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">رقم الأوردر</label>
+            <input type="text" class="form-control form-control-sm" id="crmCmpOrderId" placeholder="ORD-0001">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">نوع الشكوى *</label>
+            <select class="form-select form-select-sm" id="crmCmpType">
+              <option value="تأخير توصيل الأوردر">⏱️ تأخير توصيل الأوردر</option>
+              <option value="نقص أو خطأ في الأصناف">📦 نقص أو خطأ في الأصناف</option>
+              <option value="مشكلة في الحساب / الفاتورة">💰 مشكلة في الحساب / الفاتورة</option>
+              <option value="سلوك الطيار / الفرع">🛵 سلوك الطيار / الفرع</option>
+              <option value="أخرى">📝 أخرى</option>
+            </select>
+          </div>
+          <div class="col-md-9">
+            <input type="text" class="form-control form-control-sm" id="crmCmpDetails" placeholder="تفاصيل الشكوى...">
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-aladdin-red w-100 btn-sm py-1" id="crmSubmitCmpBtn" onclick="submitNewComplaint('crm')">💾 حفظ الشكوى</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item">
+        <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#crmInsightsTab">
+          📈 لوحة المؤشرات والعملاء
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#crmComplaintsTab">
+          ⚠️ إدارة الشكاوى (<span id="crmCmpTabCount">0</span>)
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#crmOrdersTab">
+          📦 سجل الأوردرات الكامل (<span id="crmOrdTabCount">0</span>)
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="crmInsightsTab">
+        <div id="crmStandaloneKpiMount"></div>
+      </div>
+      <div class="tab-pane fade" id="crmComplaintsTab">
+        <div id="crmStandaloneComplaintsMount"></div>
+      </div>
+      <div class="tab-pane fade" id="crmOrdersTab">
+        <div id="crmStandaloneOrdersMount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. واجهة الإدارة -->
   <div id="adminView" class="d-none">
     <ul class="nav nav-pills mb-3">
       <li class="nav-item">
         <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#adminOrdersPane">
           📦 أوردرات العملاء <span class="badge bg-light text-dark ms-1" id="adminOrdersTabBadge">0</span>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold text-warning" data-bs-toggle="pill" data-bs-target="#adminCrmKpiPane" onclick="renderAdminCrmTab()">
+          📈 لوحة المؤشرات و CRM والشكاوى <span class="badge bg-danger ms-1" id="adminComplaintsTabBadge">0</span>
         </button>
       </li>
       <li class="nav-item">
@@ -499,30 +804,43 @@
     </ul>
 
     <div class="tab-content">
+      <!-- التبويب 1: أوردرات العملاء -->
       <div class="tab-pane fade show active" id="adminOrdersPane">
         <div class="row g-2 mb-3">
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-2">
             <div class="card kpi-card">
               <div class="kpi-val" id="kpiTotalOrders">0</div>
-              <div class="kpi-lbl">إجمالي الأوردرات (المفلترة)</div>
+              <div class="kpi-lbl">إجمالي الأوردرات</div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-2">
             <div class="card kpi-card" style="border-top-color:#198754;">
               <div class="kpi-val text-success" id="kpiTotalSales">0 ج.م</div>
               <div class="kpi-lbl">إجمالي المبيعات</div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-md-2">
             <div class="card kpi-card" style="border-top-color:#0dcaf0;">
               <div class="kpi-val text-info" id="kpiCompletedOrders">0</div>
-              <div class="kpi-lbl">أوردرات مكتملة</div>
+              <div class="kpi-lbl">مكتملة</div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="card kpi-card" style="border-top-color:#ffc107;">
-              <div class="kpi-val text-warning" id="kpiActiveDrivers">0</div>
-              <div class="kpi-lbl">طيارين في الشيفت الآن</div>
+          <div class="col-6 col-md-2">
+            <div class="card kpi-card" style="border-top-color:#f59e0b;">
+              <div class="kpi-val text-warning" id="kpiLateOrders">0</div>
+              <div class="kpi-lbl">متأخرة (+30د)</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="card kpi-card" style="border-top-color:#ef4444;">
+              <div class="kpi-val text-danger" id="kpiCanceledOrders">0</div>
+              <div class="kpi-lbl">ملغية</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="card kpi-card" style="border-top-color:#8b5cf6;">
+              <div class="kpi-val" style="color:#a78bfa;" id="kpiActiveDrivers">0</div>
+              <div class="kpi-lbl">طيارين بالشيفت</div>
             </div>
           </div>
         </div>
@@ -537,6 +855,15 @@
           </div>
           <div class="row g-2">
             <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold mb-1">الفترة السريعة</label>
+              <select class="form-select form-select-sm border-info fw-bold" id="admQuickPeriod" onchange="applyAdminQuickPeriod(this.value)">
+                <option value="ALL">كل الأوردرات (من البداية)</option>
+                <option value="TODAY">اليوم</option>
+                <option value="WEEK">هذا الأسبوع</option>
+                <option value="MONTH">هذا الشهر</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
               <label class="form-label small fw-bold mb-1">الفرع</label>
               <select class="form-select form-select-sm" id="admBranch" onchange="applyAdminFilters()"></select>
             </div>
@@ -548,18 +875,18 @@
               <label class="form-label small fw-bold mb-1">حالة الأوردر</label>
               <select class="form-select form-select-sm" id="admStatus" onchange="applyAdminFilters()">
                 <option value="ALL">كل الحالات</option>
+                <option value="ACTIVE">أوردرات مفتوحة الآن</option>
+                <option value="LATE">متأخرة (+30 دقيقة)</option>
                 <option value="COMPLETED">مكتمل - عاد للفرع</option>
-                <option value="ACTIVE">أوردرات جارية الآن</option>
                 <option value="CANCELED">ملغي</option>
               </select>
             </div>
             <div class="col-6 col-md-2">
-              <label class="form-label small fw-bold mb-1">من تاريخ</label>
-              <input type="date" class="form-control form-control-sm" id="admDateFrom" onchange="applyAdminFilters()">
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label small fw-bold mb-1">إلى تاريخ</label>
-              <input type="date" class="form-control form-control-sm" id="admDateTo" onchange="applyAdminFilters()">
+              <label class="form-label small fw-bold mb-1">من / إلى تاريخ</label>
+              <div class="d-flex gap-1">
+                <input type="date" class="form-control form-control-sm" id="admDateFrom" onchange="applyAdminFilters()">
+                <input type="date" class="form-control form-control-sm" id="admDateTo" onchange="applyAdminFilters()">
+              </div>
             </div>
             <div class="col-6 col-md-2">
               <label class="form-label small fw-bold mb-1">بحث سريع</label>
@@ -582,14 +909,13 @@
                   <th>ملاحظات</th>
                   <th>القيمة</th>
                   <th>الحالة</th>
+                  <th>مدة الفتح</th>
                   <th>قبول الصيدلي</th>
                   <th>انتهاء التجهيز</th>
                   <th>الطيار</th>
                   <th>قبول الطيار</th>
-                  <th>موقع قبول الطيار</th>
                   <th>استلام من الفرع</th>
                   <th>تسليم للعميل</th>
-                  <th>موقع التسليم</th>
                   <th>عودة للفرع</th>
                   <th>ملاحظات زحام</th>
                 </tr>
@@ -600,6 +926,29 @@
         </div>
       </div>
 
+      <!-- التبويب 2: لوحة المؤشرات و CRM والشكاوى للإدارة -->
+      <div class="tab-pane fade" id="adminCrmKpiPane">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="fw-bold text-warning m-0">📈 لوحة المؤشرات وتحليل العملاء (VIP / أوفياء / جدد) والشكاوى</h5>
+            <div class="d-flex gap-2">
+              <select class="form-select form-select-sm w-auto fw-bold border-info" id="admCrmPeriod" onchange="renderAdminCrmTab()">
+                <option value="ALL">📅 كل الفترات (من البداية)</option>
+                <option value="TODAY">📆 اليوم</option>
+                <option value="WEEK">🗓️ هذا الأسبوع</option>
+                <option value="MONTH">📊 هذا الشهر</option>
+              </select>
+              <select class="form-select form-select-sm w-auto" id="admCrmBranch" onchange="renderAdminCrmTab()">
+                <option value="ALL">كل الفروع</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="adminCrmInsightsMount"></div>
+        <div class="mt-3" id="adminCrmComplaintsMount"></div>
+      </div>
+
+      <!-- التبويب 3: التحويلات بين الفروع -->
       <div class="tab-pane fade" id="adminTransfersPane">
         <div class="row g-2 mb-3">
           <div class="col-6 col-md-3">
@@ -699,6 +1048,7 @@
         </div>
       </div>
 
+      <!-- التبويب 4: تقارير الدليفريه الشهرية -->
       <div class="tab-pane fade" id="adminMonthlyDriversPane">
         <div id="admMonthlyReportMount"></div>
       </div>
@@ -712,7 +1062,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbzmBy5g0P6acprnXqkWSb16qlpaUa8D15YU4SDtUeNJnh0aA8liP9d1NpRc_Ndyog4T/exec";
 
   let currentUser = null;
-  let globalData = { orders: [], drivers: [], branches: [], customers: [], transfers: [], attendance: [] };
+  let globalData = { orders: [], drivers: [], branches: [], customers: [], transfers: [], complaints: [], attendance: [] };
   let filteredAdminOrders = [];
   let filteredAdminTransfers = [];
   let currentGps = { lat: null, lng: null, valid: false };
@@ -724,8 +1074,10 @@
   let audioCtx = null;
   let alarmLoopTimer = null;
   let lastNotifiedOrderIds = new Set();
+  let knownOrderIds = null;
+  let knownComplaintIds = null;
+  let alertedLateOrderIds = new Set();
 
-  // استرجاع العملاء المخزنين محلياً فوراً عند فتح الصفحة
   try {
     const cachedCustomers = JSON.parse(localStorage.getItem('aladdin_cached_customers') || '[]');
     if (Array.isArray(cachedCustomers) && cachedCustomers.length) {
@@ -765,7 +1117,6 @@
     }
   });
 
-  // دالة مساعدة لتحويل أي زرار إلى "⏳ جاري التحميل..." طوال مدة تنفيذ الطلب
   function setBtnLoading(btn, loadingText = '⏳ جاري التحميل...') {
     if (!btn) return () => {};
     const origHtml = btn.innerHTML;
@@ -780,6 +1131,107 @@
     };
   }
 
+  // ==========================================
+  // الإشعارات الجانبية المنبثقة (Toast Notifications)
+  // ==========================================
+  function showSideToast(title, message, variant = 'info', durationMs = 7000) {
+    const stack = document.getElementById('sideToastStack');
+    if (!stack) return;
+
+    const card = document.createElement('div');
+    card.className = `side-toast-card toast-${variant}`;
+    card.innerHTML = `
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <strong class="small">${title}</strong>
+        <button type="button" class="btn-close btn-close-white btn-sm" style="font-size:0.65rem;" onclick="this.closest('.side-toast-card').remove()"></button>
+      </div>
+      <div class="small mt-1 opacity-90">${message}</div>
+    `;
+    stack.prepend(card);
+
+    playSoftToastChime();
+
+    setTimeout(() => {
+      if (card && card.parentNode) {
+        card.style.opacity = '0';
+        card.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => card.remove(), 300);
+      }
+    }, durationMs);
+  }
+
+  function playSoftToastChime() {
+    try {
+      initAudioContext();
+      const now = audioCtx.currentTime;
+      [660, 880].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.25, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.2);
+      });
+    } catch (e) {}
+  }
+
+  function checkAndTriggerSideToasts(orders, complaints) {
+    if (!currentUser) return;
+    const isMonitorRole = ['callcenter', 'admin', 'crm', 'supervisor'].includes(currentUser.role);
+    if (!isMonitorRole) return;
+
+    const currentOrderIds = new Set((orders || []).map(o => o.id));
+    if (knownOrderIds !== null) {
+      (orders || []).forEach(o => {
+        if (!knownOrderIds.has(o.id) && o.status !== 'مكتمل - عاد للفرع' && o.status !== 'ملغي') {
+          showSideToast(
+            `🆕 أوردر جديد (${o.id}) - فرع ${o.branch}`,
+            `العميل: <strong>${o.customer}</strong> | القيمة: <strong>${o.total} ج.م</strong>`,
+            'success',
+            8000
+          );
+        }
+      });
+    }
+    knownOrderIds = currentOrderIds;
+
+    const currentCmpIds = new Set((complaints || []).map(c => c.id));
+    if (knownComplaintIds !== null) {
+      (complaints || []).forEach(c => {
+        if (!knownComplaintIds.has(c.id)) {
+          showSideToast(
+            `⚠️ شكوى جديدة (${c.id}) - فرع ${c.branch}`,
+            `العميل: <strong>${c.customer}</strong> (${c.type})`,
+            'danger',
+            9000
+          );
+        }
+      });
+    }
+    knownComplaintIds = currentCmpIds;
+
+    // تنبيه الأوردرات المفتوحة أكثر من 30 دقيقة
+    (orders || []).forEach(o => {
+      if (isOrderLate(o) && !alertedLateOrderIds.has(o.id)) {
+        alertedLateOrderIds.add(o.id);
+        const mins = getOrderOpenMinutes(o);
+        showSideToast(
+          `⏰ أوردر متأخر (${o.id}) - فرع ${o.branch}`,
+          `مفتوح منذ <strong>${mins} دقيقة</strong> | الحالة: ${o.status}`,
+          'warning',
+          8500
+        );
+      }
+    });
+  }
+
+  // ==========================================
+  // دوال الوقت والفترات الزمنية
+  // ==========================================
   function cleanTimeText(val) {
     if (val === null || val === undefined) return '';
     let s = String(val).trim();
@@ -820,6 +1272,10 @@
     (data.transfers || []).forEach(t => {
       transferTimeFields.forEach(f => { if (t[f]) t[f] = cleanTimeText(t[f]); });
     });
+    (data.complaints || []).forEach(c => {
+      if (c.createdAt) c.createdAt = cleanTimeText(c.createdAt);
+      if (c.updatedAt) c.updatedAt = cleanTimeText(c.updatedAt);
+    });
     (data.attendance || []).forEach(a => {
       if (a.date) a.date = cleanTimeText(a.date).split(' ')[0];
       if (a.time) a.time = cleanTimeText(a.time);
@@ -837,6 +1293,48 @@
     const m = full.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
     if (!m) return null;
     return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0)).getTime();
+  }
+
+  function getOrderOpenMinutes(o) {
+    if (!o || !o.createdAt) return 0;
+    const startMs = parseDateTimeToMs('', o.createdAt);
+    if (!startMs) return 0;
+    const diffMins = Math.floor((Date.now() - startMs) / 60000);
+    return diffMins > 0 ? diffMins : 0;
+  }
+
+  function isOrderOpen(o) {
+    return o && o.status !== 'مكتمل - عاد للفرع' && o.status !== 'ملغي';
+  }
+
+  function isOrderLate(o) {
+    return isOrderOpen(o) && getOrderOpenMinutes(o) > 30;
+  }
+
+  function matchesPeriodFilter(dateTimeStr, period) {
+    if (!period || period === 'ALL') return true;
+    const datePart = String(dateTimeStr || '').split(' ')[0];
+    if (!datePart || datePart.length < 10) return false;
+
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+
+    if (period === 'TODAY') {
+      return datePart === todayStr;
+    }
+    if (period === 'MONTH') {
+      return datePart.startsWith(`${yyyy}-${mm}`);
+    }
+    if (period === 'WEEK') {
+      const targetDate = new Date(datePart + 'T00:00:00');
+      const todayDate = new Date(todayStr + 'T00:00:00');
+      const diffDays = (todayDate - targetDate) / (1000 * 60 * 60 * 24);
+      return diffDays >= 0 && diffDays <= 7;
+    }
+    return true;
   }
 
   function calcDurationMinutes(dateStr, startStr, endStr) {
@@ -912,7 +1410,7 @@
   window.onload = async function() {
     updateCustomersBadge();
     try {
-      const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', false, true));
+      const data = sanitizeDashboardTimes(await callServerApi('getDashboardData', true, true));
       if (Array.isArray(data.customers) && data.customers.length > 0) {
         try { localStorage.setItem('aladdin_cached_customers', JSON.stringify(data.customers)); } catch (e) {}
       } else if (globalData.customers.length > 0) {
@@ -1020,13 +1518,14 @@
 
   function populateBranches(branches) {
     const selects = [
-      'loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch',
-      'supFilterBranch', 'admBranch', 'trFromBranch', 'admTrToBranch', 'admTrFromBranch'
+      'loginBranch', 'ccBranch', 'ccFilterBranch', 'ccCmpBranch', 'driverShiftBranch',
+      'supFilterBranch', 'admBranch', 'admCrmBranch', 'crmBranchFilter', 'crmCmpBranch',
+      'trFromBranch', 'admTrToBranch', 'admTrFromBranch'
     ];
     selects.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      const keepAll = ['ccFilterBranch', 'supFilterBranch', 'admBranch', 'admTrToBranch', 'admTrFromBranch'].includes(id);
+      const keepAll = ['ccFilterBranch', 'supFilterBranch', 'admBranch', 'admCrmBranch', 'crmBranchFilter', 'admTrToBranch', 'admTrFromBranch'].includes(id);
       el.innerHTML = keepAll ? '<option value="ALL">كل الفروع</option>' : '';
       branches.forEach(b => {
         el.innerHTML += `<option value="${b}">${b}</option>`;
@@ -1093,6 +1592,8 @@
         return;
       }
       currentUser = res;
+      knownOrderIds = null;
+      knownComplaintIds = null;
       startAppForRole();
     } catch (e) {
       restoreBtn();
@@ -1103,11 +1604,13 @@
   function logout() {
     stopAlarmSound();
     currentUser = null;
+    knownOrderIds = null;
+    knownComplaintIds = null;
     lastNotifiedOrderIds.clear();
     if (refreshTimer) clearInterval(refreshTimer);
     if (gpsTimer) clearInterval(gpsTimer);
 
-    ['callcenterView', 'pharmacistView', 'driverView', 'supervisorView', 'adminView'].forEach(id => {
+    ['callcenterView', 'pharmacistView', 'driverView', 'supervisorView', 'crmView', 'adminView'].forEach(id => {
       document.getElementById(id).classList.add('d-none');
     });
     document.getElementById('navUserControls').classList.add('d-none');
@@ -1137,12 +1640,14 @@
       gpsTimer = setInterval(() => requestGpsLocation(true), 30000);
     } else if (currentUser.role === 'supervisor') {
       document.getElementById('supervisorView').classList.remove('d-none');
+    } else if (currentUser.role === 'crm') {
+      document.getElementById('crmView').classList.remove('d-none');
     } else if (currentUser.role === 'admin') {
       document.getElementById('adminView').classList.remove('d-none');
     }
 
     refreshAll(true);
-    const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 45000;
+    const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 25000;
     refreshTimer = setInterval(() => refreshAll(false), intervalMs);
   }
 
@@ -1150,6 +1655,618 @@
     const restore = setBtnLoading(btn, '⏳ جاري...');
     await refreshAll(true);
     restore();
+  }
+
+  // ==========================================
+  // إدارة الشكاوى (تسجيل + عرض + تحديث الحالة)
+  // ==========================================
+  function toggleComplaintModalCard(prefix) {
+    const el = document.getElementById(`${prefix}ComplaintCard`);
+    if (el) el.classList.toggle('d-none');
+  }
+
+  function autoFillComplaintCustomer(prefix, phoneVal) {
+    const digits = String(phoneVal || '').replace(/\D/g, '');
+    if (digits.length < 6) return;
+
+    const matchedOrder = (globalData.orders || []).find(o => String(o.phone || '').includes(digits));
+    if (matchedOrder) {
+      const nameEl = document.getElementById(`${prefix}CmpName`);
+      const orderEl = document.getElementById(`${prefix}CmpOrderId`);
+      const branchEl = document.getElementById(`${prefix}CmpBranch`);
+      if (nameEl && !nameEl.value) nameEl.value = matchedOrder.customer;
+      if (orderEl && !orderEl.value) orderEl.value = matchedOrder.id;
+      if (branchEl && matchedOrder.branch) branchEl.value = matchedOrder.branch;
+      return;
+    }
+
+    const matchedCust = (globalData.customers || []).find(c => String(c.phone || '').includes(digits));
+    if (matchedCust) {
+      const nameEl = document.getElementById(`${prefix}CmpName`);
+      if (nameEl && !nameEl.value) nameEl.value = matchedCust.name;
+    }
+  }
+
+  async function submitNewComplaint(prefix) {
+    const phone = document.getElementById(`${prefix}CmpPhone`).value.trim();
+    const customerName = document.getElementById(`${prefix}CmpName`).value.trim();
+    const branch = document.getElementById(`${prefix}CmpBranch`).value;
+    const orderId = document.getElementById(`${prefix}CmpOrderId`).value.trim();
+    const type = document.getElementById(`${prefix}CmpType`).value;
+    const details = document.getElementById(`${prefix}CmpDetails`).value.trim();
+
+    if (!phone || !customerName || !details) {
+      alert('يرجى إدخال رقم الهاتف واسم العميل وتفاصيل الشكوى');
+      return;
+    }
+
+    const btn = document.getElementById(`${prefix}SubmitCmpBtn`);
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري حفظ الشكوى...');
+
+    try {
+      const res = await callServerApi('createComplaint', {
+        phone: phone,
+        customerName: customerName,
+        branch: branch,
+        orderId: orderId || '-',
+        type: type,
+        details: details,
+        createdBy: currentUser ? currentUser.name : 'كول سنتر 15171'
+      });
+      restoreBtn();
+
+      document.getElementById(`${prefix}CmpPhone`).value = '';
+      document.getElementById(`${prefix}CmpName`).value = '';
+      document.getElementById(`${prefix}CmpOrderId`).value = '';
+      document.getElementById(`${prefix}CmpDetails`).value = '';
+      document.getElementById(`${prefix}ComplaintCard`).classList.add('d-none');
+
+      showSideToast('✅ تم تسجيل الشكوى', `تم حفظ الشكوى رقم <strong>${res.complaintId}</strong> بنجاح`, 'success');
+      if (res.dashboard) applyDashboardPayload(res.dashboard);
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ أثناء حفظ الشكوى: ' + e.message);
+    }
+  }
+
+  async function saveComplaintResolution(row, prefix, btn) {
+    const statusSel = document.getElementById(`${prefix}_cmpStatus_${row}`);
+    const noteInp = document.getElementById(`${prefix}_cmpNote_${row}`);
+    if (!statusSel) return;
+
+    const newStatus = statusSel.value;
+    const note = noteInp ? noteInp.value.trim() : '';
+    const restoreBtn = setBtnLoading(btn, '⏳ جاري الحفظ...');
+
+    try {
+      await callServerApi('updateComplaintStatus', row, newStatus, note);
+      const target = (globalData.complaints || []).find(c => c.row === row);
+      if (target) {
+        target.status = newStatus;
+        target.resolution = note;
+        target.updatedAt = nowFormattedClient();
+      }
+      restoreBtn();
+      showSideToast('💾 تم تحديث الشكوى', `تم تحديث حالة الشكوى إلى: <strong>${newStatus}</strong>`, 'success');
+      refreshAll(true);
+    } catch (e) {
+      restoreBtn();
+      alert('حدث خطأ: ' + e.message);
+    }
+  }
+
+  function nowFormattedClient() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+  }
+
+  function renderComplaintsBoard(mountId, periodFilter, branchFilter, prefix) {
+    const mount = document.getElementById(mountId);
+    if (!mount) return;
+
+    const list = (globalData.complaints || []).filter(c => {
+      if (branchFilter && branchFilter !== 'ALL' && c.branch !== branchFilter) return false;
+      if (!matchesPeriodFilter(c.createdAt, periodFilter)) return false;
+      return true;
+    });
+
+    if (!list.length) {
+      mount.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد شكاوى مسجلة في هذه الفترة 🎉</div>';
+      return;
+    }
+
+    mount.innerHTML = list.map(c => {
+      let badgeCls = 'bg-danger';
+      if (c.status === 'قيد المتابعة') badgeCls = 'bg-warning text-dark';
+      else if (c.status === 'تم الحل') badgeCls = 'bg-success';
+
+      return `
+        <div class="card p-3 ${c.status !== 'تم الحل' ? 'border-danger border-2' : ''}">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+            <div>
+              <span class="badge bg-dark">${c.id}</span>
+              <span class="badge bg-primary">${c.branch}</span>
+              <span class="badge bg-secondary">${c.type}</span>
+              ${c.orderId && c.orderId !== '-' ? `<span class="badge bg-info text-dark">أوردر: ${c.orderId}</span>` : ''}
+            </div>
+            <span class="status-pill ${badgeCls}">${c.status}</span>
+          </div>
+          <div class="fw-bold mb-1">${c.customer} — <a href="tel:${c.phone}" class="text-info">${c.phone}</a> <small class="opacity-75 ms-2">🕒 ${c.createdAt}</small></div>
+          <div class="info-surface small mb-2">
+            <strong>تفاصيل الشكوى:</strong> ${c.details}
+          </div>
+          <div class="row g-2 align-items-center">
+            <div class="col-md-3">
+              <select class="form-select form-select-sm fw-bold" id="${prefix}_cmpStatus_${c.row}">
+                <option value="جديدة" ${c.status === 'جديدة' ? 'selected' : ''}>🔴 جديدة</option>
+                <option value="قيد المتابعة" ${c.status === 'قيد المتابعة' ? 'selected' : ''}>🟡 قيد المتابعة</option>
+                <option value="تم الحل" ${c.status === 'تم الحل' ? 'selected' : ''}>🟢 تم الحل</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <input type="text" class="form-control form-control-sm" id="${prefix}_cmpNote_${c.row}" value="${c.resolution || ''}" placeholder="اكتب إجراء الحل أو ملاحظة المتابعة...">
+            </div>
+            <div class="col-md-3">
+              <button class="btn btn-aladdin btn-sm w-100" onclick="saveComplaintResolution(${c.row}, '${prefix}', this)">💾 حفظ التحديث</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ==========================================
+  // شاشة متابعة الأوردرات الشاملة للكول سنتر
+  // ==========================================
+  function activateCcSubTab(btnId) {
+    const btn = document.getElementById(btnId);
+    if (btn) btn.click();
+  }
+
+  function openCallcenterKpiTab() {
+    activateCcSubTab('ccTabKpiBtn');
+    renderCrmInsights(
+      'ccKpiMount',
+      document.getElementById('ccPeriodFilter').value,
+      document.getElementById('ccFilterBranch').value
+    );
+  }
+
+  function renderOrderCardItem(o, mode) {
+    const openMins = getOrderOpenMinutes(o);
+    const lateFlag = isOrderLate(o);
+
+    let statusBadgeColor = 'bg-warning text-dark';
+    if (o.status === 'مكتمل - عاد للفرع') statusBadgeColor = 'bg-success text-white';
+    else if (o.status === 'ملغي') statusBadgeColor = 'bg-danger text-white';
+    else if (o.status.includes('تم التوصيل')) statusBadgeColor = 'bg-info text-dark';
+    else if (o.status.includes('خرج للتوصيل')) statusBadgeColor = 'bg-primary text-white';
+    else if (o.status === 'جديد - بانتظار الصيدلي') statusBadgeColor = 'bg-danger text-white';
+
+    let etaDisplay = '';
+    if (o.status.includes('في الطريق للفرع') && o.etaToBranch) {
+      etaDisplay = `⏱️ متوقع وصوله للفرع خلال: <strong>${o.etaToBranch} دقيقة</strong>`;
+    } else if (o.status.includes('خرج للتوصيل') && o.etaToCustomer) {
+      etaDisplay = `⏱️ متوقع وصوله للعميل خلال: <strong>${o.etaToCustomer} دقيقة</strong> (خرج ${o.pickupTime})`;
+    } else if (o.status.includes('تم التوصيل') || o.status === 'مكتمل - عاد للفرع') {
+      etaDisplay = o.deliveredTime ? `✅ تم التسليم للعميل الساعة <strong>${o.deliveredTime}</strong>` : '';
+    }
+
+    const selectedDrvInfo = o.driverName ? (globalData.drivers || []).find(d => d.name === o.driverName) : null;
+
+    const driverTrackingHtml = o.driverName ? `
+      <div class="tracking-box mb-2">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+          <span>🛵 الطيار: <strong>${o.driverName}</strong></span>
+          <div class="d-flex gap-1">
+            ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-sm btn-success py-0 px-2 fw-bold">📞 ${selectedDrvInfo.phone}</a>` : ''}
+            ${o.driverLiveGps ? `<a href="${o.driverLiveGps}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2 fw-bold">📍 موقع الطيار</a>` : ''}
+          </div>
+        </div>
+        ${etaDisplay ? `<div class="mt-1">${etaDisplay}</div>` : ''}
+        ${o.deliveredGps ? `<div class="mt-1"><a href="${o.deliveredGps}" target="_blank" class="text-success fw-bold text-decoration-none">📌 موقع التسليم الفعلي للعميل</a></div>` : ''}
+        ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
+      </div>
+    ` : '';
+
+    let pharmaControlsHtml = '';
+    if (mode === 'pharmacist') {
+      const availDrivers = (globalData.drivers || []).filter(d => d.status.includes('متاح'));
+      const driverSelectorHtml = (o.status === 'جاهز - بانتظار طيار') ? `
+        <div class="info-surface border border-warning mt-2">
+          <label class="small fw-bold text-warning mb-1">🛵 اختر طيار من المتاحين للاتصال به:</label>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForOrder(${o.row}, this.value)">
+              <option value="">-- اختر الطيار المتاح --</option>
+              ${availDrivers.map(d => `<option value="${d.name}" ${o.driverName === d.name ? 'selected' : ''}>${d.name} (${d.branch})</option>`).join('')}
+              ${o.driverName && !availDrivers.some(d => d.name === o.driverName) ? `<option value="${o.driverName}" selected>${o.driverName}</option>` : ''}
+            </select>
+            ${selectedDrvInfo && selectedDrvInfo.phone ? `
+              <a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm fw-bold">📞 اتصال (${selectedDrvInfo.phone})</a>
+            ` : (o.driverName ? `<span class="badge bg-secondary">لا يوجد رقم مسجل</span>` : '')}
+          </div>
+        </div>
+      ` : '';
+
+      pharmaControlsHtml = `
+        <div class="border-top pt-2 mt-2">
+          <div class="d-flex gap-2">
+            ${o.status === 'جديد - بانتظار الصيدلي' ? `
+              <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept', this)">👍 Accept (بدء التجهيز)</button>
+            ` : ''}
+            ${o.status === 'قيد التجهيز بالصيدلية' ? `
+              <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready', this)">✅ الأوردر جاهز للتسليم</button>
+            ` : ''}
+            <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel', this)">إلغاء</button>
+          </div>
+          ${driverSelectorHtml}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card p-3 ${lateFlag ? 'late-order-card' : (o.status === 'جديد - بانتظار الصيدلي' ? 'border border-danger border-2' : '')}">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+          <div>
+            <span class="badge bg-dark">${o.id}</span>
+            <span class="badge bg-primary">${o.branch}</span>
+            ${lateFlag ? `<span class="badge bg-warning text-dark">⏰ متأخر (${openMins} دقيقة)</span>` : ''}
+            <small class="opacity-75 ms-1">🕒 ${o.createdAt}</small>
+          </div>
+          <span class="status-pill ${statusBadgeColor}">${o.status}</span>
+        </div>
+        <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></h6>
+        <p class="small opacity-75 mb-1">📍 ${o.address}</p>
+        <div class="info-surface small mb-2">
+          <strong class="text-success fs-6">💰 قيمة الأوردر: ${o.total} ج.م</strong>
+          ${o.items && o.items !== '-' ? `<br><strong>ملاحظات:</strong> ${o.items}` : ''}
+        </div>
+        <div class="small opacity-75 mb-2">
+          ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${o.pharmaAcceptTime} | ` : ''}
+          ${o.pharmaReadyTime ? `📦 جاهز: ${o.pharmaReadyTime} | ` : ''}
+          ${o.actualReturnTime ? `🏁 عودة للفرع: ${o.actualReturnTime}` : ''}
+        </div>
+        ${driverTrackingHtml}
+        ${pharmaControlsHtml}
+      </div>
+    `;
+  }
+
+  function renderCallcenterTrackingBoard() {
+    const period = document.getElementById('ccPeriodFilter')?.value || 'ALL';
+    const branch = document.getElementById('ccFilterBranch')?.value || 'ALL';
+
+    const scopedOrders = (globalData.orders || []).filter(o => {
+      if (branch !== 'ALL' && o.branch !== branch) return false;
+      if (!matchesPeriodFilter(o.createdAt, period)) return false;
+      return true;
+    });
+
+    const openOrders = scopedOrders.filter(o => isOrderOpen(o));
+    const lateOrders = scopedOrders.filter(o => isOrderLate(o));
+    const completedOrders = scopedOrders.filter(o => o.status === 'مكتمل - عاد للفرع');
+    const canceledOrders = scopedOrders.filter(o => o.status === 'ملغي');
+
+    const scopedComplaints = (globalData.complaints || []).filter(c => {
+      if (branch !== 'ALL' && c.branch !== branch) return false;
+      if (!matchesPeriodFilter(c.createdAt, period)) return false;
+      return true;
+    });
+
+    document.getElementById('ccStatTotal').innerText = scopedOrders.length;
+    document.getElementById('ccStatOpen').innerText = openOrders.length;
+    document.getElementById('ccStatLate').innerText = lateOrders.length;
+    document.getElementById('ccStatCompleted').innerText = completedOrders.length;
+    document.getElementById('ccStatCanceled').innerText = canceledOrders.length;
+    document.getElementById('ccStatComplaints').innerText = scopedComplaints.length;
+
+    document.getElementById('ccBadgeOpen').innerText = openOrders.length;
+    document.getElementById('ccBadgeLate').innerText = lateOrders.length;
+    document.getElementById('ccBadgeCompleted').innerText = completedOrders.length;
+    document.getElementById('ccBadgeCanceled').innerText = canceledOrders.length;
+    document.getElementById('ccBadgeComplaints').innerText = scopedComplaints.length;
+
+    const renderGroup = (containerId, list, emptyMsg) => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!list.length) {
+        el.innerHTML = `<div class="card p-4 text-center opacity-75">${emptyMsg}</div>`;
+        return;
+      }
+      el.innerHTML = list.map(o => renderOrderCardItem(o, 'readonly')).join('');
+    };
+
+    renderGroup('ccOpenOrdersContainer', openOrders, 'لا توجد أوردرات مفتوحة في هذه الفترة 🎉');
+    renderGroup('ccLateOrdersContainer', lateOrders, 'ممتاز! لا توجد أوردرات متأخرة أكثر من 30 دقيقة ✅');
+    renderGroup('ccCompletedOrdersContainer', completedOrders, 'لا توجد أوردرات مكتملة في هذه الفترة');
+    renderGroup('ccCanceledOrdersContainer', canceledOrders, 'لا توجد أوردرات ملغية في هذه الفترة');
+
+    renderComplaintsBoard('ccComplaintsContainer', period, branch, 'cc');
+
+    if (document.getElementById('ccKpiDetailPane')?.classList.contains('active')) {
+      renderCrmInsights('ccKpiMount', period, branch);
+    }
+  }
+
+  // ==========================================
+  // لوحة المؤشرات وتحليل العملاء (VIP / أوفياء / جدد)
+  // ==========================================
+  function buildCustomerAnalytics(period, branch) {
+    const allValidOrders = (globalData.orders || []).filter(o => o.status !== 'ملغي');
+    const scopedOrders = allValidOrders.filter(o => {
+      if (branch !== 'ALL' && o.branch !== branch) return false;
+      if (!matchesPeriodFilter(o.createdAt, period)) return false;
+      return true;
+    });
+
+    // حساب أول طلب على الإطلاق لكل عميل لتحديد العملاء الجدد
+    const firstOrderDateByPhone = new Map();
+    allValidOrders.forEach(o => {
+      const key = String(o.phone || o.customer || '').trim();
+      if (!key) return;
+      const d = String(o.createdAt || '');
+      if (!firstOrderDateByPhone.has(key) || d < firstOrderDateByPhone.get(key)) {
+        firstOrderDateByPhone.set(key, d);
+      }
+    });
+
+    const custMap = new Map();
+    scopedOrders.forEach(o => {
+      const key = String(o.phone || o.customer || '').trim();
+      if (!key) return;
+      if (!custMap.has(key)) {
+        custMap.set(key, {
+          phone: o.phone || '-',
+          name: o.customer || 'عميل',
+          branch: o.branch || '-',
+          ordersCount: 0,
+          totalSpent: 0,
+          lastOrderDate: o.createdAt || '',
+          firstEverDate: firstOrderDateByPhone.get(key) || o.createdAt || ''
+        });
+      }
+      const c = custMap.get(key);
+      c.ordersCount += 1;
+      c.totalSpent += (Number(o.total) || 0);
+      if ((o.createdAt || '') > c.lastOrderDate) {
+        c.lastOrderDate = o.createdAt;
+        c.name = o.customer || c.name;
+        c.branch = o.branch || c.branch;
+      }
+    });
+
+    const customersArr = Array.from(custMap.values());
+
+    // العملاء المميزون VIP: الأعلى إنفاقاً
+    const vipCustomers = [...customersArr]
+      .sort((a, b) => b.totalSpent - a.totalSpent)
+      .slice(0, 10);
+
+    // العملاء الأوفياء: الأكثر تكراراً للطلبات (طلبين فأكثر، مرتبين بعدد الأوردرات ثم الإنفاق)
+    const loyalCustomers = [...customersArr]
+      .filter(c => c.ordersCount >= 2)
+      .sort((a, b) => (b.ordersCount - a.ordersCount) || (b.totalSpent - a.totalSpent))
+      .slice(0, 10);
+
+    // العملاء الجدد: أول طلب لهم وقع ضمن الفترة المختارة
+    const newCustomers = [...customersArr]
+      .filter(c => period === 'ALL' ? c.ordersCount === 1 : matchesPeriodFilter(c.firstEverDate, period))
+      .sort((a, b) => b.firstEverDate.localeCompare(a.firstEverDate))
+      .slice(0, 15);
+
+    return {
+      scopedOrders,
+      vipCustomers,
+      loyalCustomers,
+      newCustomers,
+      uniqueCustomersCount: customersArr.length
+    };
+  }
+
+  function renderCrmInsights(mountId, period = 'ALL', branch = 'ALL') {
+    const mount = document.getElementById(mountId);
+    if (!mount) return;
+
+    const { scopedOrders, vipCustomers, loyalCustomers, newCustomers, uniqueCustomersCount } = buildCustomerAnalytics(period, branch);
+
+    const allOrdersInScope = (globalData.orders || []).filter(o => {
+      if (branch !== 'ALL' && o.branch !== branch) return false;
+      if (!matchesPeriodFilter(o.createdAt, period)) return false;
+      return true;
+    });
+
+    const openCnt = allOrdersInScope.filter(o => isOrderOpen(o)).length;
+    const lateCnt = allOrdersInScope.filter(o => isOrderLate(o)).length;
+    const compCnt = allOrdersInScope.filter(o => o.status === 'مكتمل - عاد للفرع').length;
+    const cancCnt = allOrdersInScope.filter(o => o.status === 'ملغي').length;
+    const totalSales = scopedOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const avgBasket = scopedOrders.length ? (totalSales / scopedOrders.length) : 0;
+
+    const scopedComplaints = (globalData.complaints || []).filter(c => {
+      if (branch !== 'ALL' && c.branch !== branch) return false;
+      if (!matchesPeriodFilter(c.createdAt, period)) return false;
+      return true;
+    });
+    const openComplaints = scopedComplaints.filter(c => c.status !== 'تم الحل').length;
+
+    mount.innerHTML = `
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card">
+            <div class="kpi-val">${allOrdersInScope.length}</div>
+            <div class="kpi-lbl">إجمالي الأوردرات</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card" style="border-top-color:#10b981;">
+            <div class="kpi-val text-success">${totalSales.toLocaleString('en-US')} ج.م</div>
+            <div class="kpi-lbl">إجمالي المبيعات</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card" style="border-top-color:#0dcaf0;">
+            <div class="kpi-val text-info">${Math.round(avgBasket)} ج.م</div>
+            <div class="kpi-lbl">متوسط قيمة الأوردر</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card" style="border-top-color:#f59e0b;">
+            <div class="kpi-val text-warning">${lateCnt} / ${openCnt}</div>
+            <div class="kpi-lbl">متأخرة / مفتوحة</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card" style="border-top-color:#8b5cf6;">
+            <div class="kpi-val" style="color:#a78bfa;">${uniqueCustomersCount}</div>
+            <div class="kpi-lbl">العملاء النشطون</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="card kpi-card" style="border-top-color:#ef4444;">
+            <div class="kpi-val text-danger">${openComplaints} / ${scopedComplaints.length}</div>
+            <div class="kpi-lbl">شكاوى مفتوحة / إجمالي</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- 1. العملاء المميزون VIP -->
+        <div class="col-lg-4">
+          <div class="card p-3 h-100 border-warning">
+            <h6 class="fw-bold text-warning mb-2">⭐ أكثر العملاء المميزين (VIP - الأعلى إنفاقاً)</h6>
+            <div class="table-responsive">
+              <table class="table table-sm admin-table mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>العميل</th>
+                    <th>الأوردرات</th>
+                    <th>الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${vipCustomers.length ? vipCustomers.map((c, idx) => `
+                    <tr>
+                      <td class="fw-bold">${idx + 1}</td>
+                      <td>
+                        <div class="fw-bold">${c.name}</div>
+                        <small class="text-info">${c.phone}</small>
+                      </td>
+                      <td><span class="badge bg-primary">${c.ordersCount}</span></td>
+                      <td class="fw-bold text-success">${c.totalSpent.toLocaleString('en-US')} ج.م</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" class="text-center opacity-75 py-3">لا توجد بيانات</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. العملاء الأوفياء -->
+        <div class="col-lg-4">
+          <div class="card p-3 h-100 border-info">
+            <h6 class="fw-bold text-info mb-2">💎 العملاء الأوفياء (الأكثر تكراراً للطلب)</h6>
+            <div class="table-responsive">
+              <table class="table table-sm admin-table mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>العميل</th>
+                    <th>مرات الطلب</th>
+                    <th>الإنفاق</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${loyalCustomers.length ? loyalCustomers.map((c, idx) => `
+                    <tr>
+                      <td class="fw-bold">${idx + 1}</td>
+                      <td>
+                        <div class="fw-bold">${c.name}</div>
+                        <small class="text-info">${c.phone}</small>
+                      </td>
+                      <td><span class="badge bg-info text-dark fs-6">${c.ordersCount}</span></td>
+                      <td class="fw-bold text-success">${c.totalSpent.toLocaleString('en-US')} ج.م</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" class="text-center opacity-75 py-3">لا يوجد عملاء متكررون في هذه الفترة</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. العملاء الجدد -->
+        <div class="col-lg-4">
+          <div class="card p-3 h-100 border-success">
+            <h6 class="fw-bold text-success mb-2">🆕 العملاء الجدد (${newCustomers.length})</h6>
+            <div class="table-responsive">
+              <table class="table table-sm admin-table mb-0">
+                <thead>
+                  <tr>
+                    <th>العميل</th>
+                    <th>الفرع</th>
+                    <th>أول طلب</th>
+                    <th>القيمة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${newCustomers.length ? newCustomers.map(c => `
+                    <tr>
+                      <td>
+                        <div class="fw-bold">${c.name}</div>
+                        <small class="text-info">${c.phone}</small>
+                      </td>
+                      <td><span class="badge bg-primary">${c.branch}</span></td>
+                      <td><small>${(c.firstEverDate || '').split(' ')[0]}</small></td>
+                      <td class="fw-bold text-success">${c.totalSpent.toLocaleString('en-US')} ج.م</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" class="text-center opacity-75 py-3">لا يوجد عملاء جدد في هذه الفترة</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // واجهة CRM المستقلة
+  // ==========================================
+  function renderCrmStandaloneView() {
+    const period = document.getElementById('crmPeriodFilter')?.value || 'ALL';
+    const branch = document.getElementById('crmBranchFilter')?.value || 'ALL';
+
+    const scopedOrders = (globalData.orders || []).filter(o => {
+      if (branch !== 'ALL' && o.branch !== branch) return false;
+      if (!matchesPeriodFilter(o.createdAt, period)) return false;
+      return true;
+    });
+
+    const scopedComplaints = (globalData.complaints || []).filter(c => {
+      if (branch !== 'ALL' && c.branch !== branch) return false;
+      if (!matchesPeriodFilter(c.createdAt, period)) return false;
+      return true;
+    });
+
+    document.getElementById('crmCmpTabCount').innerText = scopedComplaints.length;
+    document.getElementById('crmOrdTabCount').innerText = scopedOrders.length;
+
+    renderCrmInsights('crmStandaloneKpiMount', period, branch);
+    renderComplaintsBoard('crmStandaloneComplaintsMount', period, branch, 'crm');
+
+    const ordMount = document.getElementById('crmStandaloneOrdersMount');
+    if (ordMount) {
+      ordMount.innerHTML = scopedOrders.length
+        ? scopedOrders.map(o => renderOrderCardItem(o, 'readonly')).join('')
+        : '<div class="card p-4 text-center opacity-75">لا توجد أوردرات في هذه الفترة</div>';
+    }
+  }
+
+  function renderAdminCrmTab() {
+    const period = document.getElementById('admCrmPeriod')?.value || 'ALL';
+    const branch = document.getElementById('admCrmBranch')?.value || 'ALL';
+    renderCrmInsights('adminCrmInsightsMount', period, branch);
+    renderComplaintsBoard('adminCrmComplaintsMount', period, branch, 'adm');
   }
 
   // ==========================================
@@ -1471,8 +2588,9 @@
   function renderDriverTransfers() {
     const container = document.getElementById('driverTransfersContainer');
     const relevant = (globalData.transfers || []).filter(t =>
-      t.driverName === currentUser.name ||
-      (!t.driverName && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'))
+      t.status !== 'مكتمل - عاد للفرع' && t.status !== 'ملغي' &&
+      (t.driverName === currentUser.name ||
+      (!t.driverName && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة')))
     );
 
     if (!relevant.length) {
@@ -1679,8 +2797,8 @@
     if (!currentUser) return;
     if (!force && isActionBusy) return;
     try {
-      const includeAll = (currentUser.role === 'admin' || currentUser.role === 'supervisor');
-      const needCustomers = (currentUser.role === 'callcenter' || !(globalData.customers || []).length);
+      const includeAll = ['admin', 'supervisor', 'callcenter', 'crm'].includes(currentUser.role);
+      const needCustomers = (['callcenter', 'crm', 'admin'].includes(currentUser.role) || !(globalData.customers || []).length);
       const data = await callServerApi('getDashboardData', includeAll, needCustomers);
       if (!force && isActionBusy) return;
       applyDashboardPayload(data);
@@ -1703,9 +2821,14 @@
     populateDriversLists(globalData.drivers || []);
     updateCustomersBadge();
     evaluateAlarmCondition(globalData.orders || [], globalData.transfers || []);
+    checkAndTriggerSideToasts(globalData.orders || [], globalData.complaints || []);
+
+    const openComplaintsCount = (globalData.complaints || []).filter(c => c.status !== 'تم الحل').length;
+    const admCmpBadge = document.getElementById('adminComplaintsTabBadge');
+    if (admCmpBadge) admCmpBadge.innerText = openComplaintsCount;
 
     if (currentUser.role === 'callcenter') {
-      renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
+      renderCallcenterTrackingBoard();
     } else if (currentUser.role === 'pharmacist') {
       renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
       renderPharmaTransfers();
@@ -1721,9 +2844,14 @@
       if (document.getElementById('supMonthlyReportPane').classList.contains('active')) {
         renderMonthlyDriverPerformance('sup');
       }
+    } else if (currentUser.role === 'crm') {
+      renderCrmStandaloneView();
     } else if (currentUser.role === 'admin') {
       applyAdminFilters();
       applyAdminTransferFilters();
+      if (document.getElementById('adminCrmKpiPane').classList.contains('active')) {
+        renderAdminCrmTab();
+      }
       if (document.getElementById('adminMonthlyDriversPane').classList.contains('active')) {
         renderMonthlyDriverPerformance('adm');
       }
@@ -1765,105 +2893,14 @@
   function renderOrdersList(containerId, branchFilter, mode) {
     const container = document.getElementById(containerId);
     let list = branchFilter === 'ALL' ? (globalData.orders || []) : (globalData.orders || []).filter(o => o.branch === branchFilter);
-    list = list.filter(o => o.status !== 'مكتمل - عاد للفرع' && o.status !== 'ملغي');
+    list = list.filter(o => isOrderOpen(o));
     
     if (!list.length) {
       container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات جارية حالياً 🎉</div>';
       return;
     }
 
-    container.innerHTML = list.map(o => {
-      let statusBadgeColor = 'bg-warning text-dark';
-      if (o.status.includes('تم التوصيل')) statusBadgeColor = 'bg-success text-white';
-      else if (o.status.includes('خرج للتوصيل')) statusBadgeColor = 'bg-primary text-white';
-      else if (o.status === 'جديد - بانتظار الصيدلي') statusBadgeColor = 'bg-danger text-white';
-
-      let etaDisplay = '';
-      if (o.status.includes('في الطريق للفرع') && o.etaToBranch) {
-        etaDisplay = `⏱️ متوقع وصوله للفرع خلال: <strong>${o.etaToBranch} دقيقة</strong>`;
-      } else if (o.status.includes('خرج للتوصيل') && o.etaToCustomer) {
-        etaDisplay = `⏱️ متوقع وصوله للعميل خلال: <strong>${o.etaToCustomer} دقيقة</strong> (خرج ${o.pickupTime})`;
-      } else if (o.status.includes('تم التوصيل')) {
-        etaDisplay = `✅ تم التسليم للعميل الساعة <strong>${o.deliveredTime}</strong>`;
-      }
-
-      const selectedDrvInfo = o.driverName ? (globalData.drivers || []).find(d => d.name === o.driverName) : null;
-
-      const driverTrackingHtml = o.driverName ? `
-        <div class="tracking-box mb-2">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <span>🛵 الطيار: <strong>${o.driverName}</strong></span>
-            <div class="d-flex gap-1">
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `<a href="tel:${selectedDrvInfo.phone}" class="btn btn-sm btn-success py-0 px-2 fw-bold">📞 ${selectedDrvInfo.phone}</a>` : ''}
-              ${o.driverLiveGps ? `<a href="${o.driverLiveGps}" target="_blank" class="btn btn-sm btn-outline-info py-0 px-2 fw-bold">📍 موقع الطيار</a>` : ''}
-            </div>
-          </div>
-          ${etaDisplay ? `<div class="mt-1">${etaDisplay}</div>` : ''}
-          ${o.deliveredGps ? `<div class="mt-1"><a href="${o.deliveredGps}" target="_blank" class="text-success fw-bold text-decoration-none">📌 موقع التسليم الفعلي للعميل</a></div>` : ''}
-          ${o.delayNote ? `<div class="delay-alert">${o.delayNote}</div>` : ''}
-        </div>
-      ` : '';
-
-      let pharmaControlsHtml = '';
-      if (mode === 'pharmacist') {
-        const availDrivers = (globalData.drivers || []).filter(d => d.status.includes('متاح'));
-        const driverSelectorHtml = (o.status === 'جاهز - بانتظار طيار') ? `
-          <div class="info-surface border border-warning mt-2">
-            <label class="small fw-bold text-warning mb-1">🛵 اختر طيار من المتاحين للاتصال به:</label>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <select class="form-select form-select-sm fw-bold" style="max-width: 230px;" onchange="onSelectDriverForOrder(${o.row}, this.value)">
-                <option value="">-- اختر الطيار المتاح --</option>
-                ${availDrivers.map(d => `<option value="${d.name}" ${o.driverName === d.name ? 'selected' : ''}>${d.name} (${d.branch})</option>`).join('')}
-                ${o.driverName && !availDrivers.some(d => d.name === o.driverName) ? `<option value="${o.driverName}" selected>${o.driverName}</option>` : ''}
-              </select>
-              ${selectedDrvInfo && selectedDrvInfo.phone ? `
-                <a href="tel:${selectedDrvInfo.phone}" class="btn btn-success btn-sm fw-bold">📞 اتصال (${selectedDrvInfo.phone})</a>
-              ` : (o.driverName ? `<span class="badge bg-secondary">لا يوجد رقم مسجل</span>` : '')}
-            </div>
-          </div>
-        ` : '';
-
-        pharmaControlsHtml = `
-          <div class="border-top pt-2 mt-2">
-            <div class="d-flex gap-2">
-              ${o.status === 'جديد - بانتظار الصيدلي' ? `
-                <button class="btn btn-aladdin btn-sm" onclick="doPharmaAction(${o.row}, 'accept', this)">👍 Accept (بدء التجهيز)</button>
-              ` : ''}
-              ${o.status === 'قيد التجهيز بالصيدلية' ? `
-                <button class="btn btn-success btn-sm" onclick="doPharmaAction(${o.row}, 'ready', this)">✅ الأوردر جاهز للتسليم</button>
-              ` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaAction(${o.row}, 'cancel', this)">إلغاء</button>
-            </div>
-            ${driverSelectorHtml}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="card p-3 ${o.status === 'جديد - بانتظار الصيدلي' ? 'border border-danger border-2' : ''}">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <span class="badge bg-dark">${o.id}</span>
-              <span class="badge bg-primary">${o.branch}</span>
-              <small class="opacity-75 ms-1">🕒 ${o.createdAt}</small>
-            </div>
-            <span class="status-pill ${statusBadgeColor}">${o.status}</span>
-          </div>
-          <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></h6>
-          <p class="small opacity-75 mb-1">📍 ${o.address}</p>
-          <div class="info-surface small mb-2">
-            <strong class="text-success fs-6">💰 قيمة الأوردر: ${o.total} ج.م</strong>
-            ${o.items && o.items !== '-' ? `<br><strong>ملاحظات:</strong> ${o.items}` : ''}
-          </div>
-          <div class="small opacity-75 mb-2">
-            ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${o.pharmaAcceptTime} | ` : ''}
-            ${o.pharmaReadyTime ? `📦 جاهز: ${o.pharmaReadyTime}` : ''}
-          </div>
-          ${driverTrackingHtml}
-          ${pharmaControlsHtml}
-        </div>
-      `;
-    }).join('');
+    container.innerHTML = list.map(o => renderOrderCardItem(o, mode)).join('');
   }
 
   async function onSelectDriverForOrder(row, driverName) {
@@ -1906,7 +2943,7 @@
   function renderDriverOrders() {
     const container = document.getElementById('driverOrdersContainer');
     const relevantOrders = (globalData.orders || []).filter(o => 
-      o.status !== 'مكتمل - عاد للفرع' && o.status !== 'ملغي' &&
+      isOrderOpen(o) &&
       (o.driverName === currentUser.name || (!o.driverName && (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية')))
     );
 
@@ -2352,6 +3389,31 @@
   // ==========================================
   // دوال واجهة الإدارة: 1) أوردرات العملاء
   // ==========================================
+  function applyAdminQuickPeriod(period) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+
+    if (period === 'ALL') {
+      document.getElementById('admDateFrom').value = '';
+      document.getElementById('admDateTo').value = '';
+    } else if (period === 'TODAY') {
+      document.getElementById('admDateFrom').value = todayStr;
+      document.getElementById('admDateTo').value = todayStr;
+    } else if (period === 'WEEK') {
+      const past = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const pStr = `${past.getFullYear()}-${String(past.getMonth()+1).padStart(2,'0')}-${String(past.getDate()).padStart(2,'0')}`;
+      document.getElementById('admDateFrom').value = pStr;
+      document.getElementById('admDateTo').value = todayStr;
+    } else if (period === 'MONTH') {
+      document.getElementById('admDateFrom').value = `${yyyy}-${mm}-01`;
+      document.getElementById('admDateTo').value = todayStr;
+    }
+    applyAdminFilters();
+  }
+
   function applyAdminFilters() {
     const branch = document.getElementById('admBranch').value;
     const driver = document.getElementById('admDriver').value;
@@ -2366,7 +3428,8 @@
       
       if (statusFilter === 'COMPLETED' && o.status !== 'مكتمل - عاد للفرع') return false;
       if (statusFilter === 'CANCELED' && o.status !== 'ملغي') return false;
-      if (statusFilter === 'ACTIVE' && (o.status === 'مكتمل - عاد للفرع' || o.status === 'ملغي')) return false;
+      if (statusFilter === 'ACTIVE' && !isOrderOpen(o)) return false;
+      if (statusFilter === 'LATE' && !isOrderLate(o)) return false;
 
       if (dateFrom || dateTo) {
         const orderDatePart = o.createdAt.split(' ')[0];
@@ -2385,6 +3448,7 @@
   }
 
   function resetAdminFilters() {
+    document.getElementById('admQuickPeriod').value = 'ALL';
     document.getElementById('admBranch').value = 'ALL';
     document.getElementById('admDriver').value = 'ALL';
     document.getElementById('admStatus').value = 'ALL';
@@ -2398,43 +3462,50 @@
     const totalCount = filteredAdminOrders.length;
     const totalSales = filteredAdminOrders.reduce((acc, o) => acc + (o.status !== 'ملغي' ? o.total : 0), 0);
     const completedCount = filteredAdminOrders.filter(o => o.status === 'مكتمل - عاد للفرع').length;
+    const lateCount = filteredAdminOrders.filter(o => isOrderLate(o)).length;
+    const canceledCount = filteredAdminOrders.filter(o => o.status === 'ملغي').length;
     const activeDriversCount = (globalData.drivers || []).filter(d => d.status !== 'خارج الخدمة').length;
 
     document.getElementById('adminOrdersTabBadge').innerText = totalCount;
     document.getElementById('kpiTotalOrders').innerText = totalCount;
     document.getElementById('kpiTotalSales').innerText = totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ج.م';
     document.getElementById('kpiCompletedOrders').innerText = completedCount;
+    document.getElementById('kpiLateOrders').innerText = lateCount;
+    document.getElementById('kpiCanceledOrders').innerText = canceledCount;
     document.getElementById('kpiActiveDrivers').innerText = activeDriversCount;
 
     const tbody = document.getElementById('adminTableBody');
     if (!filteredAdminOrders.length) {
-      tbody.innerHTML = '<tr><td colspan="19" class="text-center opacity-75 py-4">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="18" class="text-center opacity-75 py-4">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>';
       return;
     }
 
-    tbody.innerHTML = filteredAdminOrders.map(o => `
-      <tr>
-        <td class="fw-bold">${o.id}</td>
-        <td style="white-space:nowrap;">${o.createdAt}</td>
-        <td><span class="badge bg-primary">${o.branch}</span></td>
-        <td>${o.customer}</td>
-        <td>${o.phone}</td>
-        <td>${o.address}</td>
-        <td><small>${o.items}</small></td>
-        <td class="fw-bold text-success">${o.total}</td>
-        <td><span class="badge ${o.status.includes('مكتمل') ? 'bg-success' : (o.status === 'ملغي' ? 'bg-danger' : 'bg-warning text-dark')}">${o.status}</span></td>
-        <td>${o.pharmaAcceptTime || '-'}</td>
-        <td>${o.pharmaReadyTime || '-'}</td>
-        <td class="fw-bold">${o.driverName || '-'}</td>
-        <td>${o.driverAcceptTime || '-'}</td>
-        <td>${o.driverAcceptGps ? `<a href="${o.driverAcceptGps}" target="_blank" class="btn btn-outline-info btn-sm py-0 px-2">📍 الموقع</a>` : '-'}</td>
-        <td>${o.pickupTime || '-'}</td>
-        <td>${o.deliveredTime || '-'}</td>
-        <td>${o.deliveredGps ? `<a href="${o.deliveredGps}" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2">📌 الموقع</a>` : '-'}</td>
-        <td>${o.actualReturnTime || '-'}</td>
-        <td class="text-danger small">${o.delayNote || '-'}</td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = filteredAdminOrders.map(o => {
+      const openMins = getOrderOpenMinutes(o);
+      const late = isOrderLate(o);
+      return `
+        <tr class="${late ? 'table-warning' : ''}">
+          <td class="fw-bold">${o.id}</td>
+          <td style="white-space:nowrap;">${o.createdAt}</td>
+          <td><span class="badge bg-primary">${o.branch}</span></td>
+          <td>${o.customer}</td>
+          <td>${o.phone}</td>
+          <td>${o.address}</td>
+          <td><small>${o.items}</small></td>
+          <td class="fw-bold text-success">${o.total}</td>
+          <td><span class="badge ${o.status.includes('مكتمل') ? 'bg-success' : (o.status === 'ملغي' ? 'bg-danger' : 'bg-warning text-dark')}">${o.status}</span></td>
+          <td>${isOrderOpen(o) ? (late ? `<span class="badge bg-danger">⏰ ${openMins} د</span>` : `${openMins} د`) : '-'}</td>
+          <td>${o.pharmaAcceptTime || '-'}</td>
+          <td>${o.pharmaReadyTime || '-'}</td>
+          <td class="fw-bold">${o.driverName || '-'}</td>
+          <td>${o.driverAcceptTime || '-'}</td>
+          <td>${o.pickupTime || '-'}</td>
+          <td>${o.deliveredTime || '-'}</td>
+          <td>${o.actualReturnTime || '-'}</td>
+          <td class="text-danger small">${o.delayNote || '-'}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function exportAdminToExcel() {
