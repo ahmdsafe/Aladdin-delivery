@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#0d47a1">
+  <meta name="theme-color" content="#0d47a1" id="themeColorMeta">
+  <meta name="color-scheme" content="dark light">
   <link rel="manifest" href="manifest.json">
   <title>دليفري صيدليات علاء الدين | 15171</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
@@ -20,6 +21,7 @@
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border-color: #26334d;
+      color-scheme: dark;
     }
 
     [data-theme="light"] {
@@ -29,6 +31,7 @@
       --text-main: #0f172a;
       --text-muted: #64748b;
       --border-color: #dbe3ee;
+      color-scheme: light;
     }
 
     body {
@@ -235,7 +238,7 @@
       font-size: 0.78rem;
       font-weight: 700;
     }
-    /* ===== v5.5: تبويبات العروض + التأخير ===== */
+    /* ===== v5.6: تبويبات العروض + التأخير ===== */
     .view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .view-group {
       display: flex; flex-direction: column; gap: 7px;
@@ -293,7 +296,7 @@
     .late-banner { background: rgba(211, 47, 47, 0.18); border: 2px solid var(--aladdin-red); color: #ff8a80; padding: 10px 12px; border-radius: 12px; font-weight: 800; margin-bottom: 10px; }
     [data-theme="light"] .late-banner { color: #b71c1c; }
     .big-action { font-size: 1rem; padding: 14px 10px; }
-    /* ===== v5.5: الهيدر في صف واحد ===== */
+    /* ===== v5.6: الهيدر في صف واحد ===== */
     .navbar .container-fluid { flex-wrap: wrap; column-gap: 6px; row-gap: 6px; justify-content: space-between; }
     .navbar .navbar-brand {
       flex: 0 1 auto;
@@ -340,7 +343,7 @@
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span><span class="brand-name">صيدليات علاء الدين</span><span class="ver-pill">v5.5</span></span>
+    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span><span class="brand-name">صيدليات علاء الدين</span><span class="ver-pill">v5.6</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light nav-ctl" id="themeToggleBtn" onclick="toggleTheme()" title="التبديل للنهاري" aria-label="التبديل للنهاري">☀️</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -377,7 +380,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.5</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.6</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -416,7 +419,7 @@
 
   <!-- 2. واجهة الكول سنتر -->
   <div id="callcenterView" class="d-none container">
-    <!-- v5.5: شاشة الكول سنتر بتفتح مقفولة — 3 أزرار -->
+    <!-- v5.6: شاشة الكول سنتر بتفتح مقفولة — 3 أزرار -->
     <div class="row g-2 mb-3">
       <div class="col-12 col-md-4"><button class="btn btn-aladdin big-action w-100" onclick="openCcForm('order')">➕ عمل أوردر جديد</button></div>
       <div class="col-12 col-md-4"><button class="btn btn-success big-action w-100" onclick="openCcForm('transfer')">🔄 طلب تحويلة لفرع</button></div>
@@ -424,7 +427,7 @@
       <div class="col-12 col-md-4"><button class="btn btn-warning big-action w-100" onclick="openCcForm('warehouse')">🏭 طلب تحويلة من مخزن</button></div>
     </div>
 
-    <!-- v5.5: تبويبات العرض + الفلتر الزمني -->
+    <!-- v5.6: تبويبات العرض + الفلتر الزمني -->
     <div class="card p-2 mb-2">
       <div class="view-tabs" id="ccViewTabs"></div>
       <div class="view-filters">
@@ -1380,7 +1383,7 @@
         <div id="adminComplaintsContainer"></div>
       </div>
 
-      <!-- تبويب 7: تقارير أداء الدليفرية (جديد v5.5) -->
+      <!-- تبويب 7: تقارير أداء الدليفرية (جديد v5.6) -->
       <div class="tab-pane fade" id="adminPerfPane">
     <div class="card p-3 mb-3">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
@@ -1517,12 +1520,24 @@
   document.documentElement.setAttribute('data-theme', savedTheme);
   updateThemeButtonLabel(savedTheme);
 
+  // شريط إشعارات الموبايل (الساعة والبطارية) بيلوّن من theme-color.
+  // لازم يفضل غامق في الثيمين عشان أيقونات النظام البيضا تبان.
+  const THEME_CHROME_COLORS = { dark: '#0d47a1', light: '#092c6c' };
+  function applyThemeChrome(theme) {
+    const isLight = (theme === 'light');
+    const meta = document.getElementById('themeColorMeta');
+    if (meta) meta.setAttribute('content', isLight ? THEME_CHROME_COLORS.light : THEME_CHROME_COLORS.dark);
+    document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+  }
+  applyThemeChrome(savedTheme);
+
   function toggleTheme() {
     const current = document.documentElement.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('aladdin_theme', next);
     updateThemeButtonLabel(next);
+    applyThemeChrome(next);
   }
 
   function updateThemeButtonLabel(theme) {
@@ -1839,7 +1854,7 @@
       ];
     }
 
-    // v5.5: الأوردر المتأخر بينبّه الفرع اللي عنده + الكول سنتر + CRM
+    // v5.6: الأوردر المتأخر بينبّه الفرع اللي عنده + الكول سنتر + CRM
     let lateScope = null;
     if (currentUser.role === 'pharmacist') lateScope = orders.filter(o => o.branch === currentUser.branch && orderIsLate(o));
     else if (currentUser.role === 'callcenter' || currentUser.role === 'crm') lateScope = orders.filter(o => orderIsLate(o));
@@ -1855,7 +1870,7 @@
           triggerLockScreenNotification('⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم');
         });
 
-      // v5.5: نفس التنبيه للتحويلات — المتأخرة اللي لسه مفتوحة، واللي اتسلّمت متأخرة
+      // v5.6: نفس التنبيه للتحويلات — المتأخرة اللي لسه مفتوحة، واللي اتسلّمت متأخرة
       let trScope = transfers.filter(t => !transferIsCancelled(t) && (transferIsLate(t) || transferIsCompletedLate(t)));
       if (currentUser.role === 'pharmacist') {
         const myBranch = currentUser.branch;
@@ -3073,11 +3088,11 @@
   }
 
   // ==========================================
-  // v5.5: التأخير (30 دقيقة) + تبويبات العرض + المدة
+  // v5.6: التأخير (30 دقيقة) + تبويبات العرض + المدة
   // ==========================================
   const LATE_MINUTES_CLIENT = 30;
 
-  // v5.5: التبويبات في مجموعتين، كل مجموعة بعنوانها بدل تكرار الكلمة في كل زرار
+  // v5.6: التبويبات في مجموعتين، كل مجموعة بعنوانها بدل تكرار الكلمة في كل زرار
   const VIEW_GROUPS = [
     {
       key: 'orders',
@@ -3167,7 +3182,8 @@
     if (range === 'all') return true;
     const start = rangeStartDate(range);
     const c = sheetDateTime(createdAt);
-    if (!c || !start) return false;
+    if (!start) return false;
+    if (!c) return true; // من غير تاريخ: مش بنقدر نحطها في مدة، فمش بنخبيها
     return c.getTime() >= start.getTime();
   }
 
@@ -3321,7 +3337,7 @@
   }
 
   // ==========================================
-  // v5.5: شاشة الكول سنتر بتفتح مقفولة (3 أزرار)
+  // v5.6: شاشة الكول سنتر بتفتح مقفولة (3 أزرار)
   // ==========================================
   function openCcForm(kind) {
     const formCol = document.getElementById('ccFormCol');
@@ -3410,7 +3426,7 @@
 
 
   // ==========================================
-  // v5.5: المخازن (دراز / المروة / بولي / المتحدة / آخر)
+  // v5.6: المخازن (دراز / المروة / بولي / المتحدة / آخر)
   // ==========================================
   function toggleWarehouseOther(selectId, inputId) {
     const sel = document.getElementById(selectId);
@@ -3470,7 +3486,7 @@
   }
 
   // ==========================================
-  // v5.5: البحث الذكي عن العميل في الشكاوى
+  // v5.6: البحث الذكي عن العميل في الشكاوى
   // ==========================================
   function handleComplaintCustomerSearch(rawQuery) {
     const q = String(rawQuery || '').trim();
@@ -3531,7 +3547,7 @@
   }
 
   // ==========================================
-  // v5.5: التحويلات المفتوحة والمتأخرة + الحضور + الإشعارات
+  // v5.6: التحويلات المفتوحة والمتأخرة + الحضور + الإشعارات
   // ==========================================
   // التحويلة بتخلص لما تتسلّم لفرع الاستلام (الرجوع للفرع مش جزء من مهمة التحويلة)
   const TRANSFER_DONE_STATUSES = ['تم تسليم التحويلة - في طريق العودة', 'مكتمل - عاد للفرع'];
@@ -3641,7 +3657,7 @@
   }
 
   // ==========================================
-  // v5.5: حضور الطيار — مفيش رن قبل الحضور
+  // v5.6: حضور الطيار — مفيش رن قبل الحضور
   // ==========================================
   function myDriverRow() {
     const name = currentUser ? currentUser.name : '';
@@ -3686,7 +3702,7 @@
   }
 
   // ==========================================
-  // v5.5: اسم الصيدلي في الفورمات + تحويلة لأوردر
+  // v5.6: اسم الصيدلي في الفورمات + تحويلة لأوردر
   // ==========================================
   function creatorValue(id) {
     const el = document.getElementById(id);
@@ -3725,7 +3741,7 @@
   }
 
   // ==========================================
-  // v5.5: زرار مينفعش يتضغط مرتين
+  // v5.6: زرار مينفعش يتضغط مرتين
   // ==========================================
   const MUTATING_ACTIONS = [
     'doPharmaAction', 'doPharmaTransferAction', 'doDriverOrderStep', 'doDriverTransferStep',
@@ -3755,7 +3771,7 @@
   }, true);
 
   // ==========================================
-  // v5.5: الإشعار يوديك على الشاشة بتاعته
+  // v5.6: الإشعار يوديك على الشاشة بتاعته
   // ==========================================
   function scrollToId(id) {
     const el = document.getElementById(id);
