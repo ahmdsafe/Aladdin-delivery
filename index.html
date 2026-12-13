@@ -235,8 +235,23 @@
       font-size: 0.78rem;
       font-weight: 700;
     }
-    /* ===== v5.4: تبويبات العروض + التأخير ===== */
+    /* ===== v5.5: تبويبات العروض + التأخير ===== */
     .view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .view-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .view-filters { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+    .view-filter { flex: 1 1 0; min-width: 0; }
+    .view-filter-lbl { display: block; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-bottom: 2px; }
+    .view-filter select { width: 100%; font-size: 0.85rem; padding: 7px 8px; border-radius: 10px; }
+    .view-group-head {
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      white-space: nowrap;
+      background: transparent;
+    }
     .view-tab {
       background-color: var(--bg-card); color: var(--text-main);
       border: 1px solid var(--border-color); border-radius: 12px;
@@ -251,36 +266,54 @@
     .late-banner { background: rgba(211, 47, 47, 0.18); border: 2px solid var(--aladdin-red); color: #ff8a80; padding: 10px 12px; border-radius: 12px; font-weight: 800; margin-bottom: 10px; }
     [data-theme="light"] .late-banner { color: #b71c1c; }
     .big-action { font-size: 1rem; padding: 14px 10px; }
-    /* ===== v5.4: توحيد حجم اسم الصفحة وأزرار الهيدر ===== */
-    .navbar .container-fluid { flex-wrap: wrap; row-gap: 8px; }
-    .navbar .container-fluid > .d-flex { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
-    .navbar #navUserControls { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 8px; justify-content: flex-end; }
-    .navbar .navbar-brand { font-size: 1.15rem; line-height: 1.35; }
-    .navbar .brand-pill { font-size: 1rem; padding: 3px 10px; }
-    .navbar .ver-pill { font-size: 0.95rem; padding: 3px 10px; }
+    /* ===== v5.5: الهيدر في صف واحد ===== */
+    .navbar .container-fluid { flex-wrap: wrap; column-gap: 6px; row-gap: 6px; justify-content: space-between; }
+    .navbar .navbar-brand {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 1rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      gap: 5px !important;
+    }
+    .navbar .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .navbar .ver-pill { font-size: 0.72rem; padding: 2px 6px; flex: 0 0 auto; }
+    .navbar .container-fluid > .d-flex { flex: 0 0 auto; flex-wrap: nowrap; column-gap: 6px; }
+    .navbar #navUserControls { flex: 0 0 auto; flex-wrap: nowrap; column-gap: 6px; }
     .navbar .nav-ctl {
-      font-size: 0.95rem;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
       font-weight: 800;
-      padding: 9px 13px;
-      min-height: 42px;
       border-radius: 12px;
-      line-height: 1.2;
+      line-height: 1;
       white-space: nowrap;
     }
     .navbar #loggedUserBadge {
-      font-size: 0.95rem;
+      flex: 0 1 auto;
+      max-width: 124px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 9px 12px;
+      padding: 9px 8px;
       border-radius: 12px;
     }
-    .navbar #notifBadge { font-size: 0.8rem; vertical-align: middle; }
+    .navbar #notifBadge { font-size: 0.72rem; vertical-align: middle; }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span> صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v5.4</span></span>
+    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span><span class="brand-name">صيدليات علاء الدين</span><span class="ver-pill">v5.5</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light nav-ctl" id="themeToggleBtn" onclick="toggleTheme()" title="التبديل للنهاري" aria-label="التبديل للنهاري">☀️</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -289,7 +322,7 @@
         </button>
         <span class="badge bg-light text-dark" id="loggedUserBadge"></span>
         <button class="btn btn-yellow nav-ctl" onclick="refreshAll()" title="تحديث البيانات" aria-label="تحديث البيانات">🔄</button>
-        <button class="btn btn-aladdin-red nav-ctl" onclick="logout()">خروج</button>
+        <button class="btn btn-aladdin-red nav-ctl" onclick="logout()" title="خروج" aria-label="خروج">🚪</button>
       </div>
     </div>
   </div>
@@ -317,7 +350,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.4</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.5</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -356,25 +389,33 @@
 
   <!-- 2. واجهة الكول سنتر -->
   <div id="callcenterView" class="d-none container">
-    <!-- v5.4: شاشة الكول سنتر بتفتح مقفولة — 3 أزرار -->
+    <!-- v5.5: شاشة الكول سنتر بتفتح مقفولة — 3 أزرار -->
     <div class="row g-2 mb-3">
       <div class="col-12 col-md-4"><button class="btn btn-aladdin big-action w-100" onclick="openCcForm('order')">➕ عمل أوردر جديد</button></div>
-      <div class="col-12 col-md-4"><button class="btn btn-aladdin-red big-action w-100" onclick="openCcForm('transfer')">🔄 طلب تحويلة لفرع</button></div>
-      <div class="col-12 col-md-4"><button class="btn btn-yellow big-action w-100" onclick="openCcForm('complaint')">🎧 تسجيل شكوى</button></div>
+      <div class="col-12 col-md-4"><button class="btn btn-success big-action w-100" onclick="openCcForm('transfer')">🔄 طلب تحويلة لفرع</button></div>
+      <div class="col-12 col-md-4"><button class="btn btn-aladdin-red big-action w-100" onclick="openCcForm('complaint')">🎧 تسجيل شكوى</button></div>
       <div class="col-12 col-md-4"><button class="btn btn-warning big-action w-100" onclick="openCcForm('warehouse')">🏭 طلب تحويلة من مخزن</button></div>
     </div>
 
-    <!-- v5.4: تبويبات العرض + الفلتر الزمني -->
+    <!-- v5.5: تبويبات العرض + الفلتر الزمني -->
     <div class="card p-2 mb-2">
       <div class="view-tabs" id="ccViewTabs"></div>
-      <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
-        <label class="small fw-bold m-0">🕒 المدة:</label>
-        <select class="form-select form-select-sm w-auto" id="ccRangeSelect" onchange="setViewRange('cc', this.value)">
-          <option value="today" selected>اليوم</option>
-          <option value="week">آخر أسبوع</option>
-          <option value="month">آخر شهر</option>
-          <option value="all">الكل</option>
-        </select>
+      <div class="view-filters">
+        <div class="view-filter">
+          <label class="view-filter-lbl" for="ccRangeSelect">🕒 المدة</label>
+          <select class="form-select form-select-sm" id="ccRangeSelect" onchange="setViewRange('cc', this.value)">
+            <option value="today" selected>اليوم</option>
+            <option value="week">آخر أسبوع</option>
+            <option value="month">آخر شهر</option>
+            <option value="all">الكل</option>
+          </select>
+        </div>
+        <div class="view-filter">
+          <label class="view-filter-lbl" for="ccBranchSelect">🏥 الفرع</label>
+          <select class="form-select form-select-sm" id="ccBranchSelect" onchange="setViewBranch('cc', this.value)">
+            <option value="ALL">كل الفروع</option>
+          </select>
+        </div>
         <span class="badge bg-danger ms-1" id="ccOpenComplaintsBadge" style="display:none;">0</span>
       </div>
     </div>
@@ -482,7 +523,7 @@
                 <label class="form-label fw-bold small">اسم منشئ التحويلة</label>
                 <input type="text" class="form-control" id="ccTrCreatedBy" placeholder="اكتب الاسم">
               </div>
-              <button class="btn btn-aladdin-red w-100 py-2 fs-6" id="sendCcTransferBtn" onclick="submitCcTransfer()">🚀 إرسال طلب التحويلة</button>
+              <button class="btn btn-success w-100 py-2 fs-6" id="sendCcTransferBtn" onclick="submitCcTransfer()">🚀 إرسال طلب التحويلة</button>
             </div>
 
             <div class="card p-3 d-none border-warning" id="ccWhFormCard">
@@ -528,9 +569,6 @@
           <div class="col-12" id="ccListCol">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h5 class="fw-bold m-0">📦 أوردرات الكول سنتر</h5>
-              <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderOrdersList('ccOrdersContainer', this.value, 'readonly')">
-                <option value="ALL">كل الفروع</option>
-              </select>
             </div>
             <div id="ccOrdersContainer"></div>
           </div>
@@ -698,14 +736,16 @@
       <div class="tab-pane fade show active" id="pharmaOrdersTab">
         <div class="card p-2 mb-2">
           <div class="view-tabs" id="pharmaViewTabs"></div>
-          <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
-            <label class="small fw-bold m-0">🕒 المدة:</label>
-            <select class="form-select form-select-sm w-auto" id="pharmaRangeSelect" onchange="setViewRange('pharma', this.value)">
-              <option value="today" selected>اليوم</option>
-              <option value="week">آخر أسبوع</option>
-              <option value="month">آخر شهر</option>
-              <option value="all">الكل</option>
-            </select>
+          <div class="view-filters">
+            <div class="view-filter">
+              <label class="view-filter-lbl" for="pharmaRangeSelect">🕒 المدة</label>
+              <select class="form-select form-select-sm" id="pharmaRangeSelect" onchange="setViewRange('pharma', this.value)">
+                <option value="today" selected>اليوم</option>
+                <option value="week">آخر أسبوع</option>
+                <option value="month">آخر شهر</option>
+                <option value="all">الكل</option>
+              </select>
+            </div>
           </div>
         </div>
         <div id="pharmaLateBanner" class="late-banner d-none"></div>
@@ -756,6 +796,43 @@
   <!-- 5. واجهة مشرف الدليفري -->
   <div id="supervisorView" class="d-none container">
     <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h5 class="fw-bold text-warning m-0">📊 تقارير أداء الدليفرية</h5>
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <div class="view-filter">
+            <label class="view-filter-lbl" for="supRange">🕒 المدة</label>
+            <select class="form-select form-select-sm" id="supRange" onchange="loadDriverPerf('sup')">
+              <option value="today" selected>اليوم</option>
+              <option value="week">آخر أسبوع</option>
+              <option value="month">آخر شهر</option>
+              <option value="all">الكل</option>
+            </select>
+          </div>
+          <button class="btn btn-success btn-sm fw-bold" onclick="exportDriverPerf('sup')">📥 تصدير Excel</button>
+        </div>
+      </div>
+      <div class="table-responsive" style="max-height: 520px;">
+        <table class="table table-bordered table-hover table-sm admin-table mb-0">
+          <thead class="sticky-top">
+            <tr>
+              <th>الطيار</th>
+              <th>الفرع</th>
+              <th>أوردرات</th>
+              <th>إجمالي وقت التوصيل (د)</th>
+              <th>متوسط الأوردر (د)</th>
+              <th>إجمالي من الإنشاء للتسليم (د)</th>
+              <th>متوسط من الإنشاء للتسليم (د)</th>
+              <th>تحويلات</th>
+              <th>إجمالي وقت التحويلات (د)</th>
+              <th>متوسط التحويلة (د)</th>
+            </tr>
+          </thead>
+          <tbody id="supPerfBody"></tbody>
+        </table>
+      </div>
+      <div class="small opacity-75 mt-2" id="supPerfNote"></div>
+    </div>
+    <div class="card p-3 mb-3">
       <h5 class="fw-bold text-info mb-2">🛵 حالة الطيارين اللحظية (Live Fleet)</h5>
       <div id="supervisorDriversContainer"></div>
     </div>
@@ -772,14 +849,22 @@
   <div id="crmView" class="d-none container">
     <div class="card p-2 mb-2">
       <div class="view-tabs" id="crmViewTabs"></div>
-      <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
-            <label class="small fw-bold m-0">🕒 المدة:</label>
-            <select class="form-select form-select-sm w-auto" id="crmRangeSelect" onchange="setViewRange('crm', this.value)">
-              <option value="today" selected>اليوم</option>
-              <option value="week">آخر أسبوع</option>
-              <option value="month">آخر شهر</option>
-              <option value="all">الكل</option>
-            </select>
+      <div class="view-filters">
+        <div class="view-filter">
+          <label class="view-filter-lbl" for="crmRangeSelect">🕒 المدة</label>
+          <select class="form-select form-select-sm" id="crmRangeSelect" onchange="setViewRange('crm', this.value)">
+            <option value="today" selected>اليوم</option>
+            <option value="week">آخر أسبوع</option>
+            <option value="month">آخر شهر</option>
+            <option value="all">الكل</option>
+          </select>
+        </div>
+        <div class="view-filter">
+          <label class="view-filter-lbl" for="crmBranchSelect">🏥 الفرع</label>
+          <select class="form-select form-select-sm" id="crmBranchSelect" onchange="setViewBranch('crm', this.value)">
+            <option value="ALL">كل الفروع</option>
+          </select>
+        </div>
       </div>
     </div>
     <div id="crmOrdersContainer"></div>
@@ -853,6 +938,9 @@
         </button>
         <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminCodPane" onclick="loadCodHandover()">
           💰 تحصيل الكاش اليومي
+        </button>
+        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminPerfPane" onclick="loadDriverPerf('adm')">
+          📊 تقارير أداء الدليفرية
         </button>
       </li>
     </ul>
@@ -1265,6 +1353,47 @@
         <div id="adminComplaintsContainer"></div>
       </div>
 
+      <!-- تبويب 7: تقارير أداء الدليفرية (جديد v5.5) -->
+      <div class="tab-pane fade" id="adminPerfPane">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h5 class="fw-bold text-warning m-0">📊 تقارير أداء الدليفرية</h5>
+        <div class="d-flex gap-2 align-items-end flex-wrap">
+          <div class="view-filter">
+            <label class="view-filter-lbl" for="admRange">🕒 المدة</label>
+            <select class="form-select form-select-sm" id="admRange" onchange="loadDriverPerf('adm')">
+              <option value="today" selected>اليوم</option>
+              <option value="week">آخر أسبوع</option>
+              <option value="month">آخر شهر</option>
+              <option value="all">الكل</option>
+            </select>
+          </div>
+          <button class="btn btn-success btn-sm fw-bold" onclick="exportDriverPerf('adm')">📥 تصدير Excel</button>
+        </div>
+      </div>
+      <div class="table-responsive" style="max-height: 520px;">
+        <table class="table table-bordered table-hover table-sm admin-table mb-0">
+          <thead class="sticky-top">
+            <tr>
+              <th>الطيار</th>
+              <th>الفرع</th>
+              <th>أوردرات</th>
+              <th>إجمالي وقت التوصيل (د)</th>
+              <th>متوسط الأوردر (د)</th>
+              <th>إجمالي من الإنشاء للتسليم (د)</th>
+              <th>متوسط من الإنشاء للتسليم (د)</th>
+              <th>تحويلات</th>
+              <th>إجمالي وقت التحويلات (د)</th>
+              <th>متوسط التحويلة (د)</th>
+            </tr>
+          </thead>
+          <tbody id="admPerfBody"></tbody>
+        </table>
+      </div>
+      <div class="small opacity-75 mt-2" id="admPerfNote"></div>
+    </div>
+      </div>
+
       <!-- تبويب 6: تحصيل الكاش اليومي (جديد v5.2) -->
       <div class="tab-pane fade" id="adminCodPane">
         <div class="card p-3 mb-3">
@@ -1459,9 +1588,14 @@
       p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
   }
 
+  function notificationsKey() {
+    const role = currentUser ? currentUser.role : 'guest';
+    return NOTIF_STORAGE_KEY + '_' + role;
+  }
+
   function loadNotifications() {
     try {
-      const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+      const raw = localStorage.getItem(notificationsKey());
       const parsed = raw ? JSON.parse(raw) : [];
       notifications = Array.isArray(parsed) ? parsed : [];
     } catch (e) {
@@ -1481,7 +1615,7 @@
 
   function saveNotifications() {
     try {
-      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notifications.slice(0, 100)));
+      localStorage.setItem(notificationsKey(), JSON.stringify(notifications.slice(0, 100)));
     } catch (e) {}
   }
 
@@ -1678,10 +1812,12 @@
       ];
     }
 
-    // v5.4: أي أوردر في فرع الصيدلي عدّى 30 دقيقة من غير تسليم = تنبيه للفرع
-    if (currentUser.role === 'pharmacist') {
-      orders
-        .filter(o => o.branch === currentUser.branch && orderIsLate(o))
+    // v5.5: الأوردر المتأخر بينبّه الفرع اللي عنده + الكول سنتر + CRM
+    let lateScope = null;
+    if (currentUser.role === 'pharmacist') lateScope = orders.filter(o => o.branch === currentUser.branch && orderIsLate(o));
+    else if (currentUser.role === 'callcenter' || currentUser.role === 'crm') lateScope = orders.filter(o => orderIsLate(o));
+    if (lateScope) {
+      lateScope
         .forEach(function (o) {
           const key = 'late_' + o.id;
           if (lastNotifiedOrderIds.has(key)) return;
@@ -1710,14 +1846,14 @@
 
   function populateBranches(branches) {
     const selects = [
-      'loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch', 'ccTrToBranch', 'ccTrFromBranch', 'ccWhToBranch',
+      'loginBranch', 'ccBranch', 'ccBranchSelect', 'crmBranchSelect', 'driverShiftBranch', 'ccTrToBranch', 'ccTrFromBranch', 'ccWhToBranch',
       'supFilterBranch', 'admBranch', 'trFromBranch', 'admTrToBranch',
       'admTrFromBranch', 'cmpBranch', 'crmFilterBranch', 'whRepBranch'
     ];
     selects.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      const keepAll = ['ccFilterBranch', 'supFilterBranch', 'admBranch', 'admTrToBranch', 'admTrFromBranch', 'crmFilterBranch', 'whRepBranch'].includes(id);
+      const keepAll = ['ccBranchSelect', 'crmBranchSelect', 'supFilterBranch', 'admBranch', 'admTrToBranch', 'admTrFromBranch', 'crmFilterBranch', 'whRepBranch'].includes(id);
       const allVal = id === 'whRepBranch' ? 'all' : 'ALL';
       el.innerHTML = keepAll ? `<option value="${allVal}">كل الفروع</option>` : '';
       branches.forEach(b => {
@@ -1786,6 +1922,7 @@
     stopAlarmSound();
     currentUser = null;
     lastNotifiedOrderIds.clear();
+    loadNotifications();
     if (refreshTimer) clearInterval(refreshTimer);
     if (gpsTimer) clearInterval(gpsTimer);
 
@@ -1805,6 +1942,7 @@
     document.getElementById('navUserControls').classList.add('d-flex');
     document.getElementById('loggedUserBadge').innerText = currentUser.name;
     loadSeenIdsForRole(currentUser.role);
+    loadNotifications();
 
     if (currentUser.role === 'callcenter') {
       document.getElementById('callcenterView').classList.remove('d-none');
@@ -1818,6 +1956,7 @@
       gpsTimer = setInterval(() => requestGpsLocation(true), 30000);
     } else if (currentUser.role === 'supervisor') {
       document.getElementById('supervisorView').classList.remove('d-none');
+      loadDriverPerf('sup');
     } else if (currentUser.role === 'crm') {
       document.getElementById('crmView').classList.remove('d-none');
     } else if (currentUser.role === 'admin') {
@@ -2566,7 +2705,10 @@
     if (!container) return;
     let list = branchFilter === 'ALL' ? (globalData.orders || []) : (globalData.orders || []).filter(o => o.branch === branchFilter);
     const screen = viewScreenForContainer(containerId);
-    if (screen) list = applyViewFilter(list, screen);
+    if (screen) {
+      list = ordersForScreen(screen);          // فلتر الفرع المختار + فرع الصيدلي
+      list = applyViewFilter(list, screen);
+    }
 
     if (!list.length) {
       container.innerHTML = '<div class="card p-4 text-center opacity-75">' + (screen ? 'مفيش أوردرات في التبويب ده' : 'لا توجد أوردرات جارية حالياً 🎉') + '</div>';
@@ -2745,7 +2887,7 @@
         actionHtml = `
           <div class="mt-2">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">🛵 Accept الأوردر</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">✅ قبول الأوردر</button>
           </div>
         `;
       } else if (o.status === 'تم قبول الطيار - في الطريق للفرع') {
@@ -2885,25 +3027,48 @@
   }
 
   // ==========================================
-  // v5.4: التأخير (30 دقيقة) + تبويبات العرض + المدة
+  // v5.5: التأخير (30 دقيقة) + تبويبات العرض + المدة
   // ==========================================
   const LATE_MINUTES_CLIENT = 30;
 
-  const VIEW_TABS = [
-    { key: 'open', label: '📦 مفتوحة' },
-    { key: 'completed', label: '✅ مكتملة' },
-    { key: 'late', label: '⏰ متأخرة' },
-    { key: 'completedLate', label: '🐢 مكتملة بتأخير' },
-    { key: 'all', label: '📋 كل الأوردرات' },
-    { key: 'openTransfers', label: '🔄 تحويلات مفتوحة' },
-    { key: 'lateTransfers', label: '⏰ تحويلات متأخرة' },
-    { key: 'complaints', label: '🎧 شكاوي' }
+  // v5.5: التبويبات في مجموعتين، كل مجموعة بعنوانها بدل تكرار الكلمة في كل زرار
+  const VIEW_GROUPS = [
+    {
+      key: 'orders',
+      label: 'أوردرات',
+      tabs: [
+        { key: 'open', label: 'مفتوحة' },
+        { key: 'completed', label: 'مكتملة' },
+        { key: 'late', label: 'متأخرة' },
+        { key: 'completedLate', label: 'مكتملة بتأخير' },
+        { key: 'all', label: 'الكل' }
+      ]
+    },
+    {
+      key: 'transfers',
+      label: 'التحويلات',
+      tabs: [
+        { key: 'openTransfers', label: 'مفتوحة' },
+        { key: 'lateTransfers', label: 'متأخرة' },
+        { key: 'completedTransfers', label: 'مكتملة' },
+        { key: 'completedLateTransfers', label: 'مكتملة بتأخير' }
+      ]
+    }
   ];
 
+  const COMPLAINT_TAB = { key: 'complaints', label: '🎧 شكاوي' };
+
+  function allViewTabs() {
+    const out = [];
+    VIEW_GROUPS.forEach(function (g) { g.tabs.forEach(function (t) { out.push(t); }); });
+    out.push(COMPLAINT_TAB);
+    return out;
+  }
+
   const viewState = {
-    cc: { tab: 'open', range: 'today' },
-    pharma: { tab: 'open', range: 'today' },
-    crm: { tab: 'open', range: 'today' }
+    cc: { tab: 'open', range: 'today', branch: 'ALL' },
+    pharma: { tab: 'open', range: 'today', branch: 'ALL' },
+    crm: { tab: 'open', range: 'today', branch: 'ALL' }
   };
 
   function isOrderCancelled(o) { return String((o && o.status) || '').trim() === 'ملغي'; }
@@ -2982,21 +3147,23 @@
     return '';
   }
 
+  function screenBranch(screen) {
+    const st = viewState[screen];
+    return st && st.branch ? st.branch : 'ALL';
+  }
+
   function ordersForScreen(screen) {
     const all = globalData.orders || [];
     if (screen === 'pharma') return all.filter(o => o.branch === (currentUser ? currentUser.branch : ''));
-    if (screen === 'cc') {
-      const el = document.getElementById('ccFilterBranch');
-      const b = el ? el.value : 'ALL';
-      return b && b !== 'ALL' ? all.filter(o => o.branch === b) : all;
-    }
-    return all;
+    const b = screenBranch(screen);
+    return (b && b !== 'ALL') ? all.filter(o => o.branch === b) : all;
   }
 
   function complaintsForScreen(screen) {
     const all = globalData.complaints || [];
     if (screen === 'pharma') return all.filter(c => c.branch === (currentUser ? currentUser.branch : ''));
-    return all;
+    const b = screenBranch(screen);
+    return (b && b !== 'ALL') ? all.filter(c => c.branch === b) : all;
   }
 
   // تبويب واحد: مفتوحة / مكتملة / متأخرة / مكتملة بتأخير / الكل
@@ -3017,9 +3184,9 @@
   function countViews(screen) {
     const list = ordersForScreen(screen);
     const out = {};
-    VIEW_TABS.forEach(function (t) {
+    allViewTabs().forEach(function (t) {
       if (t.key === 'complaints') { out[t.key] = complaintsForScreen(screen).length; return; }
-      if (t.key === 'openTransfers' || t.key === 'lateTransfers') { out[t.key] = transfersForTab(screen, t.key).length; return; }
+      if (t.key.indexOf('ransfers') !== -1) { out[t.key] = transfersForTab(screen, t.key).length; return; }
       out[t.key] = applyViewFilter(list, screen, t.key).length;
     });
     return out;
@@ -3030,12 +3197,23 @@
     if (!box) return;
     const st = viewState[screen];
     const counts = countViews(screen);
-    box.innerHTML = VIEW_TABS.map(function (t) {
+    const chip = function (t) {
       return '<button class="view-tab ' + (st.tab === t.key ? 'active' : '') + '" onclick="setViewTab(\'' + screen + '\',\'' + t.key + '\')">' +
         t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
-    }).join('');
+    };
+    let html = '';
+    VIEW_GROUPS.forEach(function (g) {
+      html += '<div class="view-group">' +
+        '<span class="view-group-head">' + g.label + '</span>' +
+        '<div class="view-tabs">' + g.tabs.map(chip).join('') + '</div>' +
+      '</div>';
+    });
+    html += '<div class="view-tabs mt-1">' + chip(COMPLAINT_TAB) + '</div>';
+    box.innerHTML = html;
     const sel = document.getElementById(screen + 'RangeSelect');
     if (sel && sel.value !== st.range) sel.value = st.range;
+    const bsel = document.getElementById(screen + 'BranchSelect');
+    if (bsel && bsel.value !== st.branch) bsel.value = st.branch;
   }
 
   function setViewTab(screen, tab) {
@@ -3066,14 +3244,20 @@
     refreshAll();
   }
 
+  function setViewBranch(screen, branch) {
+    viewState[screen].branch = branch || 'ALL';
+    renderViewTabs(screen);
+    renderScreenViews(screen);
+  }
+
   function renderScreenViews(screen) {
     if (!currentUser) return;
     const tab = viewState[screen].tab;
-    const isTransferTab = (tab === 'openTransfers' || tab === 'lateTransfers');
+    const isTransferTab = (String(tab).indexOf('ransfers') !== -1);
     if (screen === 'cc') {
       if (tab === 'complaints') renderComplaintsList('ccComplaintsContainer', false);
       else if (isTransferTab) renderTransfersView('cc');
-      else renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
+      else renderOrdersList('ccOrdersContainer', 'ALL', 'readonly');
     } else if (screen === 'pharma') {
       if (tab === 'complaints') renderComplaintsList('pharmaComplaintsContainer', false);
       else if (isTransferTab) renderTransfersView('pharma');
@@ -3087,7 +3271,7 @@
   }
 
   // ==========================================
-  // v5.4: شاشة الكول سنتر بتفتح مقفولة (3 أزرار)
+  // v5.5: شاشة الكول سنتر بتفتح مقفولة (3 أزرار)
   // ==========================================
   function openCcForm(kind) {
     const formCol = document.getElementById('ccFormCol');
@@ -3176,7 +3360,7 @@
 
 
   // ==========================================
-  // v5.4: المخازن (دراز / المروة / بولي / المتحدة / آخر)
+  // v5.5: المخازن (دراز / المروة / بولي / المتحدة / آخر)
   // ==========================================
   function toggleWarehouseOther(selectId, inputId) {
     const sel = document.getElementById(selectId);
@@ -3236,7 +3420,7 @@
   }
 
   // ==========================================
-  // v5.4: البحث الذكي عن العميل في الشكاوى
+  // v5.5: البحث الذكي عن العميل في الشكاوى
   // ==========================================
   function handleComplaintCustomerSearch(rawQuery) {
     const q = String(rawQuery || '').trim();
@@ -3297,7 +3481,7 @@
   }
 
   // ==========================================
-  // v5.4: التحويلات المفتوحة والمتأخرة + الحضور + الإشعارات
+  // v5.5: التحويلات المفتوحة والمتأخرة + الحضور + الإشعارات
   // ==========================================
   const TRANSFER_CLOSED_STATUSES = ['مكتمل - عاد للفرع', 'ملغي'];
 
@@ -3321,13 +3505,31 @@
       const b = currentUser ? currentUser.branch : '';
       return all.filter(t => t.fromBranch === b || t.toBranch === b);
     }
+    const b = screenBranch(screen);
+    if (b && b !== 'ALL') return all.filter(t => t.fromBranch === b || t.toBranch === b);
     return all;
   }
 
+  function transferIsCompletedLate(t) {
+    if (typeof t.isCompletedLate === 'boolean') return t.isCompletedLate;
+    if (!isTransferClosed(t)) return false;
+    const c = sheetDateTime(t.createdAt);
+    const d = sheetDateTime(t.returnTime);
+    if (!c || !d) return false;
+    return (d.getTime() - c.getTime()) / 60000 > LATE_MINUTES_CLIENT;
+  }
+
+  function transferIsCancelled(t) {
+    return String((t && t.status) || '').trim() === 'ملغي';
+  }
+
   function transfersForTab(screen, tab) {
+    const st = viewState[screen] || { range: 'today' };
     const list = transfersForScreen(screen);
     if (tab === 'openTransfers') return list.filter(t => !isTransferClosed(t));
     if (tab === 'lateTransfers') return list.filter(t => !isTransferClosed(t) && transferIsLate(t));
+    if (tab === 'completedTransfers') return list.filter(t => isTransferClosed(t) && !transferIsCancelled(t) && inRange(t.createdAt, st.range));
+    if (tab === 'completedLateTransfers') return list.filter(t => isTransferClosed(t) && !transferIsCancelled(t) && transferIsCompletedLate(t) && inRange(t.createdAt, st.range));
     return list;
   }
 
@@ -3366,7 +3568,7 @@
   }
 
   // ==========================================
-  // v5.4: حضور الطيار — مفيش رن قبل الحضور
+  // v5.5: حضور الطيار — مفيش رن قبل الحضور
   // ==========================================
   function myDriverRow() {
     const name = currentUser ? currentUser.name : '';
@@ -3411,7 +3613,7 @@
   }
 
   // ==========================================
-  // v5.4: اسم الصيدلي في الفورمات + تحويلة لأوردر
+  // v5.5: اسم الصيدلي في الفورمات + تحويلة لأوردر
   // ==========================================
   function creatorValue(id) {
     const el = document.getElementById(id);
@@ -3450,7 +3652,7 @@
   }
 
   // ==========================================
-  // v5.4: زرار مينفعش يتضغط مرتين
+  // v5.5: زرار مينفعش يتضغط مرتين
   // ==========================================
   const MUTATING_ACTIONS = [
     'doPharmaAction', 'doPharmaTransferAction', 'doDriverOrderStep', 'doDriverTransferStep',
@@ -3468,6 +3670,10 @@
     const prev = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '⏳ جاري التنفيذ...';
+    // خطوة طيار: الرن يقف فوراً من غير ما نستنى السيرفر
+    if (attr.indexOf('doDriverOrderStep') !== -1 || attr.indexOf('doDriverTransferStep') !== -1) {
+      try { stopAlarmSound(); } catch (e) {}
+    }
     setTimeout(function () {
       if (!btn.isConnected) return;
       btn.disabled = false;
@@ -3476,7 +3682,7 @@
   }, true);
 
   // ==========================================
-  // v5.4: الإشعار يوديك على الشاشة بتاعته
+  // v5.5: الإشعار يوديك على الشاشة بتاعته
   // ==========================================
   function scrollToId(id) {
     const el = document.getElementById(id);
@@ -3529,6 +3735,108 @@
       return;
     }
     if (currentUser && currentUser.role === 'driver') scrollToId('driverOrdersContainer');
+  }
+
+  // ==========================================
+  // تقارير أداء الدليفرية (مشرف + إدارة)
+  // ==========================================
+  const driverPerfCache = { sup: null, adm: null };
+
+  async function loadDriverPerf(prefix) {
+    if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'supervisor')) return;
+    const sel = document.getElementById(prefix + 'Range');
+    const range = sel ? sel.value : 'today';
+    const tbody = document.getElementById(prefix + 'PerfBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center opacity-75 py-4">⏳ جاري التحميل...</td></tr>';
+    try {
+      const rep = await callServerApi('getDriverPerformanceReport', { role: currentUser.role, range: range });
+      driverPerfCache[prefix] = rep;
+      renderDriverPerf(prefix, rep);
+    } catch (e) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger py-4">خطأ في تحميل التقرير: ' + e.message + '</td></tr>';
+    }
+  }
+
+  function perfNum(n) {
+    return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  }
+
+  function renderDriverPerf(prefix, rep) {
+    const r = rep || { drivers: [], totals: {} };
+    const tbody = document.getElementById(prefix + 'PerfBody');
+    const note = document.getElementById(prefix + 'PerfNote');
+    if (!tbody) return;
+    const rows = r.drivers || [];
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center opacity-75 py-4">مفيش طيارين مسجلين</td></tr>';
+    } else {
+      let html = rows.map(function (d) {
+        const idle = (d.ordersCount === 0 && d.transfersCount === 0);
+        return '<tr class="' + (idle ? 'opacity-75' : '') + '">' +
+          '<td class="fw-bold">🛵 ' + d.driverName + '</td>' +
+          '<td>' + (d.branch || '-') + '</td>' +
+          '<td class="fw-bold text-center">' + d.ordersCount + '</td>' +
+          '<td class="text-center">' + perfNum(d.ordersTotalMinutes) + '</td>' +
+          '<td class="text-center fw-bold text-success">' + perfNum(d.ordersAvgMinutes) + '</td>' +
+          '<td class="text-center">' + perfNum(d.ordersCreatedTotalMinutes) + '</td>' +
+          '<td class="text-center">' + perfNum(d.ordersCreatedAvgMinutes) + '</td>' +
+          '<td class="fw-bold text-center">' + d.transfersCount + '</td>' +
+          '<td class="text-center">' + perfNum(d.transfersTotalMinutes) + '</td>' +
+          '<td class="text-center fw-bold text-info">' + perfNum(d.transfersAvgMinutes) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      const t = r.totals || {};
+      html += '<tr class="fw-bold">' +
+        '<td>الإجمالي</td><td>' + (t.driversCount || 0) + ' طيار</td>' +
+        '<td class="text-center">' + (t.ordersCount || 0) + '</td>' +
+        '<td class="text-center">' + perfNum(t.ordersTotalMinutes) + '</td>' +
+        '<td class="text-center">' + perfNum(t.ordersAvgMinutes) + '</td>' +
+        '<td class="text-center">' + perfNum(t.ordersCreatedTotalMinutes) + '</td>' +
+        '<td class="text-center">' + perfNum(t.ordersCreatedAvgMinutes) + '</td>' +
+        '<td class="text-center">' + (t.transfersCount || 0) + '</td>' +
+        '<td class="text-center">' + perfNum(t.transfersTotalMinutes) + '</td>' +
+        '<td class="text-center">' + perfNum(t.transfersAvgMinutes) + '</td>' +
+      '</tr>';
+      tbody.innerHTML = html;
+    }
+
+    if (note) {
+      const missing = rows.reduce(function (a, d) { return a + (d.ordersNoPickup || 0) + (d.transfersNoPickup || 0); }, 0);
+      note.innerHTML = '⏱️ الوقت الأساسي = من استلام الأوردر من الفرع لحد التسليم للعميل. ' +
+        'والعمود اللي بعده = من إنشاء الأوردر لحد التسليم (للمقارنة بس). ' +
+        'الفلتر الزمني بيحسب يوم التسليم. ' +
+        (missing ? '⚠️ فيه ' + missing + ' أوردر/تحويلة من غير وقت استلام مسجل، مش داخلة في حساب الوقت.' : '');
+    }
+  }
+
+  function exportDriverPerf(prefix) {
+    const rep = driverPerfCache[prefix];
+    if (!rep || !(rep.drivers || []).length) {
+      alert('حمّل التقرير الأول (اختار المدة واستنى يظهر)');
+      return;
+    }
+    const rows = (rep.drivers || []).map(function (d) {
+      return {
+        'الطيار': d.driverName,
+        'الفرع': d.branch || '-',
+        'عدد الأوردرات': d.ordersCount,
+        'إجمالي وقت التوصيل (دقيقة)': d.ordersTotalMinutes,
+        'متوسط الأوردر (دقيقة)': d.ordersAvgMinutes,
+        'إجمالي من الإنشاء للتسليم (دقيقة)': d.ordersCreatedTotalMinutes,
+        'متوسط من الإنشاء للتسليم (دقيقة)': d.ordersCreatedAvgMinutes,
+        'عدد التحويلات': d.transfersCount,
+        'إجمالي وقت التحويلات (دقيقة)': d.transfersTotalMinutes,
+        'متوسط التحويلة (دقيقة)': d.transfersAvgMinutes,
+        'أوردرات من غير وقت استلام': d.ordersNoPickup
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'أداء الدليفرية');
+    const names = { today: 'Today', week: 'Week', month: 'Month', all: 'All' };
+    XLSX.writeFile(wb, 'Aladdin_Driver_Performance_' + (names[rep.range] || 'Report') + '_' + todayLocalDate() + '.xlsx');
   }
 
   // ==========================================
