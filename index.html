@@ -237,28 +237,55 @@
     }
     /* ===== v5.5: تبويبات العروض + التأخير ===== */
     .view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .view-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .view-group {
+      display: flex; flex-direction: column; gap: 7px;
+      border: 1px solid var(--border-color); border-radius: 14px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
     .view-filters { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
     .view-filter { flex: 1 1 0; min-width: 0; }
     .view-filter-lbl { display: block; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-bottom: 2px; }
     .view-filter select { width: 100%; font-size: 0.85rem; padding: 7px 8px; border-radius: 10px; }
     .view-group-head {
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
       color: var(--text-muted);
       white-space: nowrap;
-      background: transparent;
+      letter-spacing: 0.2px;
+      margin: 0 2px;
     }
+    .view-tab .vti { font-size: 0.95em; }
     .view-tab {
       background-color: var(--bg-card); color: var(--text-main);
-      border: 1px solid var(--border-color); border-radius: 12px;
-      padding: 8px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      border: 1px solid var(--border-color); border-radius: 10px;
+      padding: 6px 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
+    /* حاوية الشرائح: كل مجموعة تحت التانية بالعرض الكامل */
+    #ccViewTabs, #pharmaViewTabs, #crmViewTabs { display: flex; flex-direction: column; gap: 0; }
+    #ccViewTabs > .view-group, #pharmaViewTabs > .view-group, #crmViewTabs > .view-group { width: 100%; }
     .view-tab.active { background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); color: #fff; border-color: transparent; }
-    .view-tab .cnt { background: rgba(148, 163, 184, 0.3); border-radius: 8px; padding: 0 6px; margin-right: 5px; font-size: 0.76rem; }
+    /* ألوان الحالة: مفتوحة أصفر، مكتملة أخضر، متأخرة أحمر، مكتملة بتأخير برتقالي، الكل رمادي، شكاوي بنفسجي */
+    .view-tab.tone-open { border-color: #f0b429; color: #f0b429; }
+    .view-tab.tone-done { border-color: #2e9e5b; color: #4ade80; }
+    .view-tab.tone-late { border-color: #d32f2f; color: #ff6b6b; }
+    .view-tab.tone-lateDone { border-color: #ef6c00; color: #ffa726; }
+    .view-tab.tone-all { border-color: #64748b; color: #94a3b8; }
+    .view-tab.tone-complaints { border-color: #7e57c2; color: #b39ddb; }
+    .view-tab.active.tone-open { background: #f0b429; border-color: transparent; color: #1a1200; }
+    .view-tab.active.tone-done { background: #2e9e5b; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-late { background: #d32f2f; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-lateDone { background: #ef6c00; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-all { background: #475569; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-complaints { background: #5e35b1; border-color: transparent; color: #fff; }
+    [data-theme="light"] .view-tab.tone-open { color: #b07800; }
+    [data-theme="light"] .view-tab.tone-done { color: #1b7a43; }
+    [data-theme="light"] .view-tab.tone-late { color: #c62828; }
+    [data-theme="light"] .view-tab.tone-lateDone { color: #d35400; }
+    [data-theme="light"] .view-tab.tone-all { color: #475569; }
+    [data-theme="light"] .view-tab.tone-complaints { color: #5e35b1; }
+    [data-theme="light"] .view-tab.active.tone-open { color: #fff; }
+    .view-tab .cnt { background: rgba(148, 163, 184, 0.3); border-radius: 8px; padding: 0 5px; font-size: 0.72rem; }
     .view-tab.active .cnt { background: rgba(255, 255, 255, 0.25); }
     .late-line { color: #ff5252; font-weight: 900; font-size: 0.88rem; margin-top: 6px; }
     [data-theme="light"] .late-line { color: #c62828; }
@@ -1827,6 +1854,24 @@
           saveSeenIds();
           triggerLockScreenNotification('⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم');
         });
+
+      // v5.5: نفس التنبيه للتحويلات — المتأخرة اللي لسه مفتوحة، واللي اتسلّمت متأخرة
+      let trScope = transfers.filter(t => !transferIsCancelled(t) && (transferIsLate(t) || transferIsCompletedLate(t)));
+      if (currentUser.role === 'pharmacist') {
+        const myBranch = currentUser.branch;
+        trScope = trScope.filter(t => t.fromBranch === myBranch || t.toBranch === myBranch);
+      }
+      trScope.forEach(function (t) {
+        const key = 'late_tr_' + t.id;
+        if (lastNotifiedOrderIds.has(key)) return;
+        lastNotifiedOrderIds.add(key);
+        const mins = transferAgeMinutes(t);
+        const route = 'من ' + t.fromBranch + ' لـ ' + t.toBranch + (mins === null ? '' : ' — بقالها ' + mins + ' دقيقة');
+        const title = (transferIsCompletedLate(t) ? '⏰ تحويلة اتسلّمت متأخرة (' : '⏰ تحويلة متأخرة (') + t.id + ')';
+        pushNotification(key, title, route, 'lateTransfer');
+        saveSeenIds();
+        triggerLockScreenNotification(title, route);
+      });
     }
 
     if (pendingItems.length > 0) {
@@ -2692,7 +2737,8 @@
   // السطر الأحمر اللي بيتكتب تحت الأوردر
   function lateLineHtml(o) {
     if (orderIsLate(o)) {
-      return '<div class="late-line">⏰ الأوردر متأخر — بقاله ' + (orderAgeMinutes(o) || 0) + ' دقيقة ومحدش استلمه لسه</div>';
+      const ageMins = orderAgeMinutes(o);
+      return '<div class="late-line">⏰ الأوردر متأخر' + (ageMins === null ? '' : ' — بقاله ' + ageMins + ' دقيقة') + ' ومحدش استلمه لسه</div>';
     }
     if (orderIsCompletedLate(o)) {
       return '<div class="late-line">🐢 اتسلّم بعد ' + (orderAgeMinutes(o) || 0) + ' دقيقة (تأخير ' + (o.lateMinutes || 0) + ' دقيقة)</div>';
@@ -3037,26 +3083,26 @@
       key: 'orders',
       label: 'أوردرات',
       tabs: [
-        { key: 'open', label: 'مفتوحة' },
-        { key: 'completed', label: 'مكتملة' },
-        { key: 'late', label: 'متأخرة' },
-        { key: 'completedLate', label: 'مكتملة بتأخير' },
-        { key: 'all', label: 'الكل' }
+        { key: 'open', label: 'مفتوحة', icon: '📦', tone: 'open' },
+        { key: 'completed', label: 'مكتملة', icon: '✅', tone: 'done' },
+        { key: 'late', label: 'متأخرة', icon: '⏰', tone: 'late' },
+        { key: 'completedLate', label: 'مكتملة بتأخير', icon: '🐢', tone: 'lateDone' },
+        { key: 'all', label: 'الكل', icon: '📋', tone: 'all' }
       ]
     },
     {
       key: 'transfers',
       label: 'التحويلات',
       tabs: [
-        { key: 'openTransfers', label: 'مفتوحة' },
-        { key: 'lateTransfers', label: 'متأخرة' },
-        { key: 'completedTransfers', label: 'مكتملة' },
-        { key: 'completedLateTransfers', label: 'مكتملة بتأخير' }
+        { key: 'openTransfers', label: 'مفتوحة', icon: '🔄', tone: 'open' },
+        { key: 'lateTransfers', label: 'متأخرة', icon: '⏰', tone: 'late' },
+        { key: 'completedTransfers', label: 'مكتملة', icon: '✅', tone: 'done' },
+        { key: 'completedLateTransfers', label: 'مكتملة بتأخير', icon: '🐢', tone: 'lateDone' }
       ]
     }
   ];
 
-  const COMPLAINT_TAB = { key: 'complaints', label: '🎧 شكاوي' };
+  const COMPLAINT_TAB = { key: 'complaints', label: 'شكاوي', icon: '🎧', tone: 'complaints' };
 
   function allViewTabs() {
     const out = [];
@@ -3198,17 +3244,21 @@
     const st = viewState[screen];
     const counts = countViews(screen);
     const chip = function (t) {
-      return '<button class="view-tab ' + (st.tab === t.key ? 'active' : '') + '" onclick="setViewTab(\'' + screen + '\',\'' + t.key + '\')">' +
+      return '<button class="view-tab tone-' + (t.tone || 'all') + ' ' + (st.tab === t.key ? 'active' : '') + '" onclick="setViewTab(\'' + screen + '\',\'' + t.key + '\')">' +
+        (t.icon ? '<span class="vti">' + t.icon + '</span>' : '') +
         t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
     };
     let html = '';
     VIEW_GROUPS.forEach(function (g) {
       html += '<div class="view-group">' +
-        '<span class="view-group-head">' + g.label + '</span>' +
+        '<div class="view-group-head">' + g.label + '</div>' +
         '<div class="view-tabs">' + g.tabs.map(chip).join('') + '</div>' +
       '</div>';
     });
-    html += '<div class="view-tabs mt-1">' + chip(COMPLAINT_TAB) + '</div>';
+    html += '<div class="view-group">' +
+      '<div class="view-group-head">الشكاوي</div>' +
+      '<div class="view-tabs">' + chip(COMPLAINT_TAB) + '</div>' +
+    '</div>';
     box.innerHTML = html;
     const sel = document.getElementById(screen + 'RangeSelect');
     if (sel && sel.value !== st.range) sel.value = st.range;
@@ -3483,12 +3533,28 @@
   // ==========================================
   // v5.5: التحويلات المفتوحة والمتأخرة + الحضور + الإشعارات
   // ==========================================
-  const TRANSFER_CLOSED_STATUSES = ['مكتمل - عاد للفرع', 'ملغي'];
+  // التحويلة بتخلص لما تتسلّم لفرع الاستلام (الرجوع للفرع مش جزء من مهمة التحويلة)
+  const TRANSFER_DONE_STATUSES = ['تم تسليم التحويلة - في طريق العودة', 'مكتمل - عاد للفرع'];
+  const TRANSFER_CLOSED_STATUSES = TRANSFER_DONE_STATUSES.concat(['ملغي']);
 
   function isOrderClosed(o) { return String((o && o.status) || '').trim() === 'مكتمل - عاد للفرع'; }
 
   function isTransferClosed(t) {
     return TRANSFER_CLOSED_STATUSES.indexOf(String((t && t.status) || '').trim()) >= 0;
+  }
+
+  function isTransferDone(t) {
+    return TRANSFER_DONE_STATUSES.indexOf(String((t && t.status) || '').trim()) >= 0;
+  }
+
+  // مدة التحويلة بالدقايق (من الإنشاء للتسليم، أو لحد دلوقتي لو لسه مفتوحة)
+  function transferAgeMinutes(t) {
+    if (typeof t.ageMinutes === 'number') return t.ageMinutes;
+    const c = sheetDateTime(t.createdAt);
+    if (!c) return null;
+    const d = sheetDateTime(t.deliveredTime) || (isTransferClosed(t) ? sheetDateTime(t.returnTime) : null);
+    const end = d ? d.getTime() : Date.now();
+    return Math.max(0, Math.floor((end - c.getTime()) / 60000));
   }
 
   function transferIsLate(t) {
@@ -3511,10 +3577,10 @@
   }
 
   function transferIsCompletedLate(t) {
+    if (!isTransferDone(t)) return false;
     if (typeof t.isCompletedLate === 'boolean') return t.isCompletedLate;
-    if (!isTransferClosed(t)) return false;
     const c = sheetDateTime(t.createdAt);
-    const d = sheetDateTime(t.returnTime);
+    const d = sheetDateTime(t.deliveredTime) || sheetDateTime(t.returnTime);
     if (!c || !d) return false;
     return (d.getTime() - c.getTime()) / 60000 > LATE_MINUTES_CLIENT;
   }
@@ -3526,10 +3592,10 @@
   function transfersForTab(screen, tab) {
     const st = viewState[screen] || { range: 'today' };
     const list = transfersForScreen(screen);
-    if (tab === 'openTransfers') return list.filter(t => !isTransferClosed(t));
-    if (tab === 'lateTransfers') return list.filter(t => !isTransferClosed(t) && transferIsLate(t));
-    if (tab === 'completedTransfers') return list.filter(t => isTransferClosed(t) && !transferIsCancelled(t) && inRange(t.createdAt, st.range));
-    if (tab === 'completedLateTransfers') return list.filter(t => isTransferClosed(t) && !transferIsCancelled(t) && transferIsCompletedLate(t) && inRange(t.createdAt, st.range));
+    if (tab === 'openTransfers') return list.filter(t => !isTransferClosed(t) && !transferIsCancelled(t));
+    if (tab === 'lateTransfers') return list.filter(t => !isTransferClosed(t) && !transferIsCancelled(t) && transferIsLate(t));
+    if (tab === 'completedTransfers') return list.filter(t => isTransferDone(t) && inRange(t.createdAt, st.range));
+    if (tab === 'completedLateTransfers') return list.filter(t => isTransferDone(t) && transferIsCompletedLate(t) && inRange(t.createdAt, st.range));
     return list;
   }
 
@@ -3541,7 +3607,14 @@
     }
     container.innerHTML = list.map(function (t) {
       const late = transferIsLate(t);
-      const lateHtml = late ? '<div class="late-line">⏰ التحويلة متأخرة — بقالها ' + (t.ageMinutes || 0) + ' دقيقة</div>' : '';
+      const lateMins = transferAgeMinutes(t);
+      const doneLate = !late && transferIsCompletedLate(t);
+      let lateHtml = '';
+      if (late) {
+        lateHtml = '<div class="late-line">⏰ التحويلة متأخرة' + (lateMins === null ? '' : ' — بقالها ' + lateMins + ' دقيقة') + '</div>';
+      } else if (doneLate) {
+        lateHtml = '<div class="late-line">🐢 التحويلة اتسلّمت متأخرة' + (lateMins === null ? '' : ' — المدة الكلية ' + lateMins + ' دقيقة') + '</div>';
+      }
       return '<div class="card p-3 ' + (late ? 'late-card' : '') + '">' +
         '<div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">' +
           '<div><span class="badge bg-dark">' + t.id + '</span> ' +
@@ -3710,7 +3783,8 @@
     const screen = currentViewScreen();
     const map = { cc: 'ccOrdersContainer', pharma: 'pharmaOrdersContainer', crm: 'crmOrdersContainer' };
 
-    if (kind === 'transfer') {
+    if (kind === 'transfer' || kind === 'lateTransfer') {
+      const trTab = (kind === 'lateTransfer') ? 'lateTransfers' : 'openTransfers';
       if (currentUser && currentUser.role === 'pharmacist') {
         showPharmaPane('pharmaTransfersTab');
         renderPharmaTransfers();
@@ -3718,7 +3792,7 @@
       } else if (currentUser && currentUser.role === 'driver') {
         scrollToId('driverTransfersContainer');
       } else if (screen) {
-        setViewTab(screen, 'openTransfers');
+        setViewTab(screen, trTab);
         scrollToId(map[screen]);
       }
       return;
@@ -3753,7 +3827,17 @@
       driverPerfCache[prefix] = rep;
       renderDriverPerf(prefix, rep);
     } catch (e) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger py-4">خطأ في تحميل التقرير: ' + e.message + '</td></tr>';
+      const msg = String((e && e.message) || e || '');
+      let why;
+      if (/unknown function|not defined|is not a function/i.test(msg)) {
+        why = 'السيرفر لسه شغال بالكود القديم ومش عارف تقرير الأداء.<br>لازم تعمل Deploy ← إصدار جديد (New version) في Apps Script، وبعدها اعمل تحديث للصفحة.';
+      } else if (/timed out|timeout|exceeded/i.test(msg)) {
+        why = 'التقرير خد وقت أطول من المسموح على السيرفر.<br>جرّب نطاق أصغر (النهاردة أو الأسبوع).';
+      } else {
+        why = 'خطأ في تحميل التقرير: ' + msg;
+      }
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger py-4">' + why +
+        '<br><button class="btn btn-sm btn-outline-light mt-2" onclick="loadDriverPerf(\'' + prefix + '\')">🔄 جرّب تاني</button></td></tr>';
     }
   }
 
