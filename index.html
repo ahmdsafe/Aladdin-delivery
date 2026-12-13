@@ -235,13 +235,29 @@
       font-size: 0.78rem;
       font-weight: 700;
     }
+    /* ===== v5.3: تبويبات العروض + التأخير ===== */
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .view-tab {
+      background-color: var(--bg-card); color: var(--text-main);
+      border: 1px solid var(--border-color); border-radius: 12px;
+      padding: 8px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .view-tab.active { background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%); color: #fff; border-color: transparent; }
+    .view-tab .cnt { background: rgba(148, 163, 184, 0.3); border-radius: 8px; padding: 0 6px; margin-right: 5px; font-size: 0.76rem; }
+    .view-tab.active .cnt { background: rgba(255, 255, 255, 0.25); }
+    .late-line { color: #ff5252; font-weight: 900; font-size: 0.88rem; margin-top: 6px; }
+    [data-theme="light"] .late-line { color: #c62828; }
+    .late-card { border: 2px solid #ff5252 !important; }
+    .late-banner { background: rgba(211, 47, 47, 0.18); border: 2px solid var(--aladdin-red); color: #ff8a80; padding: 10px 12px; border-radius: 12px; font-weight: 800; margin-bottom: 10px; }
+    [data-theme="light"] .late-banner { color: #b71c1c; }
+    .big-action { font-size: 1rem; padding: 14px 10px; }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span> صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v5.2</span></span>
+    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span> صيدليات علاء الدين <span class="brand-pill">15171</span><span class="ver-pill">v5.3</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light btn-sm" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -278,7 +294,7 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY & CRM v5.2</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.3</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
@@ -317,23 +333,38 @@
 
   <!-- 2. واجهة الكول سنتر -->
   <div id="callcenterView" class="d-none container">
-    <ul class="nav nav-pills mb-3">
-      <li class="nav-item">
-        <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#ccOrdersPane">📦 تسجيل ومتابعة الأوردرات</button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#ccComplaintsPane">
-          🎧 شكاوى العملاء <span class="badge bg-danger ms-1" id="ccOpenComplaintsBadge">0</span>
-        </button>
-      </li>
-    </ul>
+    <!-- v5.3: شاشة الكول سنتر بتفتح مقفولة — 3 أزرار -->
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-4"><button class="btn btn-aladdin big-action w-100" onclick="openCcForm('order')">➕ عمل أوردر جديد</button></div>
+      <div class="col-12 col-md-4"><button class="btn btn-aladdin-red big-action w-100" onclick="openCcForm('transfer')">🔄 طلب تحويلة لفرع</button></div>
+      <div class="col-12 col-md-4"><button class="btn btn-yellow big-action w-100" onclick="openCcForm('complaint')">🎧 تسجيل شكوى</button></div>
+      <div class="col-12 col-md-4"><button class="btn btn-warning big-action w-100" onclick="openCcForm('warehouse')">🏭 طلب تحويلة من مخزن</button></div>
+    </div>
+
+    <!-- v5.3: تبويبات العرض + الفلتر الزمني -->
+    <div class="card p-2 mb-2">
+      <div class="view-tabs" id="ccViewTabs"></div>
+      <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+        <label class="small fw-bold m-0">🕒 المدة:</label>
+        <select class="form-select form-select-sm w-auto" id="ccRangeSelect" onchange="setViewRange('cc', this.value)">
+          <option value="today" selected>اليوم</option>
+          <option value="week">آخر أسبوع</option>
+          <option value="month">آخر شهر</option>
+          <option value="all">الكل</option>
+        </select>
+        <span class="badge bg-danger ms-1" id="ccOpenComplaintsBadge" style="display:none;">0</span>
+      </div>
+    </div>
 
     <div class="tab-content">
       <div class="tab-pane fade show active" id="ccOrdersPane">
         <div class="row">
-          <div class="col-lg-5">
-            <div class="card p-3">
-              <h5 class="fw-bold text-info mb-3">➕ تسجيل أوردر دليفري جديد</h5>
+          <div class="col-lg-5 d-none" id="ccFormCol">
+            <div class="card p-3 d-none" id="ccOrderFormCard">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold text-info m-0">➕ تسجيل أوردر دليفري جديد</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openCcForm('')">✕</button>
+              </div>
               
               <div class="info-surface mb-3 cust-search-wrapper">
                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -394,11 +425,66 @@
 
               <button class="btn btn-aladdin w-100 py-2 fs-5" id="sendOrderBtn" onclick="submitNewOrder()">🚀 إرسال الأوردر للفرع</button>
             </div>
+
+            <div class="card p-3 d-none border-danger" id="ccTransferFormCard">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold text-danger m-0">🔄 طلب تحويلة أصناف لفرع</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openCcForm('')">✕</button>
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">الفرع الطالب (اللي محتاج الأصناف) *</label>
+                <select class="form-select" id="ccTrToBranch"></select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">الفرع المطلوب منه التحويلة *</label>
+                <select class="form-select" id="ccTrFromBranch"></select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">قيمة التحويلة (ج.م) *</label>
+                <input type="number" step="0.5" min="0" class="form-control fw-bold" id="ccTrAmount" placeholder="القيمة بالجنيه">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-bold small">الأصناف المطلوبة / ملاحظات</label>
+                <input type="text" class="form-control" id="ccTrItems" placeholder="اكتب اسم الصنف والكمية">
+              </div>
+              <button class="btn btn-aladdin-red w-100 py-2 fs-6" id="sendCcTransferBtn" onclick="submitCcTransfer()">🚀 إرسال طلب التحويلة</button>
+            </div>
+
+            <div class="card p-3 d-none border-warning" id="ccWhFormCard">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold text-warning m-0">🏭 طلب تحويلة من مخزن لفرع</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openCcForm('')">✕</button>
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">الفرع اللي رايحله التحويلة *</label>
+                <select class="form-select" id="ccWhToBranch"></select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">المخزن المطلوب منه *</label>
+                <select class="form-select" id="ccWhNameSelect" onchange="toggleWarehouseOther('ccWhNameSelect','ccWhOtherName')">
+                  <option value="دراز">دراز</option>
+                  <option value="المروة">المروة</option>
+                  <option value="بولي">بولي</option>
+                  <option value="المتحدة">المتحدة</option>
+                  <option value="__other__">آخر (اكتب اسم المخزن)</option>
+                </select>
+                <input type="text" class="form-control mt-2 d-none" id="ccWhOtherName" placeholder="اكتب اسم المخزن">
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-bold small">قيمة التحويلة التقديرية (ج.م) *</label>
+                <input type="number" step="0.5" min="0" class="form-control fw-bold" id="ccWhAmount" placeholder="القيمة بالجنيه">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-bold small">الأصناف المطلوبة من المخزن *</label>
+                <input type="text" class="form-control" id="ccWhItems" placeholder="اكتب الأصناف والكميات">
+              </div>
+              <button class="btn btn-warning w-100 py-2 fw-bold" id="sendCcWhBtn" onclick="submitCcWarehouseTransfer()">🚀 إرسال طلب تحويلة المخزن</button>
+            </div>
           </div>
 
-          <div class="col-lg-7">
+          <div class="col-12" id="ccListCol">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="fw-bold m-0">📦 متابعة جميع الأوردرات النشطة</h5>
+              <h5 class="fw-bold m-0">📦 أوردرات الكول سنتر</h5>
               <select class="form-select form-select-sm w-auto" id="ccFilterBranch" onchange="renderOrdersList('ccOrdersContainer', this.value, 'readonly')">
                 <option value="ALL">كل الفروع</option>
               </select>
@@ -409,23 +495,31 @@
       </div>
 
       <!-- تبويب تسجيل ومتابعة الشكاوى في الكول سنتر -->
-      <div class="tab-pane fade" id="ccComplaintsPane">
+      <div class="tab-pane fade show active d-none" id="ccComplaintsPane">
         <div class="row">
-          <div class="col-lg-5">
+          <div class="col-lg-5 d-none" id="ccCmpFormCol">
             <div class="card p-3 border-danger">
-              <h5 class="fw-bold text-danger mb-3">📝 تسجيل شكوى عميل جديدة</h5>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold text-danger m-0">📝 تسجيل شكوى عميل جديدة</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="openCcForm('')">✕</button>
+              </div>
               <div class="mb-2">
                 <label class="form-label fw-bold small">الفرع المختص *</label>
                 <select class="form-select" id="cmpBranch"></select>
               </div>
+              <div class="info-surface mb-2 cust-search-wrapper">
+                <label class="form-label fw-bold small text-warning m-0 mb-1">🔍 بحث سريع عن عميل مسجل</label>
+                <input type="text" class="form-control border-primary" id="cmpSmartSearch" placeholder="اكتب أول حروف من اسم العميل أو رقمه..." oninput="handleComplaintCustomerSearch(this.value)" autocomplete="off">
+                <div id="cmpSuggestionsBox" class="cust-suggestions"></div>
+              </div>
               <div class="row g-2 mb-2">
                 <div class="col-6">
                   <label class="form-label fw-bold small">اسم العميل *</label>
-                  <input type="text" class="form-control" id="cmpCustomer" placeholder="اسم العميل">
+                  <input type="text" class="form-control" id="cmpCustomer" placeholder="اسم العميل" oninput="handleComplaintCustomerSearch(this.value)">
                 </div>
                 <div class="col-6">
                   <label class="form-label fw-bold small">رقم الهاتف *</label>
-                  <input type="tel" class="form-control" id="cmpPhone" placeholder="01xxxxxxxxx">
+                  <input type="tel" class="form-control" id="cmpPhone" placeholder="01xxxxxxxxx" oninput="handleComplaintCustomerSearch(this.value)">
                 </div>
               </div>
               <div class="row g-2 mb-2">
@@ -451,7 +545,7 @@
               <button class="btn btn-aladdin-red w-100 py-2 fs-6" id="sendComplaintBtn" onclick="submitNewComplaint('cc')">🚨 تسجيل وإرسال الشكوى</button>
             </div>
           </div>
-          <div class="col-lg-7">
+          <div class="col-12" id="ccCmpListCol">
             <h5 class="fw-bold mb-2">📋 سجل الشكاوى وحالة الحل</h5>
             <div id="ccComplaintsContainer"></div>
           </div>
@@ -512,11 +606,14 @@
       <div class="row g-2">
         <div class="col-md-4">
           <label class="form-label small fw-bold">المخزن المطلوب منه *</label>
-          <select class="form-select" id="whNameSelect">
-            <option value="المخزن الرئيسي - بنها">المخزن الرئيسي - بنها</option>
-            <option value="مخزن طوخ">مخزن طوخ</option>
-            <option value="مخزن المستلزمات والتجميل">مخزن المستلزمات والتجميل</option>
+          <select class="form-select" id="whNameSelect" onchange="toggleWarehouseOther('whNameSelect','whOtherName')">
+            <option value="دراز">دراز</option>
+            <option value="المروة">المروة</option>
+            <option value="بولي">بولي</option>
+            <option value="المتحدة">المتحدة</option>
+            <option value="__other__">آخر (اكتب اسم المخزن)</option>
           </select>
+          <input type="text" class="form-control mt-2 d-none" id="whOtherName" placeholder="اكتب اسم المخزن">
         </div>
         <div class="col-md-3">
           <label class="form-label small fw-bold">قيمة التحويلة التقديرية (ج.م) *</label>
@@ -532,7 +629,21 @@
 
     <div class="tab-content">
       <div class="tab-pane fade show active" id="pharmaOrdersTab">
+        <div class="card p-2 mb-2">
+          <div class="view-tabs" id="pharmaViewTabs"></div>
+          <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+            <label class="small fw-bold m-0">🕒 المدة:</label>
+            <select class="form-select form-select-sm w-auto" id="pharmaRangeSelect" onchange="setViewRange('pharma', this.value)">
+              <option value="today" selected>اليوم</option>
+              <option value="week">آخر أسبوع</option>
+              <option value="month">آخر شهر</option>
+              <option value="all">الكل</option>
+            </select>
+          </div>
+        </div>
+        <div id="pharmaLateBanner" class="late-banner d-none"></div>
         <div id="pharmaOrdersContainer"></div>
+        <div id="pharmaComplaintsContainer" class="d-none"></div>
       </div>
       <div class="tab-pane fade" id="pharmaTransfersTab">
         <div id="pharmaTransfersContainer"></div>
@@ -591,6 +702,20 @@
 
   <!-- 6. واجهة فريق CRM وخدمة العملاء (الشكاوى) -->
   <div id="crmView" class="d-none container">
+    <div class="card p-2 mb-2">
+      <div class="view-tabs" id="crmViewTabs"></div>
+      <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+            <label class="small fw-bold m-0">🕒 المدة:</label>
+            <select class="form-select form-select-sm w-auto" id="crmRangeSelect" onchange="setViewRange('crm', this.value)">
+              <option value="today" selected>اليوم</option>
+              <option value="week">آخر أسبوع</option>
+              <option value="month">آخر شهر</option>
+              <option value="all">الكل</option>
+            </select>
+      </div>
+    </div>
+    <div id="crmOrdersContainer"></div>
+    <div id="crmComplaintsBlock" class="d-none">
     <div class="row g-2 mb-3">
       <div class="col-4">
         <div class="card kpi-card" style="border-top-color:#d32f2f;">
@@ -628,6 +753,7 @@
       </div>
     </div>
     <div id="crmComplaintsContainer"></div>
+    </div>
   </div>
 
   <!-- 7. واجهة الإدارة العامة (Admin) -->
@@ -860,6 +986,7 @@
                   <th>وقت التسليم</th>
                   <th>عودة الطيار</th>
                   <th>منشئ التحويلة</th>
+                  <th>مصدر الطلب</th>
                 </tr>
               </thead>
               <tbody id="adminTransfersTableBody"></tbody>
@@ -915,9 +1042,10 @@
               <label class="form-label small fw-bold mb-1">المخزن</label>
               <select class="form-select form-select-sm" id="whRepWarehouse" onchange="loadWarehouseTransfersReport()">
                 <option value="all">كل المخازن</option>
-                <option value="مخزن المخزن الرئيسي - بنها">المخزن الرئيسي - بنها</option>
-                <option value="مخزن مخزن طوخ">مخزن طوخ</option>
-                <option value="مخزن مخزن المستلزمات والتجميل">مخزن المستلزمات والتجميل</option>
+                <option value="مخزن دراز">دراز</option>
+                <option value="مخزن المروة">المروة</option>
+                <option value="مخزن بولي">بولي</option>
+                <option value="مخزن المتحدة">المتحدة</option>
               </select>
             </div>
             <div class="col-6 col-md-3">
@@ -1007,22 +1135,19 @@
               👥 كل العملاء (<span id="segCountAll">0</span>)
             </button>
             <button class="btn btn-warning fw-bold text-dark" id="segBtnVip" onclick="loadCustomerSegments('vip')">
-              💎 كل العملاء المميزين VIP (<span id="segCountVip">0</span>)
+              💎 أعلى 5 عملاء VIP (بالفلوس) (<span id="segCountVip">0</span>)
             </button>
             <button class="btn btn-info fw-bold text-dark" id="segBtnLoyal" onclick="loadCustomerSegments('loyal')">
-              ⭐ كل العملاء الأوفياء (<span id="segCountLoyal">0</span>)
+              ⭐ أعلى 5 عملاء أوفياء (بعدد الأوردرات) (<span id="segCountLoyal">0</span>)
             </button>
           </div>
 
+          <div class="info-surface small mb-2">
+            💎 <strong>VIP</strong> = أعلى 5 عملاء ساحبين أوردرات بفلوس أكتر.
+            ⭐ <strong>وفي</strong> = أعلى 5 عملاء طالبين عدد أوردرات أكتر.
+            (مفيش حدود ثابتة بقى، الترتيب هو اللي بيحدد.)
+          </div>
           <div class="row g-2 align-items-end">
-            <div class="col-6 col-md-3">
-              <label class="form-label small fw-bold mb-1">حد إنفاق VIP (ج.م فأكثر)</label>
-              <input type="number" class="form-control form-control-sm" id="vipMinSpendInput" value="1500" onchange="loadCustomerSegments(currentCustomerSegment)">
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label small fw-bold mb-1">حد أوردرات الوفاء (أوردر فأكثر)</label>
-              <input type="number" class="form-control form-control-sm" id="loyalMinOrdersInput" value="3" onchange="loadCustomerSegments(currentCustomerSegment)">
-            </div>
             <div class="col-12 col-md-6">
               <label class="form-label small fw-bold mb-1">بحث في القائمة المعروضة</label>
               <input type="text" class="form-control form-control-sm" id="custSegSearchInput" placeholder="ابحث بالاسم أو الكود أو الهاتف أو العنوان أو الفرع..." oninput="renderCustomerSegmentsTable()">
@@ -1190,9 +1315,14 @@
   });
 
   document.addEventListener('click', (e) => {
+    const inWrapper = Boolean(e.target.closest && e.target.closest('.cust-search-wrapper'));
     const box = document.getElementById('custSuggestionsBox');
-    if (box && !e.target.closest('.cust-search-wrapper') && !['ccCustCode','ccCustomer','ccPhone'].includes(e.target.id)) {
+    if (box && !inWrapper && !['ccCustCode','ccCustomer','ccPhone'].includes(e.target.id)) {
       box.style.display = 'none';
+    }
+    const cmpBox = document.getElementById('cmpSuggestionsBox');
+    if (cmpBox && !inWrapper && !['cmpCustomer','cmpPhone','cmpSmartSearch'].includes(e.target.id)) {
+      cmpBox.style.display = 'none';
     }
   });
 
@@ -1474,6 +1604,21 @@
       ];
     }
 
+    // v5.3: أي أوردر في فرع الصيدلي عدّى 30 دقيقة من غير تسليم = تنبيه للفرع
+    if (currentUser.role === 'pharmacist') {
+      orders
+        .filter(o => o.branch === currentUser.branch && orderIsLate(o))
+        .forEach(function (o) {
+          const key = 'late_' + o.id;
+          if (lastNotifiedOrderIds.has(key)) return;
+          lastNotifiedOrderIds.add(key);
+          const mins = orderAgeMinutes(o) || 0;
+          pushNotification(key, '⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم - فرع ' + o.branch);
+          saveSeenIds();
+          triggerLockScreenNotification('⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم');
+        });
+    }
+
     if (pendingItems.length > 0) {
       startContinuousAlarm();
       pendingItems.forEach(item => {
@@ -1491,7 +1636,7 @@
 
   function populateBranches(branches) {
     const selects = [
-      'loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch',
+      'loginBranch', 'ccBranch', 'ccFilterBranch', 'driverShiftBranch', 'ccTrToBranch', 'ccTrFromBranch', 'ccWhToBranch',
       'supFilterBranch', 'admBranch', 'trFromBranch', 'admTrToBranch',
       'admTrFromBranch', 'cmpBranch', 'crmFilterBranch', 'whRepBranch'
     ];
@@ -1608,6 +1753,9 @@
       loadCodHandover();
     }
 
+    const firstScreen = currentViewScreen();
+    if (firstScreen) renderViewTabs(firstScreen);
+
     refreshAll();
     const intervalMs = (currentUser.role === 'pharmacist' || currentUser.role === 'driver') ? 10000 : 60000;
     refreshTimer = setInterval(refreshAll, intervalMs);
@@ -1710,7 +1858,8 @@
       paymentMethod: document.getElementById('ccPaymentMethod').value,
       collectedAmount: document.getElementById('ccCollected').value.trim() === '' ? '' : parseFloat(document.getElementById('ccCollected').value),
       createdBy: currentUser ? currentUser.name : '',
-      notes: notes
+      notes: notes,
+      range: currentRange()
     };
 
     try {
@@ -1762,12 +1911,15 @@
         orderId: orderId || '-',
         type,
         details,
-        createdBy: currentUser ? currentUser.name : 'كول سنتر 15171'
+        createdBy: currentUser ? currentUser.name : 'كول سنتر 15171',
+        range: currentRange()
       });
       btn.disabled = false;
       btn.innerText = '🚨 تسجيل وإرسال الشكوى';
       document.getElementById('cmpCustomer').value = '';
       document.getElementById('cmpPhone').value = '';
+      const cmpSearchEl = document.getElementById('cmpSmartSearch');
+      if (cmpSearchEl) cmpSearchEl.value = '';
       document.getElementById('cmpOrderId').value = '';
       document.getElementById('cmpDetails').value = '';
       alert(`✅ تم تسجيل الشكوى بنجاح برقم: ${res.complaintId}`);
@@ -1796,6 +1948,8 @@
       if (brFilter !== 'ALL') {
         list = list.filter(c => c.branch === brFilter);
       }
+    } else if (containerId === 'pharmaComplaintsContainer') {
+      list = list.filter(c => c.branch === (currentUser ? currentUser.branch : ''));
     } else if (containerId === 'adminComplaintsContainer') {
       const admSt = document.getElementById('admCmpFilterStatus').value;
       if (admSt === 'OPEN') {
@@ -1850,6 +2004,7 @@
             <span class="status-pill ${badgeColor}">${isLocked ? '🔒 ' + c.status : c.status}</span>
           </div>
           <div class="fw-bold mb-1">${c.customer} - <a href="tel:${c.phone}" class="text-info">${c.phone}</a> <small class="opacity-75 ms-2">🕒 ${c.createdAt}</small></div>
+          <div class="small mb-1"><span class="badge bg-secondary">👤 مسجّل الشكوى: ${c.createdBy || '-'}</span></div>
           <div class="info-surface small mb-2">
             <strong>تفاصيل الشكوى:</strong> ${c.details}
             ${c.resolution ? `<div class="mt-2 pt-2 border-top text-success"><strong>✅ إجراء الحل:</strong> ${c.resolution}</div>` : ''}
@@ -1962,7 +2117,10 @@
         fromBranch: fromBranch,
         amount: parseFloat(amount),
         notes: notes,
-        createdBy: currentUser ? currentUser.name : ''
+        createdBy: currentUser ? currentUser.name : '',
+        source: 'فرع',
+        role: currentUser ? currentUser.role : '',
+        range: currentRange()
       });
       btn.disabled = false;
       btn.innerText = '🚀 إرسال طلب التحويلة للفرع';
@@ -1978,7 +2136,7 @@
   }
 
   async function submitNewWarehouseTransfer() {
-    const warehouseName = document.getElementById('whNameSelect').value;
+    const warehouseName = readWarehouseName('whNameSelect', 'whOtherName');
     const amount = document.getElementById('whAmount').value.trim();
     const items = document.getElementById('whItems').value.trim();
 
@@ -1997,7 +2155,11 @@
         warehouseName: warehouseName,
         amount: parseFloat(amount),
         items: items,
-        requestedBy: currentUser.name
+        requestedBy: currentUser.name,
+        createdBy: currentUser ? currentUser.name : '',
+        source: 'فرع',
+        role: currentUser ? currentUser.role : '',
+        range: currentRange()
       });
       btn.disabled = false;
       btn.innerText = '🚀 إرسال طلب تحويلة المخزن';
@@ -2074,6 +2236,10 @@
             <span class="status-pill bg-warning text-dark">${t.status}</span>
           </div>
           <div class="fw-bold mb-1">من: <span class="text-info">${t.fromBranch}</span> ⬅️ إلى فرع: <span class="text-warning">${t.toBranch}</span></div>
+          <div class="small mb-1">
+            <span class="badge bg-secondary me-1">👤 مطلوب بواسطة: ${t.createdBy || '-'}</span>
+            ${transferSourceBadge(t.source)}
+          </div>
           <div class="info-surface small mb-2">
             <strong class="text-success fs-6">💰 قيمة التحويلة: ${t.amount} ج.م</strong>
             ${t.notes && t.notes !== '-' ? `<br><strong>الأصناف:</strong> ${t.notes}` : ''}
@@ -2162,6 +2328,10 @@
             <span class="badge bg-info text-dark">${t.status}</span>
           </div>
           <div class="fw-bold fs-6 mt-1">استلام من: <span class="text-info">${t.fromBranch}</span> ⬅️ تسليم إلى: <span class="text-warning">${t.toBranch}</span></div>
+          <div class="small mb-1">
+            <span class="badge bg-secondary me-1">👤 مطلوب بواسطة: ${t.createdBy || '-'}</span>
+            ${transferSourceBadge(t.source)}
+          </div>
           <div class="small fw-bold text-success mt-1">💰 قيمة التحويلة: ${t.amount} ج.م ${t.notes && t.notes !== '-' ? `(${t.notes})` : ''}</div>
           ${actionHtml}
         </div>
@@ -2224,7 +2394,7 @@
     if (!currentUser) return;
     try {
       const includeAll = (currentUser.role === 'admin');
-      const data = await callServerApi('getDashboardData', includeAll, true, currentUser.role);
+      const data = await callServerApi('getDashboardData', includeAll, true, currentUser.role, { range: currentRange() });
       applyDashboardPayload(data);
     } catch (e) {}
   }
@@ -2238,12 +2408,12 @@
     evaluateAlarmCondition(data.orders || [], data.transfers || []);
 
     if (currentUser.role === 'callcenter') {
-      renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
-      renderComplaintsList('ccComplaintsContainer', false);
+      renderScreenViews('cc');
     } else if (currentUser.role === 'pharmacist') {
-      renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
+      renderScreenViews('pharma');
       renderPharmaTransfers();
       renderDriversList('pharmaDriversContainer');
+      renderLateBanner();
     } else if (currentUser.role === 'driver') {
       renderDriverTransfers();
       renderDriverOrders();
@@ -2252,7 +2422,7 @@
       renderDriversList('supervisorDriversContainer');
       renderOrdersList('supervisorOrdersContainer', document.getElementById('supFilterBranch').value, 'readonly');
     } else if (currentUser.role === 'crm') {
-      renderComplaintsList('crmComplaintsContainer', true);
+      renderScreenViews('crm');
     } else if (currentUser.role === 'admin') {
       applyAdminFilters();
       applyAdminTransferFilters();
@@ -2291,12 +2461,35 @@
     }).join('');
   }
 
+  // مصدر التحويلة: فرع ولا كول سنتر
+  function transferSourceBadge(source) {
+    const v = String(source || '').trim();
+    if (v === 'كول سنتر') return '<span class="badge bg-info text-dark">📞 كول سنتر</span>';
+    if (v === 'فرع') return '<span class="badge bg-warning text-dark">🏥 فرع</span>';
+    return '<span class="badge bg-secondary">مصدر غير محدد</span>';
+  }
+
+  // السطر الأحمر اللي بيتكتب تحت الأوردر
+  function lateLineHtml(o) {
+    if (orderIsLate(o)) {
+      return '<div class="late-line">⏰ الأوردر متأخر — بقاله ' + (orderAgeMinutes(o) || 0) + ' دقيقة ومحدش استلمه لسه</div>';
+    }
+    if (orderIsCompletedLate(o)) {
+      return '<div class="late-line">🐢 اتسلّم بعد ' + (orderAgeMinutes(o) || 0) + ' دقيقة (تأخير ' + (o.lateMinutes || 0) + ' دقيقة)</div>';
+    }
+    return '';
+  }
+
   function renderOrdersList(containerId, branchFilter, mode) {
     const container = document.getElementById(containerId);
-    const list = branchFilter === 'ALL' ? (globalData.orders || []) : (globalData.orders || []).filter(o => o.branch === branchFilter);
-    
+    if (!container) return;
+    let list = branchFilter === 'ALL' ? (globalData.orders || []) : (globalData.orders || []).filter(o => o.branch === branchFilter);
+    const screen = viewScreenForContainer(containerId);
+    if (screen) list = applyViewFilter(list, screen);
+
     if (!list.length) {
-      container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد أوردرات جارية حالياً 🎉</div>';
+      container.innerHTML = '<div class="card p-4 text-center opacity-75">' + (screen ? 'مفيش أوردرات في التبويب ده' : 'لا توجد أوردرات جارية حالياً 🎉') + '</div>';
+      if (screen) renderViewTabs(screen);
       return;
     }
 
@@ -2370,7 +2563,7 @@
       }
 
       return `
-        <div class="card p-3 ${o.status === 'جديد - بانتظار الصيدلي' ? 'border border-danger border-2' : ''}">
+        <div class="card p-3 ${o.status === 'جديد - بانتظار الصيدلي' ? 'border border-danger border-2' : ''} ${orderIsLate(o) ? 'late-card' : ''}">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
               <span class="badge bg-dark">${o.id}</span>
@@ -2379,6 +2572,7 @@
             </div>
             <span class="status-pill ${statusBadgeColor}">${o.status}</span>
           </div>
+          ${lateLineHtml(o)}
           <h6 class="fw-bold mb-1">${o.customer} - <a href="tel:${o.phone}" class="text-info">${o.phone}</a></h6>
           <p class="small opacity-75 mb-1">📍 ${o.address}</p>
           <div class="info-surface small mb-2">
@@ -2386,16 +2580,20 @@
             ${paymentBadgeHtml(o)}
             ${o.items && o.items !== '-' ? `<br><strong>ملاحظات:</strong> ${o.items}` : ''}
           </div>
-          <div class="small opacity-75 mb-2">
-            ${o.createdBy ? `👤 منشئ الأوردر: ${o.createdBy} | ` : ''}
-            ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${fmtTime(o.pharmaAcceptTime)} | ` : ''}
-            ${o.pharmaReadyTime ? `📦 جاهز: ${fmtTime(o.pharmaReadyTime)}` : ''}
+          <div class="small mb-2">
+            <span class="badge bg-secondary me-1">👤 منشئ الأوردر: ${o.createdBy || '-'}</span>
+            <span class="opacity-75">
+              ${o.pharmaAcceptTime ? `✅ قبول الصيدلي: ${fmtTime(o.pharmaAcceptTime)} | ` : ''}
+              ${o.pharmaReadyTime ? `📦 جاهز: ${fmtTime(o.pharmaReadyTime)}` : ''}
+            </span>
           </div>
           ${driverTrackingHtml}
           ${pharmaControlsHtml}
         </div>
       `;
     }).join('');
+
+    if (screen) renderViewTabs(screen);
   }
 
   async function onSelectDriverForOrder(row, driverName) {
@@ -2590,6 +2788,409 @@
       paymentMethod: payMethod, collectedAmount: collected
     });
     if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+  }
+
+  // ==========================================
+  // v5.3: التأخير (30 دقيقة) + تبويبات العرض + المدة
+  // ==========================================
+  const LATE_MINUTES_CLIENT = 30;
+
+  const VIEW_TABS = [
+    { key: 'open', label: '📦 مفتوحة' },
+    { key: 'completed', label: '✅ مكتملة' },
+    { key: 'late', label: '⏰ متأخرة' },
+    { key: 'completedLate', label: '🐢 مكتملة بتأخير' },
+    { key: 'all', label: '📋 كل الأوردرات' },
+    { key: 'complaints', label: '🎧 شكاوي' }
+  ];
+
+  const viewState = {
+    cc: { tab: 'open', range: 'today' },
+    pharma: { tab: 'open', range: 'today' },
+    crm: { tab: 'open', range: 'today' }
+  };
+
+  function isOrderCancelled(o) { return String((o && o.status) || '').trim() === 'ملغي'; }
+  function isOrderDelivered(o) { return Boolean(String((o && o.deliveredTime) || '').trim()); }
+
+  function sheetDateTime(v) {
+    const s = String(v || '').trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    return null;
+  }
+
+  // السيرفر بيحسب isLate / isCompletedLate، ولو مش واصلين بنحسبهم هنا
+  function orderIsLate(o) {
+    if (typeof o.isLate === 'boolean') return o.isLate;
+    if (isOrderCancelled(o) || isOrderDelivered(o)) return false;
+    const c = sheetDateTime(o.createdAt);
+    if (!c) return false;
+    return (Date.now() - c.getTime()) / 60000 > LATE_MINUTES_CLIENT;
+  }
+
+  function orderIsCompletedLate(o) {
+    if (typeof o.isCompletedLate === 'boolean') return o.isCompletedLate;
+    if (!isOrderDelivered(o)) return false;
+    const c = sheetDateTime(o.createdAt);
+    const d = sheetDateTime(o.deliveredTime);
+    if (!c || !d) return false;
+    return (d.getTime() - c.getTime()) / 60000 > LATE_MINUTES_CLIENT;
+  }
+
+  function orderAgeMinutes(o) {
+    if (typeof o.ageMinutes === 'number') return o.ageMinutes;
+    const c = sheetDateTime(o.createdAt);
+    if (!c) return null;
+    const d = isOrderDelivered(o) ? sheetDateTime(o.deliveredTime) : null;
+    const end = d ? d.getTime() : Date.now();
+    return Math.max(0, Math.floor((end - c.getTime()) / 60000));
+  }
+
+  function rangeStartDate(range) {
+    if (range === 'all') return null;
+    const days = range === 'week' ? 7 : (range === 'month' ? 30 : 1);
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (days - 1));
+    return d;
+  }
+
+  function inRange(createdAt, range) {
+    if (range === 'all') return true;
+    const start = rangeStartDate(range);
+    const c = sheetDateTime(createdAt);
+    if (!c || !start) return false;
+    return c.getTime() >= start.getTime();
+  }
+
+  function currentViewScreen() {
+    if (!currentUser) return '';
+    if (currentUser.role === 'callcenter') return 'cc';
+    if (currentUser.role === 'pharmacist') return 'pharma';
+    if (currentUser.role === 'crm') return 'crm';
+    return '';
+  }
+
+  function currentRange() {
+    const scr = currentViewScreen();
+    if (scr) return viewState[scr].range;
+    if (currentUser && currentUser.role === 'admin') return 'all';
+    return 'today';
+  }
+
+  function viewScreenForContainer(containerId) {
+    if (containerId === 'ccOrdersContainer') return 'cc';
+    if (containerId === 'pharmaOrdersContainer') return 'pharma';
+    if (containerId === 'crmOrdersContainer') return 'crm';
+    return '';
+  }
+
+  function ordersForScreen(screen) {
+    const all = globalData.orders || [];
+    if (screen === 'pharma') return all.filter(o => o.branch === (currentUser ? currentUser.branch : ''));
+    if (screen === 'cc') {
+      const el = document.getElementById('ccFilterBranch');
+      const b = el ? el.value : 'ALL';
+      return b && b !== 'ALL' ? all.filter(o => o.branch === b) : all;
+    }
+    return all;
+  }
+
+  function complaintsForScreen(screen) {
+    const all = globalData.complaints || [];
+    if (screen === 'pharma') return all.filter(c => c.branch === (currentUser ? currentUser.branch : ''));
+    return all;
+  }
+
+  // تبويب واحد: مفتوحة / مكتملة / متأخرة / مكتملة بتأخير / الكل
+  // المفتوحة والمتأخرة مش بيتفلتروا بالمدة (أوردر لسه مفتوح لازم يظهر مهما كان تاريخه)
+  function applyViewFilter(list, screen, tabOverride) {
+    const st = viewState[screen];
+    const tab = tabOverride || st.tab;
+    return (list || []).filter(function (o) {
+      if (tab === 'open') return !isOrderCancelled(o) && !isOrderDelivered(o);
+      if (tab === 'late') return orderIsLate(o);
+      if (tab === 'completed') return isOrderDelivered(o) && !isOrderCancelled(o) && inRange(o.createdAt, st.range);
+      if (tab === 'completedLate') return orderIsCompletedLate(o) && inRange(o.createdAt, st.range);
+      if (tab === 'all') return inRange(o.createdAt, st.range);
+      return false;
+    });
+  }
+
+  function countViews(screen) {
+    const list = ordersForScreen(screen);
+    const out = {};
+    VIEW_TABS.forEach(function (t) {
+      if (t.key === 'complaints') { out[t.key] = complaintsForScreen(screen).length; return; }
+      out[t.key] = applyViewFilter(list, screen, t.key).length;
+    });
+    return out;
+  }
+
+  function renderViewTabs(screen) {
+    const box = document.getElementById(screen + 'ViewTabs');
+    if (!box) return;
+    const st = viewState[screen];
+    const counts = countViews(screen);
+    box.innerHTML = VIEW_TABS.map(function (t) {
+      return '<button class="view-tab ' + (st.tab === t.key ? 'active' : '') + '" onclick="setViewTab(\'' + screen + '\',\'' + t.key + '\')">' +
+        t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
+    }).join('');
+    const sel = document.getElementById(screen + 'RangeSelect');
+    if (sel && sel.value !== st.range) sel.value = st.range;
+  }
+
+  function setViewTab(screen, tab) {
+    viewState[screen].tab = tab;
+    const isCmp = (tab === 'complaints');
+    if (screen === 'cc') {
+      const o = document.getElementById('ccOrdersPane');
+      const c = document.getElementById('ccComplaintsPane');
+      if (o) o.classList.toggle('d-none', isCmp);
+      if (c) c.classList.toggle('d-none', !isCmp);
+    } else if (screen === 'pharma') {
+      const o = document.getElementById('pharmaOrdersContainer');
+      const c = document.getElementById('pharmaComplaintsContainer');
+      if (o) o.classList.toggle('d-none', isCmp);
+      if (c) c.classList.toggle('d-none', !isCmp);
+    } else if (screen === 'crm') {
+      const o = document.getElementById('crmOrdersContainer');
+      const c = document.getElementById('crmComplaintsBlock');
+      if (o) o.classList.toggle('d-none', isCmp);
+      if (c) c.classList.toggle('d-none', !isCmp);
+    }
+    renderScreenViews(screen);
+  }
+
+  function setViewRange(screen, range) {
+    viewState[screen].range = range || 'today';
+    renderViewTabs(screen);
+    refreshAll();
+  }
+
+  function renderScreenViews(screen) {
+    if (!currentUser) return;
+    const tab = viewState[screen].tab;
+    if (screen === 'cc') {
+      if (tab === 'complaints') renderComplaintsList('ccComplaintsContainer', false);
+      else renderOrdersList('ccOrdersContainer', document.getElementById('ccFilterBranch').value, 'readonly');
+    } else if (screen === 'pharma') {
+      if (tab === 'complaints') renderComplaintsList('pharmaComplaintsContainer', false);
+      else renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
+    } else if (screen === 'crm') {
+      if (tab === 'complaints') renderComplaintsList('crmComplaintsContainer', true);
+      else renderOrdersList('crmOrdersContainer', 'ALL', 'readonly');
+    }
+    renderViewTabs(screen);
+  }
+
+  // ==========================================
+  // v5.3: شاشة الكول سنتر بتفتح مقفولة (3 أزرار)
+  // ==========================================
+  function openCcForm(kind) {
+    const formCol = document.getElementById('ccFormCol');
+    const orderCard = document.getElementById('ccOrderFormCard');
+    const trCard = document.getElementById('ccTransferFormCard');
+    const whCard = document.getElementById('ccWhFormCard');
+    const listCol = document.getElementById('ccListCol');
+    const cmpCol = document.getElementById('ccCmpFormCol');
+    const cmpListCol = document.getElementById('ccCmpListCol');
+    if (!formCol || !orderCard || !trCard || !cmpCol) return;
+
+    // نفس الزرار تاني = يقفل الفورم
+    if (kind === 'order' && !orderCard.classList.contains('d-none')) kind = '';
+    else if (kind === 'transfer' && !trCard.classList.contains('d-none')) kind = '';
+    else if (kind === 'warehouse' && whCard && !whCard.classList.contains('d-none')) kind = '';
+    else if (kind === 'complaint' && !cmpCol.classList.contains('d-none')) kind = '';
+
+    const showOrder = (kind === 'order');
+    const showTr = (kind === 'transfer');
+    const showWh = (kind === 'warehouse' && !!whCard);
+    const showCmp = (kind === 'complaint');
+    const showForm = showOrder || showTr || showWh;
+
+    formCol.classList.toggle('d-none', !showForm);
+    orderCard.classList.toggle('d-none', !showOrder);
+    trCard.classList.toggle('d-none', !showTr);
+    if (whCard) whCard.classList.toggle('d-none', !showWh);
+    if (listCol) listCol.className = showForm ? 'col-lg-7' : 'col-12';
+
+    cmpCol.classList.toggle('d-none', !showCmp);
+    if (cmpListCol) cmpListCol.className = showCmp ? 'col-lg-7' : 'col-12';
+
+    if (showCmp) setViewTab('cc', 'complaints');
+    else if (showForm && viewState.cc.tab === 'complaints') setViewTab('cc', 'open');
+    else renderViewTabs('cc');
+
+    const target = showOrder ? orderCard : (showTr ? trCard : (showWh ? whCard : (showCmp ? cmpCol : null)));
+    if (target && target.scrollIntoView) {
+      try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { target.scrollIntoView(); }
+    }
+  }
+
+  async function submitCcTransfer() {
+    const toBranch = document.getElementById('ccTrToBranch').value;
+    const fromBranch = document.getElementById('ccTrFromBranch').value;
+    const amount = document.getElementById('ccTrAmount').value.trim();
+    const items = document.getElementById('ccTrItems').value.trim();
+
+    if (!toBranch || !fromBranch || !amount) {
+      alert('اختار الفرع الطالب والفرع المطلوب منه واكتب قيمة التحويلة');
+      return;
+    }
+    if (toBranch === fromBranch) {
+      alert('الفرع الطالب والفرع المطلوب منه لازم يكونوا مختلفين');
+      return;
+    }
+
+    const btn = document.getElementById('sendCcTransferBtn');
+    btn.disabled = true;
+    btn.innerText = 'جاري الإرسال...';
+    try {
+      const res = await callServerApi('createTransfer', {
+        toBranch: toBranch,
+        fromBranch: fromBranch,
+        amount: parseFloat(amount),
+        notes: items || '-',
+        createdBy: currentUser ? currentUser.name : '',
+        source: 'كول سنتر',
+        role: currentUser ? currentUser.role : '',
+        range: viewState.cc.range
+      });
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب التحويلة';
+      document.getElementById('ccTrAmount').value = '';
+      document.getElementById('ccTrItems').value = '';
+      openCcForm('');
+      alert('✅ تم إرسال طلب التحويلة برقم: ' + res.transferId);
+      if (res.dashboard) applyDashboardPayload(res.dashboard);
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب التحويلة';
+      alert('خطأ أثناء إرسال التحويلة: ' + e.message);
+    }
+  }
+
+
+  // ==========================================
+  // v5.3: المخازن (دراز / المروة / بولي / المتحدة / آخر)
+  // ==========================================
+  function toggleWarehouseOther(selectId, inputId) {
+    const sel = document.getElementById(selectId);
+    const inp = document.getElementById(inputId);
+    if (!sel || !inp) return;
+    const isOther = (sel.value === '__other__');
+    inp.classList.toggle('d-none', !isOther);
+    if (isOther) { inp.value = ''; inp.focus(); }
+  }
+
+  function readWarehouseName(selectId, inputId) {
+    const sel = document.getElementById(selectId);
+    const inp = document.getElementById(inputId);
+    const v = sel ? sel.value : '';
+    if (v !== '__other__') return v;
+    return inp ? inp.value.trim() : '';
+  }
+
+  async function submitCcWarehouseTransfer() {
+    const toBranch = document.getElementById('ccWhToBranch').value;
+    const warehouseName = readWarehouseName('ccWhNameSelect', 'ccWhOtherName');
+    const amount = document.getElementById('ccWhAmount').value.trim();
+    const items = document.getElementById('ccWhItems').value.trim();
+
+    if (!toBranch) { alert('اختار الفرع اللي رايحله التحويلة'); return; }
+    if (!warehouseName) { alert('اختار المخزن أو اكتب اسمه في خانة "آخر"'); return; }
+    if (!amount || !items) { alert('اكتب قيمة التحويلة والأصناف المطلوبة'); return; }
+
+    const btn = document.getElementById('sendCcWhBtn');
+    btn.disabled = true;
+    btn.innerText = 'جاري الإرسال...';
+    try {
+      const res = await callServerApi('createWarehouseTransfer', {
+        toBranch: toBranch,
+        warehouseName: warehouseName,
+        amount: parseFloat(amount),
+        items: items,
+        requestedBy: currentUser ? currentUser.name : '',
+        createdBy: currentUser ? currentUser.name : '',
+        source: 'كول سنتر',
+        role: currentUser ? currentUser.role : '',
+        range: currentRange()
+      });
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب تحويلة المخزن';
+      document.getElementById('ccWhAmount').value = '';
+      document.getElementById('ccWhItems').value = '';
+      openCcForm('');
+      alert('✅ تم إرسال طلب تحويلة المخزن (' + res.transferId + ') للطيارين');
+      if (res.dashboard) applyDashboardPayload(res.dashboard);
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerText = '🚀 إرسال طلب تحويلة المخزن';
+      alert('خطأ أثناء إرسال تحويلة المخزن: ' + e.message);
+    }
+  }
+
+  // ==========================================
+  // v5.3: البحث الذكي عن العميل في الشكاوى
+  // ==========================================
+  function handleComplaintCustomerSearch(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const box = document.getElementById('cmpSuggestionsBox');
+    if (!box) return;
+    if (q.length < 2) { box.style.display = 'none'; return; }
+
+    const customersList = globalData.customers || [];
+    if (!customersList.length) {
+      box.innerHTML = '<div class="p-3 text-danger small fw-bold">⚠️ قايمة العملاء فاضية — اضغط تحديث أو راجع نشر Apps Script</div>';
+      box.style.display = 'block';
+      return;
+    }
+
+    const matches = filterCustomersList(q);
+    if (!matches.length) {
+      box.innerHTML = '<div class="p-2 text-muted small text-center">لا يوجد عميل مطابق — اكتب بياناته يدوياً</div>';
+      box.style.display = 'block';
+      return;
+    }
+
+    box.innerHTML = matches.map(function (c, idx) {
+      return '<div class="cust-suggestion-item" onclick="selectComplaintCustomer(' + idx + ',\'' + encodeURIComponent(q) + '\')">' +
+        '<div class="d-flex justify-content-between align-items-center">' +
+        '<strong class="text-info">' + c.name + '</strong>' +
+        '<span class="badge bg-primary">' + (c.code || 'بدون كود') + '</span></div>' +
+        '<div class="small text-warning">📞 ' + c.phone + '</div>' +
+        '<div class="small opacity-75">📍 ' + c.address + '</div></div>';
+    }).join('');
+    box.style.display = 'block';
+  }
+
+  function selectComplaintCustomer(index, encodedQuery) {
+    const q = decodeURIComponent(encodedQuery);
+    const chosen = filterCustomersList(q)[index];
+    if (!chosen) return;
+    document.getElementById('cmpCustomer').value = chosen.name;
+    document.getElementById('cmpPhone').value = chosen.phone;
+    document.getElementById('cmpSmartSearch').value = (chosen.code || '') + ' - ' + chosen.name;
+    document.getElementById('cmpSuggestionsBox').style.display = 'none';
+  }
+
+  // بانر المتأخرات على شاشة الفرع
+  function renderLateBanner() {
+    const el = document.getElementById('pharmaLateBanner');
+    if (!el || !currentUser || currentUser.role !== 'pharmacist') return;
+    const late = (globalData.orders || []).filter(o => o.branch === currentUser.branch && orderIsLate(o));
+    if (!late.length) {
+      el.classList.add('d-none');
+      el.innerHTML = '';
+      return;
+    }
+    let oldest = late[0];
+    late.forEach(function (o) { if ((orderAgeMinutes(o) || 0) > (orderAgeMinutes(oldest) || 0)) oldest = o; });
+    el.classList.remove('d-none');
+    el.innerHTML = '⏰ عندك <strong>' + late.length + '</strong> أوردر متأخر أكتر من 30 دقيقة' +
+      ' — أقدمهم ' + oldest.id + ' بقاله ' + (orderAgeMinutes(oldest) || 0) + ' دقيقة';
   }
 
   // ==========================================
@@ -2844,7 +3445,7 @@
 
     const tbody = document.getElementById('adminTransfersTableBody');
     if (!filteredAdminTransfers.length) {
-      tbody.innerHTML = '<tr><td colspan="15" class="text-center opacity-75 py-4">لا توجد تحويلات مطابقة للفلاتر المختارة</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="16" class="text-center opacity-75 py-4">لا توجد تحويلات مطابقة للفلاتر المختارة</td></tr>';
       return;
     }
 
@@ -2865,6 +3466,7 @@
         <td>${fmtTime(t.deliveredTime) || '-'}</td>
         <td>${fmtTime(t.returnTime) || '-'}</td>
         <td class="small">${t.createdBy || '-'}</td>
+        <td>${transferSourceBadge(t.source)}</td>
       </tr>
     `).join('');
   }
@@ -2889,7 +3491,8 @@
       "وقت الاستلام": t.pickupTime,
       "وقت التسليم": t.deliveredTime,
       "وقت عودة الطيار": t.returnTime,
-      "منشئ التحويلة": t.createdBy || ''
+      "منشئ التحويلة": t.createdBy || '',
+      "مصدر الطلب": t.source || '-'
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
@@ -2992,7 +3595,9 @@
       "قيمة التحويلة (ج.م)": r.amount,
       "الأصناف / التفاصيل": r.notes,
       "الحالة": r.status,
-      "اسم الطيار": r.driverName || '-'
+      "اسم الطيار": r.driverName || '-',
+      "منشئ التحويلة": r.createdBy || '-',
+      "مصدر الطلب": r.source || '-'
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
@@ -3020,20 +3625,15 @@
 
     const titleMap = {
       all: 'قائمة كل العملاء بالكامل',
-      vip: 'قائمة كل العملاء المميزين (VIP) بالكامل',
-      loyal: 'قائمة كل العملاء الأوفياء بالكامل'
+      vip: 'أعلى 5 عملاء بالفلوس (VIP)',
+      loyal: 'أعلى 5 عملاء بعدد الأوردرات (أوفياء)'
     };
     document.getElementById('custSegListTitle').innerText = titleMap[currentCustomerSegment] || titleMap.all;
-
-    const vipMinSpend = Number(document.getElementById('vipMinSpendInput').value) || 1500;
-    const loyalMinOrders = Number(document.getElementById('loyalMinOrdersInput').value) || 3;
 
     try {
       const data = await callServerApi('getCustomerSegments', {
         role: 'admin',
-        segment: currentCustomerSegment,
-        vipMinSpend: vipMinSpend,
-        loyalMinOrders: loyalMinOrders
+        segment: currentCustomerSegment
       });
 
       const counts = data.counts || { all: 0, vip: 0, loyal: 0 };
