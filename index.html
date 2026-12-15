@@ -1678,6 +1678,15 @@
   }
 
   // يوم من نص تاريخ (بيفهم yyyy-MM-dd وأيضاً dd/mm/yyyy)
+
+  function fmtDateTime(v) {
+    const s = String(v === null || v === undefined ? '' : v).trim();
+    if (!s || s === '-') return '';
+    const dm = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2}(?::\d{2})?)/);
+    if (dm) return dm[1] + ' ' + dm[2];
+    return s;
+  }
+
   function sheetDatePart(v) {
     const s = String(v || '').trim();
     let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -2976,7 +2985,7 @@
             </div>
           </div>
           <div class="small opacity-75 mt-1">
-            مهمة حالية: <strong>${d.currentOrder}</strong> | حضور: ${fmtTime(d.checkInTime) || '-'}
+            مهمة حالية: <strong>${d.currentOrder}</strong> | حضور: ${fmtDateTime(d.checkInTime) || '-'}
             ${d.lastGps ? `| <a href="${d.lastGps}" target="_blank" class="fw-bold text-info text-decoration-none">📍 آخر موقع GPS</a>` : ''}
           </div>
         </div>
@@ -3273,7 +3282,7 @@
     if (shiftInFlight) return;                       // مفيش ضغط مكرر وهو مستني
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const st = driverShiftState();
-    if (type === 'checkin' && st.onShift) { alert('انت مسجل حضور بالفعل الساعة ' + fmtTime(st.checkInTime)); return; }
+    if (type === 'checkin' && st.onShift) { alert('انت مسجل حضور بالفعل الساعة ' + fmtDateTime(st.checkInTime)); return; }
     if (type === 'checkout' && !st.onShift) { alert('مسجلتش حضور لسه — سجل حضور الأول.'); return; }
 
     const branch = document.getElementById('driverShiftBranch').value;
@@ -4013,7 +4022,10 @@
     const outT = row ? String(row.checkOutTime || '').trim() : '';
     const hasIn = Boolean(inT) && inT !== '-';
     const hasOut = Boolean(outT) && outT !== '-';
-    return { row: row, checkInTime: hasIn ? inT : '', checkOutTime: hasOut ? outT : '', onShift: hasIn && !hasOut };
+    const inDate = hasIn ? ((String(inT).match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || '') : '';
+    const todayStr = new Date().toLocaleDateString('en-CA');
+    const onShift = hasIn && !hasOut && Boolean(inDate) && inDate === todayStr;
+    return { row: row, checkInTime: hasIn ? inT : '', checkOutTime: hasOut ? outT : '', onShift: onShift, staleOpen: hasIn && !hasOut && (!inDate || inDate !== todayStr) };
   }
 
   function renderDriverShiftUi() {
@@ -4035,9 +4047,11 @@
     }
     if (statusEl) {
       if (st.onShift) {
-        statusEl.innerHTML = '🟢 انت في الشيفت — سجلت حضور الساعة <strong>' + fmtTime(st.checkInTime) + '</strong>';
+        statusEl.innerHTML = '🟢 انت في الشيفت — سجلت حضور الساعة <strong>' + fmtDateTime(st.checkInTime) + '</strong>';
       } else if (st.checkOutTime) {
-        statusEl.innerHTML = '🔴 خلصت الشيفت — حضور ' + fmtTime(st.checkInTime) + ' | انصراف ' + fmtTime(st.checkOutTime) + '. سجل حضور تاني عشان يوصلك أوردر.';
+        statusEl.innerHTML = '🔴 خلصت الشيفت — حضور ' + fmtDateTime(st.checkInTime) + ' | انصراف ' + fmtDateTime(st.checkOutTime) + '. سجل حضور تاني عشان يوصلك أوردر.';
+      } else if (st.staleOpen) {
+        statusEl.innerHTML = '🟠 حضورك المسجل (' + fmtDateTime(st.checkInTime) + ') من يوم تاني ومفيش انصراف — مش في شيفت. سجل حضور النهاردة عشان يوصلك أوردر.';
       } else {
         statusEl.innerHTML = '⚪ مسجلتش حضور لسه — مفيش أوردرات هترن عليك قبل ما تسجل حضور.';
       }
