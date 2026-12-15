@@ -275,18 +275,25 @@
     .view-tab.tone-lateDone { border-color: #ef6c00; color: #ffa726; }
     .view-tab.tone-all { border-color: #64748b; color: #94a3b8; }
     .view-tab.tone-complaints { border-color: #7e57c2; color: #b39ddb; }
+    .view-tab.tone-cancelled { border-color: #7a6a63; color: #a89a93; }
+    .view-tab.tone-honor { border-color: #f0b429; color: #ffd54f; }
     .view-tab.active.tone-open { background: #f0b429; border-color: transparent; color: #1a1200; }
     .view-tab.active.tone-done { background: #2e9e5b; border-color: transparent; color: #fff; }
     .view-tab.active.tone-late { background: #d32f2f; border-color: transparent; color: #fff; }
     .view-tab.active.tone-lateDone { background: #ef6c00; border-color: transparent; color: #fff; }
     .view-tab.active.tone-all { background: #475569; border-color: transparent; color: #fff; }
     .view-tab.active.tone-complaints { background: #5e35b1; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-cancelled { background: #5c4f49; border-color: transparent; color: #fff; }
+    .view-tab.active.tone-honor { background: linear-gradient(135deg, #a87900 0%, #f0b429 100%); border-color: transparent; color: #1a1200; }
     [data-theme="light"] .view-tab.tone-open { color: #b07800; }
     [data-theme="light"] .view-tab.tone-done { color: #1b7a43; }
     [data-theme="light"] .view-tab.tone-late { color: #c62828; }
     [data-theme="light"] .view-tab.tone-lateDone { color: #d35400; }
     [data-theme="light"] .view-tab.tone-all { color: #475569; }
     [data-theme="light"] .view-tab.tone-complaints { color: #5e35b1; }
+    [data-theme="light"] .view-tab.tone-cancelled { color: #6b5b54; }
+    [data-theme="light"] .view-tab.tone-honor { color: #8a6d00; }
+    [data-theme="light"] .view-tab.active.tone-honor { color: #1a1200; }
     [data-theme="light"] .view-tab.active.tone-open { color: #fff; }
     .view-tab .cnt { background: rgba(148, 163, 184, 0.3); border-radius: 8px; padding: 0 5px; font-size: 0.72rem; }
     .view-tab.active .cnt { background: rgba(255, 255, 255, 0.25); }
@@ -337,13 +344,62 @@
       border-radius: 12px;
     }
     .navbar #notifBadge { font-size: 0.72rem; vertical-align: middle; }
+    /* ===== v5.8: لوحة الشرف ===== */
+    /* القوايم المقفولة (زي مدة «أوفياء جدد») لازم تبان مقروءة في الوضع الداكن والفاتح */
+    .form-select:disabled, .form-control:disabled {
+      background-color: var(--bg-input) !important;
+      color: var(--text-muted) !important;
+      opacity: 1 !important;
+      border-color: var(--border-color) !important;
+      cursor: not-allowed;
+    }
+    .honor-card { border: 1px solid var(--border-color); border-top: 4px solid var(--aladdin-yellow); }
+    .honor-award-icon { font-size: 1.7rem; line-height: 1; }
+    .honor-award-title { font-weight: 900; font-size: 0.95rem; margin-top: 4px; }
+    .honor-award-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+    .honor-award-body { margin-top: 8px; }
+    .honor-name { font-size: 1.12rem; font-weight: 900; color: #ffd54f; }
+    [data-theme="light"] .honor-name { color: #8a6d00; }
+    .honor-list-head { font-weight: 900; font-size: 0.9rem; }
+    .honor-list-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
+
+    /* ===== v5.7: تبويبات الإدارة في سطر واحد على الكمبيوتر ===== */
+    #adminTabs { flex-wrap: wrap; gap: 6px; }
+    #adminTabs > .nav-item { display: flex; }
+    #adminTabs .nav-link {
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+    }
+    @media (min-width: 992px) {
+      #adminTabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 5px;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+      }
+      #adminTabs > .nav-item { flex: 0 0 auto; }
+      #adminTabs .nav-link { font-size: 0.76rem; padding: 6px 8px; }
+    }
+    @media (min-width: 1400px) {
+      #adminTabs { gap: 6px; }
+      #adminTabs .nav-link { font-size: 0.8rem; padding: 7px 10px; }
+    }
+    @media (min-width: 1600px) {
+      #adminTabs .nav-link { font-size: 0.84rem; padding: 7px 12px; }
+    }
   </style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark mb-3 sticky-top">
   <div class="container-fluid px-3">
-    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span><span class="brand-name">صيدليات علاء الدين</span><span class="ver-pill">v5.6</span></span>
+    <span class="navbar-brand d-inline-flex align-items-center gap-2"><span id="brandLogo">🚀</span><span class="brand-name">صيدليات علاء الدين</span><span class="ver-pill">v5.8</span></span>
     <div class="d-flex align-items-center gap-2">
       <button class="btn btn-outline-light nav-ctl" id="themeToggleBtn" onclick="toggleTheme()" title="التبديل للنهاري" aria-label="التبديل للنهاري">☀️</button>
       <div id="navUserControls" class="d-none align-items-center gap-2">
@@ -380,13 +436,13 @@
     <div class="col-md-5 col-lg-4">
       <div class="card p-4">
         <div class="text-center mb-3">
-          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.6</span>
+          <span class="badge bg-primary px-3 py-2 mb-2">ALADDIN DELIVERY &amp; CRM v5.8</span>
           <h4 class="fw-bold mb-0">تسجيل الدخول للنظام</h4>
         </div>
         <div class="mb-3">
           <label class="form-label fw-bold">اختر طبيعة العمل (الواجهة)</label>
           <select class="form-select form-select-lg" id="loginRole" onchange="toggleLoginFields()">
-            <option value="callcenter">📞 صيدلي الكول سنتر (15171)</option>
+            <option value="callcenter">📞 صيدلي الكول سنتر</option>
             <option value="pharmacist">💊 صيدلي الفرع</option>
             <option value="driver">🛵 طيار دليفري</option>
             <option value="supervisor">📋 مشرف الدليفري</option>
@@ -395,14 +451,19 @@
           </select>
         </div>
 
+        <div class="mb-3 d-none" id="loginStaffDiv">
+          <label class="form-label fw-bold">اسمك من قايمة الفريق</label>
+          <select class="form-select" id="loginStaff"></select>
+        </div>
+
         <div class="mb-3 d-none" id="branchSelectDiv">
           <label class="form-label fw-bold">اختر الفرع</label>
           <select class="form-select" id="loginBranch"></select>
         </div>
 
         <div class="mb-3 d-none" id="driverNameDiv">
-          <label class="form-label fw-bold">اسم الطيار (اختر أو اكتب اسمك)</label>
-          <input type="text" class="form-control" id="loginDriverName" list="driversDatalist" placeholder="اختر اسمك من القائمة">
+          <label class="form-label fw-bold">اسمك من قايمة الطيارين</label>
+          <select class="form-select" id="loginDriverName"></select>
           <datalist id="driversDatalist"></datalist>
         </div>
 
@@ -517,10 +578,6 @@
                 <input type="text" class="form-control" id="ccNotes" placeholder="مثال: روشتة واتساب / يحتاج باقي 200 ج">
               </div>
 
-              <div class="mb-2">
-                <label class="form-label fw-bold small">اسم الصيدلي القائم بالأوردر</label>
-                <input type="text" class="form-control" id="ccCreatedBy" placeholder="اكتب الاسم">
-              </div>
               <button class="btn btn-aladdin w-100 py-2 fs-5" id="sendOrderBtn" onclick="submitNewOrder()">🚀 إرسال الأوردر للفرع</button>
             </div>
 
@@ -598,7 +655,7 @@
 
           <div class="col-12" id="ccListCol">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="fw-bold m-0">📦 أوردرات الكول سنتر</h5>
+              <h5 class="fw-bold m-0" id="ccListHeading">📦 أوردرات مفتوحة</h5>
             </div>
             <div id="ccOrdersContainer"></div>
           </div>
@@ -666,6 +723,11 @@
           </div>
         </div>
       </div>
+
+      <!-- v5.8: تبويب لوحة الشرف (تحت الشكاوي) -->
+      <div class="tab-pane fade show active d-none" id="ccHonorPane">
+        <div id="ccHonorBody"></div>
+      </div>
     </div>
   </div>
 
@@ -674,13 +736,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <ul class="nav nav-pills m-0">
         <li class="nav-item">
-          <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaOrdersTab">📦 أوردرات الفرع</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaTransfersTab" id="pharmaTransfersTabBtn">🔄 التحويلات بين الفروع</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#pharmaDriversTab">🛵 الطيارين</button>
+          <button class="nav-link fw-bold" id="pharmaDriversBtn" onclick="showPharmaPane('pharmaDriversTab')">🛵 قائمة الطيارين</button>
         </li>
       </ul>
       <div class="d-flex gap-2 flex-wrap">
@@ -779,6 +835,9 @@
           </div>
         </div>
         <div id="pharmaLateBanner" class="late-banner d-none"></div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="fw-bold m-0" id="pharmaListHeading">📦 أوردرات مفتوحة</h5>
+        </div>
         <div id="pharmaOrdersContainer"></div>
         <div id="pharmaComplaintsContainer" class="d-none"></div>
       </div>
@@ -786,6 +845,7 @@
         <div id="pharmaTransfersContainer"></div>
       </div>
       <div class="tab-pane fade" id="pharmaDriversTab">
+        <button class="btn btn-outline-secondary btn-sm mb-2" onclick="showPharmaPane('pharmaOrdersTab')">↩ رجوع للقوائم</button>
         <div id="pharmaDriversContainer"></div>
       </div>
     </div>
@@ -809,8 +869,8 @@
           <select class="form-select" id="driverShiftBranch"></select>
         </div>
         <div class="col-5 d-grid gap-2">
-          <button class="btn btn-success fw-bold" id="btnShiftIn" onclick="submitDriverShift('checkin')">✅ حضور</button>
-          <button class="btn btn-aladdin-red fw-bold" id="btnShiftOut" onclick="submitDriverShift('checkout')">🚪 انصراف</button>
+          <button class="btn btn-success fw-bold" id="btnShiftIn" onclick="submitDriverShift('checkin', this)">✅ حضور</button>
+          <button class="btn btn-aladdin-red fw-bold" id="btnShiftOut" onclick="submitDriverShift('checkout', this)">🚪 انصراف</button>
         </div>
       </div>
       <div id="driverShiftStatus" class="small mt-2"></div>
@@ -898,6 +958,8 @@
       </div>
     </div>
     <div id="crmOrdersContainer"></div>
+    <!-- v5.8: لوحة الشرف لفريق CRM كمان (قايمة لوحدها تحت الشكاوي) -->
+    <div id="crmHonorBlock" class="d-none"><div id="crmHonorBody"></div></div>
     <div id="crmComplaintsBlock" class="d-none">
     <div class="row g-2 mb-3">
       <div class="col-4">
@@ -941,7 +1003,7 @@
 
   <!-- 7. واجهة الإدارة العامة (Admin) -->
   <div id="adminView" class="d-none">
-    <ul class="nav nav-pills mb-3">
+    <ul class="nav nav-pills mb-3" id="adminTabs">
       <li class="nav-item">
         <button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#adminOrdersPane">
           📦 أوردرات العملاء <span class="badge bg-light text-dark ms-1" id="adminOrdersTabBadge">0</span>
@@ -966,9 +1028,13 @@
         <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminComplaintsPane">
           🎧 سجل الشكاوى <span class="badge bg-danger ms-1" id="adminComplaintsTabBadge">0</span>
         </button>
+      </li>
+      <li class="nav-item">
         <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminCodPane" onclick="loadCodHandover()">
           💰 تحصيل الكاش اليومي
         </button>
+      </li>
+      <li class="nav-item">
         <button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#adminPerfPane" onclick="loadDriverPerf('adm')">
           📊 تقارير أداء الدليفرية
         </button>
@@ -1321,22 +1387,48 @@
               👥 كل العملاء (<span id="segCountAll">0</span>)
             </button>
             <button class="btn btn-warning fw-bold text-dark" id="segBtnVip" onclick="loadCustomerSegments('vip')">
-              💎 أعلى 5 عملاء VIP (بالفلوس) (<span id="segCountVip">0</span>)
+              💎 أعلى 5 عملاء VIP (<span id="segCountVip">0</span>)
             </button>
             <button class="btn btn-info fw-bold text-dark" id="segBtnLoyal" onclick="loadCustomerSegments('loyal')">
-              ⭐ أعلى 5 عملاء أوفياء (بعدد الأوردرات) (<span id="segCountLoyal">0</span>)
+              ⭐ أعلى 5 عملاء أوفياء (<span id="segCountLoyal">0</span>)
+            </button>
+            <button class="btn btn-success fw-bold" id="segBtnNewLoyal" onclick="loadCustomerSegments('newLoyal')">
+              🌟 أوفياء جدد (<span id="segCountNewLoyal">0</span>)
             </button>
           </div>
 
           <div class="info-surface small mb-2">
             💎 <strong>VIP</strong> = أعلى 5 عملاء ساحبين أوردرات بفلوس أكتر.
             ⭐ <strong>وفي</strong> = أعلى 5 عملاء طالبين عدد أوردرات أكتر.
+            🌟 <strong>جديد</strong> = أعلى 5 عملاء بأكتر عدد أوردرات في آخر أسبوعين.
             (مفيش حدود ثابتة بقى، الترتيب هو اللي بيحدد.)
+          </div>
+          <div class="info-surface small mb-2" id="custSegRangeNote">
+            🕒 <strong>المدة:</strong> بتحدد الأوردرات اللي بتتحسب في الترتيب والمجاميع.
+            في «الكل» بتظهر كل العملاء المسجّلين، وفي أي مدة تانية بيظهر بس اللي عندهم أوردرات جوّاها.
           </div>
           <div class="row g-2 align-items-end">
             <div class="col-12 col-md-6">
-              <label class="form-label small fw-bold mb-1">بحث في القائمة المعروضة</label>
+              <label class="form-label small fw-bold mb-1" for="custSegSearchInput">بحث في القائمة المعروضة</label>
               <input type="text" class="form-control form-control-sm" id="custSegSearchInput" placeholder="ابحث بالاسم أو الكود أو الهاتف أو العنوان أو الفرع..." oninput="renderCustomerSegmentsTable()">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-bold mb-1" for="custSegSort">↕️ الترتيب</label>
+              <select class="form-select form-select-sm" id="custSegSort" onchange="renderCustomerSegmentsTable()">
+                <option value="spend" selected>الأكتر سحبًا (إجمالي المشتريات)</option>
+                <option value="orders">الأكتر عدد أوردرات</option>
+                <option value="name">الاسم (أ - ي)</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-bold mb-1" for="custSegRange">🕒 المدة</label>
+              <select class="form-select form-select-sm" id="custSegRange" onchange="loadCustomerSegments(currentCustomerSegment)">
+                <option value="all" selected>الكل</option>
+                <option value="month">آخر شهر</option>
+                <option value="twoweeks">آخر أسبوعين</option>
+                <option value="week">آخر أسبوع</option>
+                <option value="today">اليوم</option>
+              </select>
             </div>
           </div>
         </div>
@@ -1490,9 +1582,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+  // رابط نشر الـAPI الشغّال.
   const API_URL = "https://script.google.com/macros/s/AKfycbzmBy5g0P6acprnXqkWSb16qlpaUa8D15YU4SDtUeNJnh0aA8liP9d1NpRc_Ndyog4T/exec";
 
   // مفتاح الحماية: لازم يكون نفس API_TOKEN اللي في ملف Code.gs
+  // نفس مفتاح الطلب اللي في Code.gs.
   const API_TOKEN = "fJt8bigOfnGTnWCMHH2Wk8Nsv1RKI3JV";
 
   // 10) لوجو الصيدلية: حط هنا صورة اللوجو كـ data URI (base64) وهو بيظهر مكان الأيقونة فوراً.
@@ -1501,6 +1595,8 @@
   const APP_LOGO_DATA_URI = "data:image/png;base64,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";
 
   let currentUser = null;
+  // v5.8: توكن الجلسة الموقّع اللي بيرجع من تسجيل الدخول — بيتبعت مع البيانات الحساسة
+  let currentSessionToken = '';
   let globalData = { orders: [], drivers: [], branches: [], customers: [], transfers: [], complaints: [] };
   let filteredAdminOrders = [];
   let filteredAdminTransfers = [];
@@ -1515,6 +1611,10 @@
   let audioCtx = null;
   let alarmLoopTimer = null;
   let lastNotifiedOrderIds = new Set();
+  // أوردرات الطيار اللي داس عليها محليًا (بنوقف رنتها فورًا قبل رد السيرفر)
+  let locallyHandledOrderIds = new Set();
+  // منع الضغط المكرر على نفس الخطوة وهي مستنية رد السيرفر
+  let inFlightOrderSteps = {};
 
   const savedTheme = localStorage.getItem('aladdin_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
@@ -1741,31 +1841,90 @@
     } catch (e) {}
   }
 
-  async function triggerLockScreenNotification(title, body) {
+  // إشعار الموبايل: بيحتاج سماح الإشعارات + service worker (sw.js) عشان يشتغل على أندرويد.
+  // لو مفيش service worker جاهز، بنجرّب إشعار من الصفحة نفسها، ولو مش مسموح مفيش حاجة بتحصل.
+  // مفيش push هنا: الإشعار بيظهر والتطبيق مفتوح أو في الخلفية، مش وهو مقفول.
+  async function triggerLockScreenNotification(title, body, tag) {
     try {
       if ('vibrate' in navigator) navigator.vibrate([400, 150, 400, 150, 500]);
-      if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
-        const reg = await navigator.serviceWorker.ready;
-        reg.showNotification(title, {
-          body: body,
-          icon: APP_LOGO_DATA_URI || 'https://cdn-icons-png.flaticon.com/512/2979/2979684.png',
-          vibrate: [400, 150, 400, 150, 500],
-          tag: 'aladdin-new-order',
-          renotify: true,
-          requireInteraction: true
-        });
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = {
+        body: body,
+        icon: APP_LOGO_DATA_URI || 'https://cdn-icons-png.flaticon.com/512/2979/2979684.png',
+        vibrate: [400, 150, 400, 150, 500],
+        tag: 'aladdin-' + String(tag || 'alert'),
+        renotify: true,
+        requireInteraction: true
+      };
+      if ('serviceWorker' in navigator) {
+        let reg = null;
+        try {
+          reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 3000); })
+          ]);
+        } catch (e) { reg = null; }
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, options);
+          return;
+        }
       }
+      try { new Notification(title, options); } catch (e) {}
     } catch (e) {}
   }
 
+  // صوت تنبيه الأوردر المتأخر: نغمة قصيرة مميزة، مرة واحدة لكل دفعة فيها أوردر جديد اتأخر
+  function playLateAlertBurst() {
+    try {
+      initAudioContext();
+      const now = audioCtx.currentTime;
+      [660, 880, 660, 880, 990].forEach(function (f, idx) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(f, now + idx * 0.18);
+        gain.gain.setValueAtTime(0.5, now + idx * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.18);
+        osc.stop(now + idx * 0.18 + 0.17);
+      });
+    } catch (e) {}
+  }
+
+  // v5.8-authz: كل طلب بياخد توكن الجلسة الموقّع من السيرفر.
+  // لو الجلسة انتهت أو اتلغت، الواجهة بترجع لشاشة الدخول بدل ما تفضل تلف على الفاضي.
+  let sessionExpiredShown = false;
+
+  function handleSessionExpired_() {
+    if (sessionExpiredShown) return;
+    sessionExpiredShown = true;
+    const wasLoggedIn = Boolean(currentUser);
+    logout();
+    const errBox = document.getElementById('loginError');
+    if (errBox) errBox.innerText = 'الجلسة انتهت أو اتلغت — سجّل دخول تاني.';
+    if (wasLoggedIn) alert('الجلسة انتهت (12 ساعة) أو اتلغت من السيرفر. سجّل دخول تاني.');
+  }
+
   async function callServerApi(fn, ...args) {
+    if (!API_URL || !API_TOKEN || API_URL.indexOf('PASTE_') === 0 || API_TOKEN.indexOf('PASTE_') === 0) {
+      throw new Error('إعداد الاتصال بالسيرفر ناقص في الملف.');
+    }
+    const payload = { fn: fn, args: args, token: API_TOKEN };
+    if (currentSessionToken) payload.session = currentSessionToken;
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, args: args, token: API_TOKEN })
+      body: JSON.stringify(payload)
     });
     const json = await response.json();
-    if (!json.success) throw new Error(json.error || 'Server Error');
+    if (!json.success) {
+      const err = new Error(json.error || 'Server Error');
+      err.code = json.code || '';
+      if (err.code === 'AUTH_REQUIRED' || err.code === 'AUTH_EXPIRED' || err.code === 'ACCOUNT_DISABLED') handleSessionExpired_();
+      throw err;
+    }
     return json.data;
   }
 
@@ -1773,11 +1932,12 @@
     try {
       applyBrandLogo();
       loadNotifications();
-      const data = await callServerApi('getDashboardData', false);
-      globalData = data;
-      populateBranches(data.branches || []);
-      populateDriversLists(data.drivers || []);
-      updateCustomersBadge();
+      // v5.8-authz: شاشة الدخول بتاخد الفروع وأسماء الطيارين وأسماء الفريق بس (مفيش بيانات عملاء)
+      const boot = await callServerApi('getLoginBootstrap');
+      populateBranches(boot.branches || []);
+      populateDriversLists(boot.drivers || []);
+      loginStaffMap = boot.staff || {};
+      refreshLoginStaffOptions();
     } catch (err) {
       console.error("Failed initial load:", err);
     }
@@ -1840,16 +2000,20 @@
       const pendingOrders = orders.filter(o => o.branch === currentUser.branch && o.status === 'جديد - بانتظار الصيدلي');
       const pendingTransfers = transfers.filter(t => t.fromBranch === currentUser.branch && t.status === 'طلب تحويلة جديد');
       pendingItems = [
-        ...pendingOrders.map(o => ({ id: o.id, kind: 'order', title: `🚨 أوردر جديد (${o.id})`, body: `العميل: ${o.customer} | ${o.total} ج.م` })),
+        // v5.8: من غير اسم العميل على شاشة القفل
+        ...pendingOrders.map(o => ({ id: o.id, kind: 'order', title: `🚨 أوردر جديد (${o.id})`, body: `قيمة الأوردر: ${o.total} ج.م` })),
         ...pendingTransfers.map(t => ({ id: t.id, kind: 'transfer', title: `🔄 طلب تحويلة (${t.id})`, body: `مطلوب لفرع ${t.toBranch} | القيمة: ${t.amount} ج.م` }))
       ];
     } else if (currentUser.role === 'driver') {
       // مفيش رن ولا إشعار قبل ما يسجل حضور
       if (!driverShiftState().onShift) { stopAlarmSound(); return; }
-      const pendingOrders = orders.filter(o => (!o.driverName || o.driverName === currentUser.name) && (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية'));
+      const pendingOrders = orders.filter(o => (!o.driverName || o.driverName === currentUser.name) &&
+        !locallyHandledOrderIds.has(o.id) &&
+        (o.status === 'جاهز - بانتظار طيار' || o.status === 'قيد التجهيز بالصيدلية'));
       const pendingTransfers = transfers.filter(t => (!t.driverName || t.driverName === currentUser.name) && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'));
       pendingItems = [
-        ...pendingOrders.map(o => ({ id: o.id, kind: 'order', title: `🛵 أوردر جاهز (${o.id}) - فرع ${o.branch}`, body: `العنوان: ${o.address}` })),
+        // v5.8: من غير عنوان العميل على شاشة القفل
+        ...pendingOrders.map(o => ({ id: o.id, kind: 'order', title: `🛵 أوردر جديد (${o.id})`, body: `فيه أوردر جديد من ${o.branch}` })),
         ...pendingTransfers.map(t => ({ id: t.id, kind: 'transfer', title: `🔄 تحويلة جاهزة (${t.id})`, body: `من ${t.fromBranch} إلى ${t.toBranch}` }))
       ];
     }
@@ -1858,16 +2022,19 @@
     let lateScope = null;
     if (currentUser.role === 'pharmacist') lateScope = orders.filter(o => o.branch === currentUser.branch && orderIsLate(o));
     else if (currentUser.role === 'callcenter' || currentUser.role === 'crm') lateScope = orders.filter(o => orderIsLate(o));
+    let newLateAlerts = 0;
     if (lateScope) {
       lateScope
         .forEach(function (o) {
           const key = 'late_' + o.id;
           if (lastNotifiedOrderIds.has(key)) return;
           lastNotifiedOrderIds.add(key);
+          newLateAlerts++;
           const mins = orderAgeMinutes(o) || 0;
-          pushNotification(key, '⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم - فرع ' + o.branch, 'late');
+          const lateBody = 'بقاله ' + mins + ' دقيقة من غير تسليم — ' + o.branch;
+          pushNotification(key, '⏰ أوردر متأخر (' + o.id + ')', lateBody, 'late');
           saveSeenIds();
-          triggerLockScreenNotification('⏰ أوردر متأخر (' + o.id + ')', 'بقاله ' + mins + ' دقيقة من غير تسليم');
+          triggerLockScreenNotification('⏰ أوردر متأخر (' + o.id + ')', lateBody, 'late-' + o.id);
         });
 
       // v5.6: نفس التنبيه للتحويلات — المتأخرة اللي لسه مفتوحة، واللي اتسلّمت متأخرة
@@ -1883,11 +2050,15 @@
         const mins = transferAgeMinutes(t);
         const route = 'من ' + t.fromBranch + ' لـ ' + t.toBranch + (mins === null ? '' : ' — بقالها ' + mins + ' دقيقة');
         const title = (transferIsCompletedLate(t) ? '⏰ تحويلة اتسلّمت متأخرة (' : '⏰ تحويلة متأخرة (') + t.id + ')';
+        newLateAlerts++;
         pushNotification(key, title, route, 'lateTransfer');
         saveSeenIds();
-        triggerLockScreenNotification(title, route);
+        triggerLockScreenNotification(title, route, 'late-tr-' + t.id);
       });
     }
+
+    // صوت تنبيه لكل أوردر/تحويلة اتأخرت جديدة — مرة واحدة لكل عنصر (نفس مفاتيح منع التكرار)
+    if (newLateAlerts > 0) playLateAlertBurst();
 
     if (pendingItems.length > 0) {
       startContinuousAlarm();
@@ -1896,7 +2067,7 @@
           lastNotifiedOrderIds.add(item.id);
           pushNotification(item.id, item.title, item.body, item.kind);
           saveSeenIds();
-          triggerLockScreenNotification(item.title, item.body);
+          triggerLockScreenNotification(item.title, item.body, item.id);
         }
       });
     } else {
@@ -1925,6 +2096,16 @@
   function populateDriversLists(drivers) {
     const dl = document.getElementById('driversDatalist');
     if (dl) dl.innerHTML = drivers.map(d => `<option value="${d.name}">`).join('');
+
+    // v5.8: اختيار اسم الطيار من قايمة زي قايمة فريق الكول سنتر
+    const loginSel = document.getElementById("loginDriverName");
+    if (loginSel) {
+      const curVal = loginSel.value || "";
+      loginSel.innerHTML = "<option value=\"\">— اختر اسمك —</option>" +
+        drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+      loginSel.value = curVal;
+      if (loginSel.value !== curVal) loginSel.value = "";
+    }
     
     ['admDriver', 'admTrDriver'].forEach(id => {
       const sel = document.getElementById(id);
@@ -1937,11 +2118,27 @@
     });
   }
 
+  // v5.8-authz: أسماء الفريق لكل دور جايّة من السيرفر (أسماء بس، من غير أي بيانات شخصية)
+  let loginStaffMap = {};
+
+  function refreshLoginStaffOptions() {
+    const sel = document.getElementById('loginStaff');
+    const roleEl = document.getElementById('loginRole');
+    const div = document.getElementById('loginStaffDiv');
+    if (!sel || !roleEl || !div) return;
+    const names = loginStaffMap[roleEl.value] || [];
+    sel.innerHTML = names.length
+      ? '<option value="">— اختر اسمك —</option>' + names.map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('')
+      : '';
+    div.classList.toggle('d-none', names.length === 0);
+  }
+
   function toggleLoginFields() {
     const role = document.getElementById('loginRole').value;
     document.getElementById('branchSelectDiv').classList.toggle('d-none', role !== 'pharmacist');
     document.getElementById('driverNameDiv').classList.toggle('d-none', role !== 'driver');
     document.getElementById('pinLabel').innerText = (role === 'driver') ? 'كود الطيار الشخصي (PIN)' : 'الرقم السري (PIN)';
+    refreshLoginStaffOptions();
   }
 
   async function handleLogin() {
@@ -1954,10 +2151,12 @@
     btn.disabled = true;
     btn.innerText = 'جاري التحقق...';
 
+    const staffEl = document.getElementById('loginStaff');
     const payload = {
       role: document.getElementById('loginRole').value,
       branch: document.getElementById('loginBranch').value,
       driverName: document.getElementById('loginDriverName').value,
+      user: staffEl ? staffEl.value : '',
       pin: document.getElementById('loginPin').value
     };
 
@@ -1970,6 +2169,8 @@
         return;
       }
       currentUser = res;
+      currentSessionToken = res.session || '';
+      sessionExpiredShown = false;
       startAppForRole();
     } catch (e) {
       btn.disabled = false;
@@ -1981,6 +2182,10 @@
   function logout() {
     stopAlarmSound();
     currentUser = null;
+    currentSessionToken = '';
+    honorBoardData = null;
+    honorBoardError = '';
+    honorBoardFetchedAt = 0;
     lastNotifiedOrderIds.clear();
     loadNotifications();
     if (refreshTimer) clearInterval(refreshTimer);
@@ -2459,9 +2664,11 @@
     const relevant = (globalData.transfers || []).filter(t => t.fromBranch === myBranch || t.toBranch === myBranch);
 
     const incomingPending = relevant.filter(t => t.fromBranch === myBranch && t.status === 'طلب تحويلة جديد').length;
-    tabBtn.innerHTML = incomingPending > 0
-      ? `🔄 التحويلات <span class="badge bg-danger ms-1">${incomingPending}</span>`
-      : `🔄 التحويلات بين الفروع`;
+    if (tabBtn) {
+      tabBtn.innerHTML = incomingPending > 0
+        ? `🔄 التحويلات <span class="badge bg-danger ms-1">${incomingPending}</span>`
+        : `🔄 التحويلات بين الفروع`;
+    }
 
     if (!relevant.length) {
       container.innerHTML = '<div class="card p-4 text-center opacity-75">لا توجد تحويلات جارية حالياً</div>';
@@ -2495,12 +2702,13 @@
             <div class="d-flex gap-2">
               ${t.status === 'طلب تحويلة جديد' ? `<button class="btn btn-aladdin btn-sm" onclick="doPharmaTransferAction(${t.row}, 'accept_prep')">👍 قبول وبدء التجهيز</button>` : ''}
               ${t.status === 'قيد تجهيز التحويلة' ? `<button class="btn btn-success btn-sm" onclick="doPharmaTransferAction(${t.row}, 'ready')">✅ التحويلة جاهزة للطيار</button>` : ''}
-              <button class="btn btn-outline-danger btn-sm ms-auto" onclick="doPharmaTransferAction(${t.row}, 'cancel')">إلغاء</button>
             </div>
             ${driverAssignHtml}
           </div>
         `;
       }
+      // الإلغاء متاح للطرفين (الفرع الطالب والفرع المرسل) قبل التسليم بس
+      if (transferCanCancel(t)) controlsHtml += transferCancelHtml(t);
 
       return `
         <div class="card p-3 ${isSender && t.status === 'طلب تحويلة جديد' ? 'border-danger border-2' : ''}">
@@ -2521,6 +2729,7 @@
             <strong class="text-success fs-6">💰 قيمة التحويلة: ${t.amount} ج.م</strong>
             ${t.notes && t.notes !== '-' ? `<br><strong>الأصناف:</strong> ${t.notes}` : ''}
           </div>
+          ${transferCancelReasonHtml(t)}
           ${t.driverName ? `
             <div class="tracking-box mb-1">
               🛵 الطيار: <strong>${t.driverName}</strong>
@@ -2541,9 +2750,43 @@
   }
 
   async function doPharmaTransferAction(row, actionType) {
-    if (actionType === 'cancel' && !confirm("هل أنت متأكد من إلغاء التحويلة؟")) return;
-    const res = await callServerApi('pharmacistTransferAction', row, actionType, '');
+    let cancelReason = '';
+    if (actionType === 'cancel') {
+      const reasonEl = document.getElementById(`trCancelReason_${row}`);
+      cancelReason = reasonEl ? reasonEl.value.trim() : '';
+      if (!cancelReason) {
+        alert('اكتب سبب إلغاء التحويلة الأول في الخانة اللي فوق زرار الإلغاء');
+        return;
+      }
+      if (!confirm('هل أنت متأكد من إلغاء التحويلة؟')) return;
+      const target = (globalData.transfers || []).find(t => t.row === row);
+      if (target) {
+        target.status = 'ملغي';
+        target.cancelReason = cancelReason;
+      }
+    }
+    const res = await callServerApi('pharmacistTransferAction', row, actionType, actionType === 'cancel' ? cancelReason : '');
     if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    else if (actionType === 'cancel') { renderPharmaTransfers(); renderScreenViews(currentViewScreen()); }
+  }
+
+  // ينفع يتلغي؟ (قبل التسليم بس ومش ملغية)
+  function transferCanCancel(t) {
+    return Boolean(t) && !isTransferDone(t) && !transferIsCancelled(t);
+  }
+
+  // بلوك الإلغاء (سبب إلزامي) — بيستخدم في كارت الفرع وكارت التبويبات
+  function transferCancelHtml(t) {
+    return `
+      <div class="border-top pt-2 mt-2">
+        <label class="small fw-bold text-danger mb-1">🚫 إلغاء التحويلة — سبب الإلغاء (مطلوب)</label>
+        <input type="text" class="form-control form-control-sm mb-2" id="trCancelReason_${t.row}" placeholder="اكتب سبب إلغاء التحويلة">
+        <button class="btn btn-outline-danger btn-sm w-100" onclick="doPharmaTransferAction(${t.row}, 'cancel')">إلغاء التحويلة</button>
+      </div>`;
+  }
+
+  function transferCancelReasonHtml(t) {
+    return (t && t.cancelReason) ? `<div class="delay-alert">❌ سبب الإلغاء: ${t.cancelReason}</div>` : '';
   }
 
   function renderDriverTransfers() {
@@ -2752,6 +2995,7 @@
   // السطر الأحمر اللي بيتكتب تحت الأوردر
   function lateLineHtml(o) {
     if (orderIsLate(o)) {
+      if (isOrderCancelled(o)) return '';
       const ageMins = orderAgeMinutes(o);
       return '<div class="late-line">⏰ الأوردر متأخر' + (ageMins === null ? '' : ' — بقاله ' + ageMins + ' دقيقة') + ' ومحدش استلمه لسه</div>';
     }
@@ -2779,7 +3023,8 @@
 
     container.innerHTML = list.map(o => {
       let statusBadgeColor = 'bg-warning text-dark';
-      if (o.status.includes('تم التوصيل')) statusBadgeColor = 'bg-success text-white';
+      if (o.status === 'ملغي') statusBadgeColor = 'bg-secondary text-white';
+      else if (o.status.includes('تم التوصيل')) statusBadgeColor = 'bg-success text-white';
       else if (o.status.includes('خرج للتوصيل')) statusBadgeColor = 'bg-primary text-white';
       else if (o.status === 'جديد - بانتظار الصيدلي') statusBadgeColor = 'bg-danger text-white';
 
@@ -2948,15 +3193,14 @@
         actionHtml = `
           <div class="mt-2">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept')">✅ قبول الأوردر</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_accept', this)">✅ قبول الأوردر</button>
           </div>
         `;
       } else if (o.status === 'تم قبول الطيار - في الطريق للفرع') {
         actionHtml = `
           <div class="mt-2 p-2 info-surface">
-            <input type="text" class="form-control mb-2" id="confirmName_${o.row}" value="${currentUser.name}" placeholder="تأكيد اسم الطيار">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للوصول للعميل بالدقائق (اختياري)" min="1">
-            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup')">📦 استلام الأوردر من الفرع</button>
+            <button class="btn btn-warning w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_pickup', this)">📦 استلام الأوردر من الفرع</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -2974,7 +3218,7 @@
             <label class="small fw-bold mb-1">💵 المبلغ اللي حصّلته فعلاً (ج.م)</label>
             <input type="number" step="0.5" min="0" class="form-control form-control-lg mb-2" id="collected_${o.row}" value="${collectedDefault}" placeholder="المبلغ المحصّل">
             <input type="number" class="form-control form-control-lg mb-2" id="eta_${o.row}" placeholder="الوقت المتوقع للرجوع للفرع بالدقائق (اختياري)" min="1">
-            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered')">✅ تم التوصيل للعميل</button>
+            <button class="btn btn-success w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_delivered', this)">✅ تم التوصيل للعميل</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -2983,7 +3227,7 @@
           <div class="mt-2 p-2 info-surface">
             <label class="small fw-bold mb-1">اختر الفرع الذي عدت إليه:</label>
             <select class="form-select form-select-lg mb-2" id="retBranch_${o.row}">${branchOptions}</select>
-            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned')">🏁 تم الرجوع للفرع</button>
+            <button class="btn btn-aladdin w-100 py-2 fs-5 gps-required-btn" onclick="doDriverOrderStep(${o.row}, 'driver_returned', this)">🏁 تم الرجوع للفرع</button>
             ${trafficDelayBox}
           </div>
         `;
@@ -3023,22 +3267,37 @@
     if (res && res.dashboard) applyDashboardPayload(res.dashboard);
   }
 
-  async function submitDriverShift(type) {
+  let shiftInFlight = false;
+
+  async function submitDriverShift(type, btnEl) {
+    if (shiftInFlight) return;                       // مفيش ضغط مكرر وهو مستني
     if (!currentGps.valid) { alert("⚠️ يرجى تفعيل الـ GPS أولاً!"); requestGpsLocation(true); return; }
     const st = driverShiftState();
     if (type === 'checkin' && st.onShift) { alert('انت مسجل حضور بالفعل الساعة ' + fmtTime(st.checkInTime)); return; }
     if (type === 'checkout' && !st.onShift) { alert('مسجلتش حضور لسه — سجل حضور الأول.'); return; }
 
     const branch = document.getElementById('driverShiftBranch').value;
+    const btn = btnEl || document.getElementById(type === 'checkin' ? 'btnShiftIn' : 'btnShiftOut');
+    const label = btn ? btn.innerText : '';
+    shiftInFlight = true;
+    // الحالة بتترسم فورًا قبل ما نستنى السيرفر
+    if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري التنفيذ...'; }
+    const statusEl = document.getElementById('driverShiftStatus');
+    if (statusEl) statusEl.innerHTML = '<span class="text-warning fw-bold">⏳ جاري التنفيذ...</span>';
     try {
       const res = await callServerApi('driverShiftAction', {
         type: type, driverName: currentUser.name, branch: branch, lat: currentGps.lat, lng: currentGps.lng
       });
-      alert(type === 'checkin' ? `✅ تم تسجيل حضورك في فرع ${branch}` : '✅ تم تسجيل خروجك وتسليم البوكس');
       if (res && res.dashboard) applyDashboardPayload(res.dashboard);
       else await refreshAll();
+      if (statusEl) statusEl.innerHTML = '<span class="text-success fw-bold">' +
+        (type === 'checkin' ? '✅ تم تسجيل حضورك في ' + branch : '✅ تم تسجيل خروجك وتسليم البوكس') + '</span>';
     } catch (e) {
-      alert('خطأ في تسجيل الشيفت: ' + e.message);
+      if (statusEl) statusEl.innerHTML = '<span class="text-danger fw-bold">❌ ' + (e && e.message ? e.message : 'تعذر تسجيل الشيفت') + '</span>';
+      alert('خطأ في تسجيل الشيفت: ' + (e && e.message ? e.message : ''));
+      if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerText = label; }
+    } finally {
+      shiftInFlight = false;
     }
   }
 
@@ -3053,8 +3312,15 @@
     }
   }
 
-  async function doDriverOrderStep(row, step) {
+  async function doDriverOrderStep(row, step, btnEl) {
     if (!currentGps.valid) { alert("⚠️ لا يمكن تنفيذ العملية بدون تفعيل الـ GPS!"); requestGpsLocation(true); return; }
+    const stepKey = step + '_' + row;
+    if (inFlightOrderSteps[stepKey]) return;         // نفس الخطوة مستنية رد — مفيش ضغط مكرر
+    const actionBtn = btnEl || null;
+    const actionLabel = actionBtn ? actionBtn.innerText : '';
+    inFlightOrderSteps[stepKey] = true;
+    if (actionBtn) { actionBtn.disabled = true; actionBtn.innerText = '⏳ جاري التنفيذ...'; }
+    const acceptTarget = (globalData.orders || []).find(o => o.row === row);
     const etaEl = document.getElementById(`eta_${row}`);
     const eta = etaEl ? etaEl.value.trim() : '';
 
@@ -3064,9 +3330,7 @@
     const collectedEl = document.getElementById(`collected_${row}`);
     const collected = collectedEl ? collectedEl.value.trim() : '';
 
-    const confirmedNameEl = document.getElementById(`confirmName_${row}`);
     const retBranchEl = document.getElementById(`retBranch_${row}`);
-    const confirmedName = confirmedNameEl ? confirmedNameEl.value.trim() : currentUser.name;
     const returnBranch = retBranchEl ? retBranchEl.value : '';
 
     const target = (globalData.orders || []).find(o => o.row === row);
@@ -3079,12 +3343,30 @@
       renderDriverOrders();
     }
 
-    const res = await callServerApi('driverOrderAction', {
-      row: row, step: step, driverName: currentUser.name, confirmedName: confirmedName,
-      eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng,
-      paymentMethod: payMethod, collectedAmount: collected
-    });
-    if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+    // قبول الأوردر: رنة الأوردر ده تقف فورًا، من غير ما نستنى السيرفر
+    if (step === 'driver_accept' && acceptTarget) {
+      locallyHandledOrderIds.add(acceptTarget.id);
+      evaluateAlarmCondition(globalData.orders, globalData.transfers || []);
+      renderDriverOrders();
+    }
+
+    try {
+      const res = await callServerApi('driverOrderAction', {
+        row: row, step: step, driverName: currentUser.name,
+        eta: eta, returnBranch: returnBranch, lat: currentGps.lat, lng: currentGps.lng,
+        paymentMethod: payMethod, collectedAmount: collected
+      });
+      if (res && res.dashboard) applyDashboardPayload(res.dashboard);
+      else await refreshAll();
+    } catch (e) {
+      // القبول ما تمّش: نشيل العلامة المحلية عشان الأوردر يفضل ظاهر وقابل للقبول
+      if (step === 'driver_accept' && acceptTarget) locallyHandledOrderIds.delete(acceptTarget.id);
+      alert('❌ ' + (e && e.message ? e.message : 'تعذر تنفيذ العملية'));
+      if (actionBtn && document.body.contains(actionBtn)) { actionBtn.disabled = false; actionBtn.innerText = actionLabel; }
+      await refreshAll();
+    } finally {
+      delete inFlightOrderSteps[stepKey];
+    }
   }
 
   // ==========================================
@@ -3102,6 +3384,7 @@
         { key: 'completed', label: 'مكتملة', icon: '✅', tone: 'done' },
         { key: 'late', label: 'متأخرة', icon: '⏰', tone: 'late' },
         { key: 'completedLate', label: 'مكتملة بتأخير', icon: '🐢', tone: 'lateDone' },
+        { key: 'cancelled', label: 'ملغية', icon: '🚫', tone: 'cancelled' },
         { key: 'all', label: 'الكل', icon: '📋', tone: 'all' }
       ]
     },
@@ -3112,12 +3395,16 @@
         { key: 'openTransfers', label: 'مفتوحة', icon: '🔄', tone: 'open' },
         { key: 'lateTransfers', label: 'متأخرة', icon: '⏰', tone: 'late' },
         { key: 'completedTransfers', label: 'مكتملة', icon: '✅', tone: 'done' },
-        { key: 'completedLateTransfers', label: 'مكتملة بتأخير', icon: '🐢', tone: 'lateDone' }
+        { key: 'completedLateTransfers', label: 'مكتملة بتأخير', icon: '🐢', tone: 'lateDone' },
+        { key: 'cancelledTransfers', label: 'ملغية', icon: '🚫', tone: 'cancelled' }
       ]
     }
   ];
 
   const COMPLAINT_TAB = { key: 'complaints', label: 'شكاوي', icon: '🎧', tone: 'complaints' };
+
+  // v5.8: لوحة الشرف — قايمة لوحدها تحت الشكاوي، لصيدلي الكول سنتر بس
+  const HONOR_TAB = { key: 'honor', label: 'عرض اللوحة', icon: '🏆', tone: 'honor' };
 
   function allViewTabs() {
     const out = [];
@@ -3144,14 +3431,16 @@
 
   // السيرفر بيحسب isLate / isCompletedLate، ولو مش واصلين بنحسبهم هنا
   function orderIsLate(o) {
+    if (isOrderCancelled(o)) return false; // الملغي مش مستني حد
     if (typeof o.isLate === 'boolean') return o.isLate;
-    if (isOrderCancelled(o) || isOrderDelivered(o)) return false;
+    if (isOrderDelivered(o)) return false;
     const c = sheetDateTime(o.createdAt);
     if (!c) return false;
     return (Date.now() - c.getTime()) / 60000 > LATE_MINUTES_CLIENT;
   }
 
   function orderIsCompletedLate(o) {
+    if (isOrderCancelled(o)) return false;
     if (typeof o.isCompletedLate === 'boolean') return o.isCompletedLate;
     if (!isOrderDelivered(o)) return false;
     const c = sheetDateTime(o.createdAt);
@@ -3238,6 +3527,7 @@
       if (tab === 'late') return !isOrderClosed(o) && !isOrderCancelled(o) && orderIsLate(o);
       if (tab === 'completed') return isOrderClosed(o) && inRange(o.createdAt, st.range);
       if (tab === 'completedLate') return isOrderClosed(o) && orderIsCompletedLate(o) && inRange(o.createdAt, st.range);
+      if (tab === 'cancelled') return isOrderCancelled(o) && inRange(o.createdAt, st.range);
       if (tab === 'all') return inRange(o.createdAt, st.range);
       return false;
     });
@@ -3260,9 +3550,11 @@
     const st = viewState[screen];
     const counts = countViews(screen);
     const chip = function (t) {
+      // لوحة الشرف مش قايمة أوردرات، فمفيش عدّاد عليها
+      const cnt = (t.key === 'honor') ? '' : '<span class="cnt">' + (counts[t.key] || 0) + '</span>';
       return '<button class="view-tab tone-' + (t.tone || 'all') + ' ' + (st.tab === t.key ? 'active' : '') + '" onclick="setViewTab(\'' + screen + '\',\'' + t.key + '\')">' +
         (t.icon ? '<span class="vti">' + t.icon + '</span>' : '') +
-        t.label + '<span class="cnt">' + (counts[t.key] || 0) + '</span></button>';
+        t.label + cnt + '</button>';
     };
     let html = '';
     VIEW_GROUPS.forEach(function (g) {
@@ -3275,6 +3567,13 @@
       '<div class="view-group-head">الشكاوي</div>' +
       '<div class="view-tabs">' + chip(COMPLAINT_TAB) + '</div>' +
     '</div>';
+    // v5.8: لوحة الشرف في قايمة منفصلة تحت الشكاوي (كول سنتر + CRM)
+    if (screen === 'cc' || screen === 'crm') {
+      html += '<div class="view-group">' +
+        '<div class="view-group-head">لوحة الشرف</div>' +
+        '<div class="view-tabs">' + chip(HONOR_TAB) + '</div>' +
+      '</div>';
+    }
     box.innerHTML = html;
     const sel = document.getElementById(screen + 'RangeSelect');
     if (sel && sel.value !== st.range) sel.value = st.range;
@@ -3285,11 +3584,16 @@
   function setViewTab(screen, tab) {
     viewState[screen].tab = tab;
     const isCmp = (tab === 'complaints');
+    const isHonor = (tab === 'honor');
     if (screen === 'cc') {
       const o = document.getElementById('ccOrdersPane');
       const c = document.getElementById('ccComplaintsPane');
-      if (o) o.classList.toggle('d-none', isCmp);
+      const h = document.getElementById('ccHonorPane');
+      if (o) o.classList.toggle('d-none', isCmp || isHonor);
       if (c) c.classList.toggle('d-none', !isCmp);
+      if (h) h.classList.toggle('d-none', !isHonor);
+      const honorStale = honorBoardFetchedAt && (Date.now() - honorBoardFetchedAt) > HONOR_CLIENT_TTL_MS;
+      if (isHonor && !honorBoardLoading && (!honorBoardData || honorStale)) loadHonorBoard(false);
     } else if (screen === 'pharma') {
       const o = document.getElementById('pharmaOrdersContainer');
       const c = document.getElementById('pharmaComplaintsContainer');
@@ -3298,8 +3602,12 @@
     } else if (screen === 'crm') {
       const o = document.getElementById('crmOrdersContainer');
       const c = document.getElementById('crmComplaintsBlock');
-      if (o) o.classList.toggle('d-none', isCmp);
+      const hb = document.getElementById('crmHonorBlock');
+      if (o) o.classList.toggle('d-none', isCmp || isHonor);
       if (c) c.classList.toggle('d-none', !isCmp);
+      if (hb) hb.classList.toggle('d-none', !isHonor);
+      const honorStaleCrm = honorBoardFetchedAt && (Date.now() - honorBoardFetchedAt) > HONOR_CLIENT_TTL_MS;
+      if (isHonor && !honorBoardLoading && (!honorBoardData || honorStaleCrm)) loadHonorBoard(false);
     }
     renderScreenViews(screen);
   }
@@ -3316,12 +3624,42 @@
     renderScreenViews(screen);
   }
 
+  // v5.8: عنوان القايمة بيتغيّر مع التاب المفتوح (أوردرات/تحويلات + الحالة) — في الكول سنتر والفرع
+  function listHeadingFor(screen) {
+    const st = viewState[screen];
+    const tab = String((st && st.tab) || '');
+    let found = null;
+    VIEW_GROUPS.forEach(function (g) {
+      g.tabs.forEach(function (t) { if (t.key === tab) found = t; });
+    });
+    if (!found) return '';
+    const isTransfers = tab.indexOf('ransfers') !== -1;
+    let label;
+    if (isTransfers) {
+      label = (tab === 'openTransfers') ? 'تحويلات مفتوحة' : ('تحويلات ' + found.label);
+    } else {
+      label = (tab === 'all') ? 'كل الأوردرات' : ('أوردرات ' + found.label);
+    }
+    return found.icon + ' ' + label;
+  }
+
+  function updateListHeading(screen) {
+    const id = (screen === 'cc') ? 'ccListHeading' : (screen === 'pharma' ? 'pharmaListHeading' : '');
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    const text = listHeadingFor(screen);
+    el.classList.toggle('d-none', !text);
+    if (text) el.textContent = text;
+  }
+
   function renderScreenViews(screen) {
     if (!currentUser) return;
     const tab = viewState[screen].tab;
     const isTransferTab = (String(tab).indexOf('ransfers') !== -1);
     if (screen === 'cc') {
       if (tab === 'complaints') renderComplaintsList('ccComplaintsContainer', false);
+      else if (tab === 'honor') renderHonorBoard('cc');
       else if (isTransferTab) renderTransfersView('cc');
       else renderOrdersList('ccOrdersContainer', 'ALL', 'readonly');
     } else if (screen === 'pharma') {
@@ -3330,9 +3668,11 @@
       else renderOrdersList('pharmaOrdersContainer', currentUser.branch, 'pharmacist');
     } else if (screen === 'crm') {
       if (tab === 'complaints') renderComplaintsList('crmComplaintsContainer', true);
+      else if (tab === 'honor') renderHonorBoard('crm');
       else if (isTransferTab) renderTransfersView('crm');
       else renderOrdersList('crmOrdersContainer', 'ALL', 'readonly');
     }
+    updateListHeading(screen);
     renderViewTabs(screen);
   }
 
@@ -3371,7 +3711,7 @@
     if (cmpListCol) cmpListCol.className = showCmp ? 'col-lg-7' : 'col-12';
 
     if (showCmp) setViewTab('cc', 'complaints');
-    else if (showForm && viewState.cc.tab === 'complaints') setViewTab('cc', 'open');
+    else if (showForm && (viewState.cc.tab === 'complaints' || viewState.cc.tab === 'honor')) setViewTab('cc', 'open');
     else renderViewTabs('cc');
 
     const target = showOrder ? orderCard : (showTr ? trCard : (showWh ? whCard : (showCmp ? cmpCol : null)));
@@ -3612,6 +3952,7 @@
     if (tab === 'lateTransfers') return list.filter(t => !isTransferClosed(t) && !transferIsCancelled(t) && transferIsLate(t));
     if (tab === 'completedTransfers') return list.filter(t => isTransferDone(t) && inRange(t.createdAt, st.range));
     if (tab === 'completedLateTransfers') return list.filter(t => isTransferDone(t) && transferIsCompletedLate(t) && inRange(t.createdAt, st.range));
+    if (tab === 'cancelledTransfers') return list.filter(t => transferIsCancelled(t) && inRange(t.createdAt, st.range));
     return list;
   }
 
@@ -3637,13 +3978,15 @@
           '<span class="badge ' + (t.isWarehouseTransfer ? 'bg-warning text-dark' : 'bg-primary') + '">' +
             (t.isWarehouseTransfer ? 'تحويلة مخزن' : 'تحويلة فروع') + '</span> ' +
           '<small class="opacity-75">🕒 ' + (t.createdAt || '') + '</small></div>' +
-          '<span class="badge bg-info text-dark">' + (t.status || '') + '</span>' +
+          '<span class="badge ' + (transferIsCancelled(t) ? 'bg-secondary' : 'bg-info text-dark') + '">' + (t.status || '') + '</span>' +
         '</div>' +
         '<div class="fw-bold">من: <span class="text-info">' + (t.fromBranch || '-') + '</span> ⬅️ إلى: <span class="text-warning">' + (t.toBranch || '-') + '</span></div>' +
         '<div class="small text-success fw-bold">💰 ' + (t.amount || 0) + ' ج.م ' + (t.notes && t.notes !== '-' ? '(' + t.notes + ')' : '') + '</div>' +
         '<div class="small mt-1"><span class="badge bg-secondary me-1">👤 ' + (t.createdBy || '-') + '</span>' + transferSourceBadge(t.source) +
           (t.linkedOrder ? ' <span class="badge bg-info text-dark">📦 أوردر: ' + t.linkedOrder + '</span>' : '') + '</div>' +
         lateHtml +
+        transferCancelReasonHtml(t) +
+        ((currentUser && currentUser.role === 'pharmacist' && transferCanCancel(t)) ? transferCancelHtml(t) : '') +
       '</div>';
     }).join('');
   }
@@ -3717,9 +4060,13 @@
 
   function prefillCreatorFields() {
     const name = currentUser ? (currentUser.name || '') : '';
+    const bound = Boolean(currentUser && currentUser.identityBound);
     ['ccCreatedBy', 'ccTrCreatedBy', 'ccWhCreatedBy', 'trCreatedBy', 'whCreatedBy', 'cmpCreatedBy'].forEach(function (id) {
       const el = document.getElementById(id);
-      if (el && !el.value) el.value = name;
+      if (!el) return;
+      // حساب شخصي: الاسم جاي من السيرفر ومش بيتعدل. وضع PIN الدور القديم: الاسم المكتوب بيفضل زي ما هو.
+      if (bound) { el.value = name; el.readOnly = true; }
+      else if (!el.value) el.value = name;
     });
   }
 
@@ -3791,6 +4138,16 @@
     for (let i = 0; i < links.length; i++) {
       links[i].classList.toggle('active', links[i].getAttribute('data-bs-target') === '#' + paneId);
     }
+    if (paneId === 'pharmaDriversTab') {
+      const btn = document.getElementById('pharmaDriversBtn');
+      if (btn) btn.classList.add('active');
+      renderDriversList('pharmaDriversContainer');
+    } else {
+      const btn = document.getElementById('pharmaDriversBtn');
+      if (btn) btn.classList.remove('active');
+      // القوايم هي الشاشة الأساسية — بنعيد رسمها لما نرجع لها
+      if (paneId === 'pharmaOrdersTab' && currentUser && currentUser.role === 'pharmacist') renderScreenViews('pharma');
+    }
   }
 
   function goToNotification(kind, id) {
@@ -3802,9 +4159,10 @@
     if (kind === 'transfer' || kind === 'lateTransfer') {
       const trTab = (kind === 'lateTransfer') ? 'lateTransfers' : 'openTransfers';
       if (currentUser && currentUser.role === 'pharmacist') {
-        showPharmaPane('pharmaTransfersTab');
-        renderPharmaTransfers();
-        scrollToId('pharmaTransfersContainer');
+        // التحويلات بقت في تاب «التحويلات» تحت، مش شاشة منفصلة
+        showPharmaPane('pharmaOrdersTab');
+        setViewTab('pharma', trTab);
+        scrollToId('pharmaOrdersContainer');
       } else if (currentUser && currentUser.role === 'driver') {
         scrollToId('driverTransfersContainer');
       } else if (screen) {
@@ -4356,65 +4714,199 @@
   // ==========================================
   // دوال واجهة الإدارة: 4) تصنيفات العملاء الكاملة (Admin فقط)
   // ==========================================
+  // v5.7: الترتيب والمدة في تصنيفات العملاء
+  const CUST_SEG_SORTS = ['spend', 'orders', 'name'];
+  const CUST_SEG_RANGES = ['all', 'month', 'twoweeks', 'week', 'today'];
+  const CUST_SEG_RANGE_NAMES = { all: 'كل الفترات', month: 'آخر شهر', twoweeks: 'آخر أسبوعين', week: 'آخر أسبوع', today: 'اليوم' };
+  const CUST_SEGMENTS = ['all', 'vip', 'loyal', 'newLoyal'];
+  // v5.8: بنفتكر اختيار المستخدم للمدة والترتيب قبل «أوفياء جدد» ونرجّعه له بعدها
+  let custSegLastRange = 'all';
+  let custSegLastSort = 'spend';
+  let custSegRangeAuto = false;
+  let custSegSortAuto = false;
+
+  function custSegSortValue() {
+    const sel = document.getElementById('custSegSort');
+    const v = sel ? String(sel.value || '') : '';
+    return CUST_SEG_SORTS.indexOf(v) >= 0 ? v : 'spend';
+  }
+
+  function custSegRangeValue() {
+    const sel = document.getElementById('custSegRange');
+    const v = sel ? String(sel.value || '') : '';
+    return CUST_SEG_RANGES.indexOf(v) >= 0 ? v : 'all';
+  }
+
+  // مقارنة الاسم العربي بعد التطبيع، عشان «أحمد» و«احمد» يبقوا جنب بعض
+  function customerNameCompare(a, b) {
+    const na = normalizeArabic(a);
+    const nb = normalizeArabic(b);
+    const c = na.localeCompare(nb, 'ar');
+    if (c) return c;
+    return String(a || '').localeCompare(String(b || ''), 'ar');
+  }
+
+  // ترتيب قايمة العملاء — دالة مستقلة عن الشاشة عشان تتختبر لوحدها
+  function sortCustomerSegmentList(list, sort) {
+    const mode = CUST_SEG_SORTS.indexOf(String(sort || '')) >= 0 ? String(sort) : 'spend';
+    const rows = (list || []).slice();
+    rows.sort(function (a, b) {
+      const spendA = Number(a && a.totalSpent) || 0;
+      const spendB = Number(b && b.totalSpent) || 0;
+      const ordersA = Number(a && a.ordersCount) || 0;
+      const ordersB = Number(b && b.ordersCount) || 0;
+      if (mode === 'orders') {
+        if (ordersB !== ordersA) return ordersB - ordersA;
+        if (spendB !== spendA) return spendB - spendA;
+        return customerNameCompare(a && a.name, b && b.name);
+      }
+      if (mode === 'name') {
+        const byName = customerNameCompare(a && a.name, b && b.name);
+        if (byName) return byName;
+        if (spendB !== spendA) return spendB - spendA;
+        return ordersB - ordersA;
+      }
+      if (spendB !== spendA) return spendB - spendA;
+      if (ordersB !== ordersA) return ordersB - ordersA;
+      return customerNameCompare(a && a.name, b && b.name);
+    });
+    return rows;
+  }
+
+  // فلتر البحث في القايمة المعروضة
+  function filterCustomerSegmentRows(list, rawQuery) {
+    const query = normalizeArabic(rawQuery || '');
+    const rows = (list || []).slice();
+    if (!query) return rows;
+    return rows.filter(function (c) {
+      const hay = normalizeArabic(`${c.code} ${c.name} ${c.phone} ${c.address} ${c.lastBranch}`);
+      return hay.includes(query);
+    });
+  }
+
+  // الفلاتر كلها مع بعض: التصنيف (من السيرفر) + البحث + الترتيب
+  function buildCustomerSegmentView(list, rawQuery, sort) {
+    return sortCustomerSegmentList(filterCustomerSegmentRows(list, rawQuery), sort);
+  }
+
   async function loadCustomerSegments(segment) {
     if (!currentUser || currentUser.role !== 'admin') return;
     currentCustomerSegment = segment || 'all';
 
     // تحديث مظهر الأزرار النشطة
-    ['all', 'vip', 'loyal'].forEach(s => {
-      const btnId = s === 'all' ? 'segBtnAll' : (s === 'vip' ? 'segBtnVip' : 'segBtnLoyal');
-      const btn = document.getElementById(btnId);
+    const segBtnIds = { all: 'segBtnAll', vip: 'segBtnVip', loyal: 'segBtnLoyal', newLoyal: 'segBtnNewLoyal' };
+    CUST_SEGMENTS.forEach(s => {
+      const btn = document.getElementById(segBtnIds[s]);
       if (btn) {
         btn.style.outline = (s === currentCustomerSegment) ? '3px solid #ffffff' : 'none';
       }
     });
 
+    // v5.8: «أوفياء جدد» تعريفه آخر أسبوعين دايماً — بنقفل فلتر المدة عليه،
+    // وبعد ما نخرج منه بنرجّع المدة والترتيب اللي كانوا مختارين قبل كده
+    const rangeSelEl = document.getElementById('custSegRange');
+    const sortSelEl = document.getElementById('custSegSort');
+    if (currentCustomerSegment === 'newLoyal') {
+      if (rangeSelEl && !custSegRangeAuto) {
+        custSegLastRange = custSegRangeValue();
+        custSegRangeAuto = true;
+      }
+      if (rangeSelEl) {
+        rangeSelEl.value = 'twoweeks';
+        rangeSelEl.disabled = true;
+      }
+      if (sortSelEl && String(sortSelEl.value) === 'spend') {
+        custSegLastSort = 'spend';
+        custSegSortAuto = true;
+        sortSelEl.value = 'orders';
+      }
+    } else {
+      if (rangeSelEl) {
+        if (custSegRangeAuto) {
+          rangeSelEl.value = custSegLastRange;
+          custSegRangeAuto = false;
+        }
+        rangeSelEl.disabled = false;
+      }
+      if (sortSelEl && custSegSortAuto) {
+        if (String(sortSelEl.value) === 'orders') sortSelEl.value = custSegLastSort;
+        custSegSortAuto = false;
+      }
+    }
+
+    const range = custSegRangeValue();
+    const sort = custSegSortValue();
+
     const titleMap = {
       all: 'قائمة كل العملاء بالكامل',
-      vip: 'أعلى 5 عملاء بالفلوس (VIP)',
-      loyal: 'أعلى 5 عملاء بعدد الأوردرات (أوفياء)'
+      vip: 'أعلى 5 عملاء VIP',
+      loyal: 'أعلى 5 عملاء أوفياء',
+      newLoyal: 'أوفياء جدد'
     };
-    document.getElementById('custSegListTitle').innerText = titleMap[currentCustomerSegment] || titleMap.all;
+    const rangeName = CUST_SEG_RANGE_NAMES[range] || CUST_SEG_RANGE_NAMES.all;
+    document.getElementById('custSegListTitle').innerText = `${titleMap[currentCustomerSegment] || titleMap.all} — ${rangeName}`;
 
     try {
       const data = await callServerApi('getCustomerSegments', {
         role: 'admin',
-        segment: currentCustomerSegment
+        session: currentSessionToken,
+        segment: currentCustomerSegment,
+        range: range,
+        sort: sort
       });
 
-      const counts = data.counts || { all: 0, vip: 0, loyal: 0 };
+      // لو السيرفر لسه بكود قديم مش بيعرف فلتر المدة، بنقولها صريح بدل ما نعرض أرقام غلط
+      const serverRange = data && data.range ? String(data.range) : '';
+      if (serverRange !== range) {
+        document.getElementById('custSegRangeNote').innerHTML =
+          '⚠️ السيرفر لسه شغال بكود قديم — فلتر المدة مش شغال، والأرقام المعروضة على كل الفترات. ' +
+          'اعمل Deploy ← إصدار جديد (New version) في Apps Script، وبعدها اعمل تحديث للصفحة.';
+      } else {
+        document.getElementById('custSegRangeNote').innerHTML =
+          '🕒 <strong>المدة:</strong> بتحدد الأوردرات اللي بتتحسب في الترتيب والمجاميع. ' +
+          'في «الكل» بتظهر كل العملاء المسجّلين، وفي أي مدة تانية بيظهر بس اللي عندهم أوردرات جوّاها.';
+      }
+
+      const counts = data.counts || { all: 0, vip: 0, loyal: 0, newLoyal: 0 };
       document.getElementById('adminCustomersTabBadge').innerText = counts.all;
       document.getElementById('segCountAll').innerText = counts.all;
       document.getElementById('segCountVip').innerText = counts.vip;
       document.getElementById('segCountLoyal').innerText = counts.loyal;
+      const newLoyalCountEl = document.getElementById('segCountNewLoyal');
+      if (newLoyalCountEl) newLoyalCountEl.innerText = counts.newLoyal || 0;
 
       currentCustomerSegmentList = data.customers || [];
       renderCustomerSegmentsTable();
     } catch (e) {
       console.error("Customer segments error:", e);
+      const tbody = document.getElementById('adminCustomersTableBody');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center opacity-75 py-4">تعذّر تحميل القايمة. جرّب تحديث الصفحة أو ارجع لنسخة v5.6.</td></tr>';
+      }
     }
   }
 
   function renderCustomerSegmentsTable() {
-    const query = normalizeArabic(document.getElementById('custSegSearchInput').value || '');
-    const list = currentCustomerSegmentList.filter(c => {
-      if (!query) return true;
-      const hay = normalizeArabic(`${c.code} ${c.name} ${c.phone} ${c.address} ${c.lastBranch}`);
-      return hay.includes(query);
-    });
+    const searchEl = document.getElementById('custSegSearchInput');
+    const list = buildCustomerSegmentView(
+      currentCustomerSegmentList,
+      searchEl ? searchEl.value : '',
+      custSegSortValue()
+    );
 
     document.getElementById('custSegShownBadge').innerText = `${list.length} عميل`;
     const tbody = document.getElementById('adminCustomersTableBody');
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="10" class="text-center opacity-75 py-4">لا يوجد عملاء مطابقون في هذا التصنيف</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center opacity-75 py-4">لا يوجد عملاء مطابقون في هذا التصنيف أو في المدة المختارة</td></tr>';
       return;
     }
 
     tbody.innerHTML = list.map((c, idx) => {
       let segBadges = '';
       if (c.isVip) segBadges += '<span class="badge bg-warning text-dark me-1">💎 VIP</span>';
-      if (c.isLoyal) segBadges += '<span class="badge bg-info text-dark">⭐ وفي</span>';
-      if (!c.isVip && !c.isLoyal) segBadges = '<span class="badge bg-secondary">عادي</span>';
+      if (c.isLoyal) segBadges += '<span class="badge bg-info text-dark me-1">⭐ وفي</span>';
+      if (c.isNewLoyal) segBadges += '<span class="badge bg-success">🌟 جديد</span>';
+      if (!c.isVip && !c.isLoyal && !c.isNewLoyal) segBadges = '<span class="badge bg-secondary">عادي</span>';
 
       return `
         <tr>
@@ -4434,11 +4926,17 @@
   }
 
   function exportCustomerSegmentsToExcel() {
-    if (!currentCustomerSegmentList.length) {
+    const searchEl = document.getElementById('custSegSearchInput');
+    const list = buildCustomerSegmentView(
+      currentCustomerSegmentList,
+      searchEl ? searchEl.value : '',
+      custSegSortValue()
+    );
+    if (!list.length) {
       alert("لا توجد بيانات عملاء لتصديرها حالياً!");
       return;
     }
-    const rowsForExcel = currentCustomerSegmentList.map((c, idx) => ({
+    const rowsForExcel = list.map((c, idx) => ({
       "م": idx + 1,
       "كود العميل": c.code,
       "اسم العميل": c.name,
@@ -4448,15 +4946,203 @@
       "إجمالي المشتريات (ج.م)": c.totalSpent,
       "آخر فرع": c.lastBranch,
       "تاريخ آخر طلب": c.lastOrderDate,
-      "التصنيف": c.isVip && c.isLoyal ? "VIP & وفي" : (c.isVip ? "VIP" : (c.isLoyal ? "وفي" : "عادي"))
+      "التصنيف": [c.isVip ? "VIP" : "", c.isLoyal ? "وفي" : "", c.isNewLoyal ? "جديد" : ""].filter(Boolean).join(" & ") || "عادي"
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "تصنيف العملاء");
+    const sheetNames = { all: "كل العملاء", vip: "أعلى 5 عملاء VIP", loyal: "أعلى 5 عملاء أوفياء", newLoyal: "أوفياء جدد" };
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheetNames[currentCustomerSegment] || "تصنيف العملاء");
     const todayStr = new Date().toISOString().split('T')[0];
-    XLSX.writeFile(workbook, `Aladdin_Customers_${currentCustomerSegment}_${todayStr}.xlsx`);
+    XLSX.writeFile(workbook, `Aladdin_Customers_${currentCustomerSegment}_${custSegRangeValue()}_${todayStr}.xlsx`);
+  }
+
+  // ==========================================
+  // v5.8: لوحة الشرف (الكول سنتر) — تحت الشكاوي
+  // ==========================================
+  let honorBoardData = null;
+  let honorBoardLoading = false;
+  let honorBoardError = '';
+  let honorBoardFetchedAt = 0;
+  const HONOR_CLIENT_TTL_MS = 120000; // بعد دقيقتين، فتح التبويب تاني بيجيب بيانات جديدة
+
+  function honorEsc(v) {
+    return String(v === undefined || v === null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function honorMoney(v) {
+    return moneyFmt(v) + ' ج.م';
+  }
+
+  // بطاقة جائزة (أقوى موظف / أسرع موظف / أعلى أوردر)
+  function honorAwardCardHtml(icon, title, sub, bodyHtml) {
+    return '<div class="col-12 col-lg-4">' +
+      '<div class="card honor-card h-100 p-3">' +
+        '<div class="honor-award-icon">' + icon + '</div>' +
+        '<div class="honor-award-title">' + title + '</div>' +
+        '<div class="honor-award-sub">' + sub + '</div>' +
+        '<div class="honor-award-body">' + bodyHtml + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // بطاقة قايمة عملاء (أعلى 5) — بالاسم والكود وعدد الأوردرات والإجمالي بس
+  function honorCustomersCardHtml(icon, title, sub, list) {
+    let rows;
+    if (!list || !list.length) {
+      rows = '<tr><td colspan="4" class="text-center opacity-75 py-3">مفيش بيانات في الفترة دي</td></tr>';
+    } else {
+      rows = list.map(function (c, i) {
+        const rank = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : String(i + 1)));
+        const code = (c.code && c.code !== '-') ? ' <span class="badge bg-dark">' + honorEsc(c.code) + '</span>' : '';
+        return '<tr>' +
+          '<td class="fw-bold">' + rank + '</td>' +
+          '<td class="fw-bold">' + honorEsc(c.name || '-') + code + '</td>' +
+          '<td class="text-center fw-bold">' + (Number(c.ordersCount) || 0) + '</td>' +
+          '<td class="fw-bold text-success">' + honorMoney(c.totalSpent) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+    return '<div class="col-12 col-lg-4">' +
+      '<div class="card h-100 p-2">' +
+        '<div class="honor-list-head">' + icon + ' ' + title + '</div>' +
+        '<div class="honor-list-sub">' + sub + '</div>' +
+        '<div class="table-responsive">' +
+          '<table class="table table-bordered table-sm admin-table mb-0">' +
+            '<thead><tr><th>#</th><th>العميل</th><th>أوردرات</th><th>المشتريات</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // بناء اللوحة كاملة من بيانات السيرفر — دالة مستقلة عشان تتختبر
+  function honorBoardHtml(data) {
+    if (!data) return '';
+    const emp = data.employees || {};
+    const counts = data.counts || {};
+    const allPeriod = 'كل الفترات';
+    const windowTxt = 'آخر أسبوعين (' + honorEsc(data.windowFrom || '-') + ' ← ' + honorEsc(data.windowTo || '-') + ')';
+    const emptyAward = '<span class="opacity-75">مفيش أوردرات مسجلة بأسماء الموظفين لسه</span>';
+
+    let strongestBody = emptyAward;
+    if (emp.strongest) {
+      strongestBody =
+        '<div class="honor-name">🥇 ' + honorEsc(emp.strongest.name) + '</div>' +
+        '<div class="small fw-bold text-success mt-1">إجمالي قيمة الأوردرات: ' + honorMoney(emp.strongest.totalValue) + '</div>' +
+        '<div class="small opacity-75">عدد الأوردرات: ' + (Number(emp.strongest.ordersCount) || 0) + '</div>';
+    }
+
+    let fastestBody = emptyAward;
+    if (emp.fastest) {
+      fastestBody =
+        '<div class="honor-name">🏅 ' + honorEsc(emp.fastest.name) + '</div>' +
+        '<div class="small fw-bold text-info mt-1">عدد الأوردرات: ' + (Number(emp.fastest.ordersCount) || 0) + '</div>' +
+        '<div class="small opacity-75">إجمالي قيمة الأوردرات: ' + honorMoney(emp.fastest.totalValue) + '</div>';
+    }
+
+    let topOrderBody = '<span class="opacity-75">مفيش أوردرات مسجلة لسه</span>';
+    if (data.topOrder) {
+      const t = data.topOrder;
+      topOrderBody =
+        '<div class="honor-name">' + honorMoney(t.total) + '</div>' +
+        '<div class="small fw-bold mt-1">أوردر <span class="badge bg-primary">' + honorEsc(t.id) + '</span></div>' +
+        '<div class="small fw-bold mt-1">باسم: ' + honorEsc(t.createdBy) + '</div>' +
+        '<div class="small opacity-75">فرع: ' + honorEsc(t.branch) + ' | ' + honorEsc(t.createdAt) + '</div>';
+    }
+
+    const awards =
+      honorAwardCardHtml('👑', 'أقوى موظف', 'أعلى إجمالي قيمة أوردرات باسمه — ' + allPeriod, strongestBody) +
+      honorAwardCardHtml('⚡', 'أسرع موظف', 'أكتر عدد أوردرات باسمه (عدد مش سرعة) — ' + allPeriod, fastestBody) +
+      honorAwardCardHtml('🚀', 'أعلى أوردر', 'أعلى قيمة أوردر ومين سجّله — ' + allPeriod, topOrderBody);
+
+    const lists =
+      honorCustomersCardHtml('💎', 'أعلى 5 عملاء VIP', 'أعلى إجمالي مشتريات — ' + allPeriod, (data.customers || {}).vip) +
+      honorCustomersCardHtml('⭐', 'أعلى 5 عملاء أوفياء', 'أكتر عدد أوردرات — ' + allPeriod, (data.customers || {}).loyal) +
+      honorCustomersCardHtml('🌟', 'أوفياء جدد', 'أكتر عدد أوردرات في ' + windowTxt, (data.customers || {}).newLoyal);
+
+    return '<div class="card p-3 mb-3">' +
+        '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">' +
+          '<div>' +
+            '<h5 class="fw-bold m-0">🏆 لوحة الشرف</h5>' +
+            '<div class="small opacity-75 mt-1">الموظفين وأعلى أوردر وقوايم العملاء: ' + allPeriod +
+              ' — ما عدا 🌟 أوفياء جدد: ' + windowTxt + '.</div>' +
+            '<div class="small opacity-75">آخر تحديث: ' + honorEsc(data.generatedAt || '-') +
+              ' | إجمالي الأوردرات: ' + (Number(counts.ordersTotal) || 0) +
+              ' | أوردرات آخر أسبوعين: ' + (Number(counts.ordersInWindow) || 0) +
+              ' | موظفين: ' + (Number(counts.employeesTotal) || 0) + '</div>' +
+          '</div>' +
+          '<button class="btn btn-outline-light btn-sm fw-bold" onclick="loadHonorBoard(true)">🔄 تحديث</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="row g-2 mb-3">' + awards + '</div>' +
+      '<div class="row g-2">' + lists + '</div>' +
+      '<div class="info-surface small mt-3">' +
+        '🏆 اللوحة للعرض بس. العملاء هنا بالاسم والكود وعدد الأوردرات وإجمالي المشتريات — من غير أرقام هواتف ولا عناوين. ' +
+        'الأوردر الملغي مش داخل في أي حساب، والموظف بيتحسب باسم «منشئ الأوردر» المسجل على الأوردر، ' +
+        'والأرقام كلها على كل تاريخ الأوردرات ما عدا أوفياء جدد (آخر أسبوعين).' +
+      '</div>';
+  }
+
+  function honorErrorText(e) {
+    const msg = String((e && e.message) || '');
+    if (msg.indexOf('Unknown function') >= 0) {
+      return 'السيرفر لسه شغال بكود قديم (مش عارف لوحة الشرف). اعمل Deploy ← Manage deployments ← New version في Apps Script، وبعدها اعمل تحديث للصفحة.';
+    }
+    if (msg.indexOf('الجلسة') >= 0) {
+      return msg + ' (اللوحة بتفتح بجلسة من تسجيل الدخول بالـPIN)';
+    }
+    return msg || 'تعذّر تحميل لوحة الشرف';
+  }
+
+  const HONOR_ROLES = ['callcenter', 'crm'];
+
+  function honorBodyId(screen) {
+    return (screen === 'crm') ? 'crmHonorBody' : 'ccHonorBody';
+  }
+
+  async function loadHonorBoard(force) {
+    if (!currentUser || HONOR_ROLES.indexOf(currentUser.role) < 0) return;
+    honorBoardLoading = true;
+    honorBoardError = '';
+    renderHonorBoard();
+    try {
+      const data = await callServerApi('getHonorBoard', { session: currentSessionToken, refresh: Boolean(force) });
+      honorBoardData = data;
+      honorBoardFetchedAt = Date.now();
+    } catch (e) {
+      console.error('Honor board error:', e);
+      honorBoardError = honorErrorText(e);
+    }
+    honorBoardLoading = false;
+    renderHonorBoard();
+  }
+
+  function renderHonorBoard(screen) {
+    // الشاشة الافتراضية = شاشة المستخدم الحالي (كول سنتر أو CRM)
+    const box = document.getElementById(honorBodyId(screen || currentViewScreen()));
+    if (!box) return;
+    if (honorBoardLoading && !honorBoardData) {
+      box.innerHTML = '<div class="card p-4 text-center opacity-75">⏳ جاري تحميل لوحة الشرف...</div>';
+      return;
+    }
+    if (!honorBoardData) {
+      if (honorBoardError) {
+        box.innerHTML = '<div class="card p-4 text-center">' +
+          '<div class="text-danger fw-bold mb-2">⚠️ ' + honorEsc(honorBoardError) + '</div>' +
+          '<button class="btn btn-primary btn-sm fw-bold" onclick="loadHonorBoard(true)">جرّب تاني</button></div>';
+      } else {
+        box.innerHTML = '';
+      }
+      return;
+    }
+    box.innerHTML = honorBoardHtml(honorBoardData) +
+      (honorBoardError ? '<div class="alert alert-warning small mt-2 mb-0">⚠️ ' + honorEsc(honorBoardError) + '</div>' : '');
   }
 </script>
 </body>
 </html>
+
