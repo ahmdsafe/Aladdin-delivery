@@ -2800,6 +2800,10 @@
 
   function renderDriverTransfers() {
     const container = document.getElementById('driverTransfersContainer');
+    if (!driverShiftState().onShift) {
+      container.innerHTML = '<div class="late-banner">⚪ سجل حضورك الأول عشان يوصلك أي أوردر ويشتغل الجرس.</div>';
+      return;
+    }
     const relevant = (globalData.transfers || []).filter(t =>
       t.driverName === currentUser.name ||
       (!t.driverName && (t.status === 'تحويلة جاهزة - بانتظار طيار' || t.status === 'قيد تجهيز التحويلة'))
